@@ -1,0 +1,22 @@
+services:
+  - type: web
+    name: nexus-ai
+    runtime: static
+    branch: version1
+    buildCommand: ""
+    staticPublishPath: .
+    pullRequestPreviewsEnabled: false
+    headers:
+      - path: /*
+        name: Cache-Control
+        value: public, max-age=0, must-revalidate
+      - path: /styles.css
+        name: Cache-Control
+        value: public, max-age=3600
+      - path: /_shell.js
+        name: Cache-Control
+        value: public, max-age=3600
+    routes:
+      - type: rewrite
+        source: /
+        destination: /dashboard.html
