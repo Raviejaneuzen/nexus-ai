@@ -35,7 +35,10 @@
           <h1 class="page-title">Time spent <em>convincing,</em><br>turning into time spent talking.</h1>
         </div>
         <div class="row gap-sm">
-          <div class="tabs"><button class="tab active warm">📅 Calendar</button><button class="tab">☰ List</button></div>
+          <div class="tabs" id="view-tabs">
+            <button class="tab active warm" data-view="cal">📅 Calendar</button>
+            <button class="tab" data-view="list">☰ List</button>
+          </div>
           <button class="btn btn-primary">+ Block time</button>
         </div>
       </div>
@@ -49,7 +52,7 @@
       <div class="card flat"><div class="card-label" style="margin-bottom:8px;">Avg lead time</div><div class="serif" style="font-size:32px;font-weight:600;">4.3d</div><div class="mute2" style="font-size:11px;">from reply → demo</div></div>
     </div>
 
-    <div style="display:grid;grid-template-columns:300px 1fr;gap:20px;align-items:start;">
+    <div id="view-cal" style="display:grid;grid-template-columns:300px 1fr;gap:20px;align-items:start;">
       <!-- Left rail -->
       <div class="col">
         <div class="card">
@@ -177,7 +180,113 @@
       </div>
     </div>
 
+    <!-- List view (hidden by default) -->
+    <div id="view-list" style="display:none;">
+      <div class="card" style="padding:0;overflow:hidden;">
+        <div class="between" style="padding:12px 16px;border-bottom:1px solid var(--line);">
+          <div>
+            <div class="card-label" style="margin:0 0 2px;"><span class="num">M</span> All bookings</div>
+            <div class="serif italic mute2" style="font-size:12px;">5 upcoming · 12 past · sorted by date</div>
+          </div>
+          <div class="row gap-sm">
+            <div class="search" style="min-width:200px;"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg><input placeholder="Find booking…"/></div>
+            <select class="btn btn-sm" style="cursor:pointer;"><option>All status</option><option>Confirmed</option><option>Tentative</option><option>Past</option></select>
+          </div>
+        </div>
+        <table class="tbl">
+          <thead><tr>
+            <th>Date</th><th>Time</th><th>Lead</th><th>Campaign</th><th>Duration</th><th>Status</th><th></th>
+          </tr></thead>
+          <tbody>
+            <tr style="background:var(--paper-2);">
+              <td><div class="serif" style="font-weight:700;font-size:14px;color:var(--orange);">Today · May 25</div></td>
+              <td class="serif" style="font-size:14px;font-weight:600;">11:00 AM</td>
+              <td><div class="row gap-sm"><div class="avatar" style="width:28px;height:28px;font-size:11px;">JS</div><div><div style="font-weight:600;font-size:13px;">Jardee Sandall</div><div class="serif italic mute2" style="font-size:11px;">jardee@example.com</div></div></div></td>
+              <td><span class="pill orange">Spenzo AI</span></td>
+              <td class="muted">30 min</td>
+              <td><span class="pill forest"><span class="dot"></span> Confirmed</span></td>
+              <td style="text-align:right;"><button class="btn btn-sm btn-forest">Join →</button></td>
+            </tr>
+            <tr>
+              <td><div class="serif" style="font-weight:600;font-size:14px;">Wed · May 28</div></td>
+              <td class="serif" style="font-size:14px;font-weight:600;">2:00 PM</td>
+              <td><div class="row gap-sm"><div class="avatar sky" style="width:28px;height:28px;font-size:11px;">MT</div><div><div style="font-weight:600;font-size:13px;">Marcus T.</div><div class="serif italic mute2" style="font-size:11px;">marcus@voltage-x.com</div></div></div></td>
+              <td><span class="pill">Pipelyt</span></td>
+              <td class="muted">30 min</td>
+              <td><span class="pill forest"><span class="dot"></span> Confirmed</span></td>
+              <td style="text-align:right;"><button class="btn btn-sm">Reschedule</button></td>
+            </tr>
+            <tr>
+              <td><div class="serif" style="font-weight:600;font-size:14px;">Fri · May 30</div></td>
+              <td class="serif" style="font-size:14px;font-weight:600;">10:00 AM</td>
+              <td><div class="row gap-sm"><div class="avatar forest" style="width:28px;height:28px;font-size:11px;">AP</div><div><div style="font-weight:600;font-size:13px;">Andre P.</div><div class="serif italic mute2" style="font-size:11px;">andre@highspring.io</div></div></div></td>
+              <td><span class="pill orange">Spenzo AI</span></td>
+              <td class="muted">45 min</td>
+              <td><span class="pill forest"><span class="dot"></span> Confirmed</span></td>
+              <td style="text-align:right;"><button class="btn btn-sm">Reschedule</button></td>
+            </tr>
+            <tr>
+              <td><div class="serif" style="font-weight:600;font-size:14px;">Mon · Jun 1</div></td>
+              <td class="serif" style="font-size:14px;font-weight:600;">4:30 PM</td>
+              <td><div class="row gap-sm"><div class="avatar plum" style="width:28px;height:28px;font-size:11px;">PS</div><div><div style="font-weight:600;font-size:13px;">Pri Singh</div><div class="serif italic mute2" style="font-size:11px;">pri@clearline.co</div></div></div></td>
+              <td><span class="pill">z-ninth</span></td>
+              <td class="muted">30 min</td>
+              <td><span class="pill mustard"><span class="dot"></span> Tentative</span></td>
+              <td style="text-align:right;"><button class="btn btn-sm">Confirm</button></td>
+            </tr>
+            <tr>
+              <td><div class="serif" style="font-weight:600;font-size:14px;">Wed · May 20</div></td>
+              <td class="serif" style="font-size:14px;font-weight:600;">11:00 AM</td>
+              <td><div class="row gap-sm"><div class="avatar berry" style="width:28px;height:28px;font-size:11px;">SS</div><div><div style="font-weight:600;font-size:13px;">Sai Sirisha</div><div class="serif italic mute2" style="font-size:11px;">sai@clearline.co</div></div></div></td>
+              <td><span class="pill">Pipelyt</span></td>
+              <td class="muted">30 min</td>
+              <td><span class="pill"><span class="dot"></span> Completed</span></td>
+              <td style="text-align:right;"><button class="btn btn-sm btn-ghost">Notes →</button></td>
+            </tr>
+            <tr>
+              <td><div class="serif" style="font-weight:600;font-size:14px;">Wed · May 20</div></td>
+              <td class="serif" style="font-size:14px;font-weight:600;">11:45 AM</td>
+              <td><div class="row gap-sm"><div class="avatar mustard" style="width:28px;height:28px;font-size:11px;">JL</div><div><div style="font-weight:600;font-size:13px;">Jessica L.</div><div class="serif italic mute2" style="font-size:11px;">jess@team-x.ai</div></div></div></td>
+              <td><span class="pill orange">Spenzo AI</span></td>
+              <td class="muted">30 min</td>
+              <td><span class="pill"><span class="dot"></span> Completed</span></td>
+              <td style="text-align:right;"><button class="btn btn-sm btn-ghost">Notes →</button></td>
+            </tr>
+            <tr>
+              <td><div class="serif" style="font-weight:600;font-size:14px;">Tue · May 6</div></td>
+              <td class="serif" style="font-size:14px;font-weight:600;">11:00 AM</td>
+              <td><div class="row gap-sm"><div class="avatar berry" style="width:28px;height:28px;font-size:11px;">SS</div><div><div style="font-weight:600;font-size:13px;">Sai Sirisha</div><div class="serif italic mute2" style="font-size:11px;">sai@clearline.co</div></div></div></td>
+              <td><span class="pill">Pipelyt</span></td>
+              <td class="muted">30 min</td>
+              <td><span class="pill"><span class="dot"></span> Completed</span></td>
+              <td style="text-align:right;"><button class="btn btn-sm btn-ghost">Notes →</button></td>
+            </tr>
+            <tr>
+              <td><div class="serif" style="font-weight:600;font-size:14px;">Fri · May 1</div></td>
+              <td class="serif" style="font-size:14px;font-weight:600;">10:00 AM</td>
+              <td><div class="row gap-sm"><div class="avatar forest" style="width:28px;height:28px;font-size:11px;">AP</div><div><div style="font-weight:600;font-size:13px;">Andre P.</div><div class="serif italic mute2" style="font-size:11px;">andre@highspring.io</div></div></div></td>
+              <td><span class="pill orange">Spenzo AI</span></td>
+              <td class="muted">30 min</td>
+              <td><span class="pill" style="background:#fde2e2;color:#c33;border-color:#f8c3c3;"><span class="dot"></span> No-show</span></td>
+              <td style="text-align:right;"><button class="btn btn-sm btn-ghost">Reach out</button></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
   </main>
 </div>
 <script src="_shell.js"></script>
+<script>
+  document.querySelectorAll('#view-tabs .tab').forEach(t => {
+    t.addEventListener('click', () => {
+      document.querySelectorAll('#view-tabs .tab').forEach(x => x.classList.remove('active','warm'));
+      t.classList.add('active','warm');
+      const v = t.dataset.view;
+      document.getElementById('view-cal').style.display  = v === 'cal'  ? 'grid'  : 'none';
+      document.getElementById('view-list').style.display = v === 'list' ? 'block' : 'none';
+    });
+  });
+</script>
 </body></html>

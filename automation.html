@@ -26,9 +26,9 @@
           <h1 class="page-title">Set it once. Let it <em>compound.</em></h1>
         </div>
         <div class="tabs">
-          <button class="tab active warm">Schedule · 8</button>
-          <button class="tab">Voice & cadence</button>
-          <button class="tab">Triggers</button>
+          <button class="tab active warm" data-view="sched">Schedule · 8</button>
+          <button class="tab" data-view="voice">Voice & cadence</button>
+          <button class="tab" data-view="trig">Triggers</button>
         </div>
       </div>
     </div>
@@ -54,7 +54,7 @@
     </div>
 
     <!-- Main schedule table -->
-    <div class="card" style="padding:0;overflow:hidden;">
+    <div id="view-sched" class="card" style="padding:0;overflow:hidden;">
       <div class="between" style="padding:18px 22px;border-bottom:1px solid var(--line);">
         <div>
           <div class="card-label" style="margin:0 0 2px;"><span class="num">M</span> Schedule</div>
@@ -218,7 +218,156 @@
       </table>
     </div>
 
+    <!-- Voice & Cadence view -->
+    <div id="view-voice" style="display:none;">
+      <div class="bento" style="grid-template-columns:1.2fr 1fr;gap:14px;">
+        <div class="card">
+          <div class="between" style="margin-bottom:10px;">
+            <div>
+              <div class="card-label" style="margin:0 0 2px;"><span class="num">N</span> Voice profiles</div>
+              <div class="serif italic mute2" style="font-size:12px;">Tone, length, and signature per campaign</div>
+            </div>
+            <button class="btn btn-sm btn-primary">+ New voice</button>
+          </div>
+          <div class="col" style="gap:8px;">
+            <div class="card flat" style="border-left:3px solid var(--orange);">
+              <div class="between" style="margin-bottom:4px;">
+                <div class="serif" style="font-weight:600;font-size:14px;">Founder · Concise</div>
+                <div class="row gap-sm"><span class="pill orange">Spenzo AI</span><span class="pill forest"><span class="dot"></span> Active</span></div>
+              </div>
+              <div class="serif italic mute2" style="font-size:12px;line-height:1.45;">Short, punchy, first-person. Avg 64 words. Light wit, no buzzwords.</div>
+              <div class="row gap-sm mt-2"><span class="pill outline">~64 words</span><span class="pill outline">2 questions max</span><span class="pill outline">PS line</span></div>
+            </div>
+            <div class="card flat" style="border-left:3px solid var(--sky);">
+              <div class="between" style="margin-bottom:4px;">
+                <div class="serif" style="font-weight:600;font-size:14px;">VP-level · Formal</div>
+                <div class="row gap-sm"><span class="pill">Pipelyt</span><span class="pill forest"><span class="dot"></span> Active</span></div>
+              </div>
+              <div class="serif italic mute2" style="font-size:12px;line-height:1.45;">Crisp, business-first, no slang. Avg 88 words. Signs off with title.</div>
+              <div class="row gap-sm mt-2"><span class="pill outline">~88 words</span><span class="pill outline">1 CTA</span><span class="pill outline">no emoji</span></div>
+            </div>
+            <div class="card flat" style="border-left:3px solid var(--forest);">
+              <div class="between" style="margin-bottom:4px;">
+                <div class="serif" style="font-weight:600;font-size:14px;">Engineer · Technical</div>
+                <div class="row gap-sm"><span class="pill">z-ninth</span><span class="pill"><span class="dot"></span> Draft</span></div>
+              </div>
+              <div class="serif italic mute2" style="font-size:12px;line-height:1.45;">Direct, spec-driven. Links to docs over marketing. Avg 72 words.</div>
+              <div class="row gap-sm mt-2"><span class="pill outline">~72 words</span><span class="pill outline">code block</span><span class="pill outline">doc links</span></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-label" style="margin:0 0 6px;"><span class="num">O</span> Cadence library</div>
+          <div class="serif italic mute2" style="font-size:12px;margin-bottom:10px;">Sequence templates · pick once, apply per campaign</div>
+          <div class="col" style="gap:8px;">
+            <div class="card flat row" style="cursor:pointer;">
+              <div style="flex:1;">
+                <div class="serif" style="font-weight:600;font-size:13.5px;">Classic 5-step</div>
+                <div class="serif italic mute2" style="font-size:11px;">Initial → Bump → Value → Breakup → Re-engage</div>
+              </div>
+              <span class="pill orange">Default</span>
+            </div>
+            <div class="card flat row" style="cursor:pointer;">
+              <div style="flex:1;">
+                <div class="serif" style="font-weight:600;font-size:13.5px;">Short 3-step</div>
+                <div class="serif italic mute2" style="font-size:11px;">Initial → Value → Breakup · for warm leads</div>
+              </div>
+              <span class="pill">Used by 2</span>
+            </div>
+            <div class="card flat row" style="cursor:pointer;">
+              <div style="flex:1;">
+                <div class="serif" style="font-weight:600;font-size:13.5px;">Multichannel 7-step</div>
+                <div class="serif italic mute2" style="font-size:11px;">Email · LinkedIn · Voice · for enterprise</div>
+              </div>
+              <span class="pill">Used by 1</span>
+            </div>
+            <div class="card flat row" style="cursor:pointer;">
+              <div style="flex:1;">
+                <div class="serif" style="font-weight:600;font-size:13.5px;">Drip 10-step</div>
+                <div class="serif italic mute2" style="font-size:11px;">Slow burn over 6 weeks</div>
+              </div>
+              <span class="pill outline">Unused</span>
+            </div>
+          </div>
+          <button class="btn btn-sm mt-4" style="width:100%;justify-content:center;">+ Create cadence</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Triggers view -->
+    <div id="view-trig" style="display:none;">
+      <div class="card">
+        <div class="between" style="margin-bottom:10px;">
+          <div>
+            <div class="card-label" style="margin:0 0 2px;"><span class="num">P</span> Triggers</div>
+            <div class="serif italic mute2" style="font-size:12px;">Event-based rules · fire when conditions are met</div>
+          </div>
+          <button class="btn btn-sm btn-primary">+ New trigger</button>
+        </div>
+        <table class="tbl">
+          <thead><tr>
+            <th>Name</th><th>When</th><th>Then</th><th>Runs (7d)</th><th>Status</th><th></th>
+          </tr></thead>
+          <tbody>
+            <tr>
+              <td><div class="row gap-sm"><span class="marker orange" style="width:24px;height:24px;font-size:11px;">⚡</span><div class="serif" style="font-weight:600;">High-intent reply</div></div></td>
+              <td><span class="pill sky">Intent ≥ 80%</span></td>
+              <td><span class="pill orange">Notify owner</span> <span class="pill">Add to hot list</span></td>
+              <td class="serif" style="font-weight:600;">14</td>
+              <td><span class="pill forest"><span class="dot"></span> Active</span></td>
+              <td style="text-align:right;"><button class="btn btn-sm btn-ghost">Edit</button></td>
+            </tr>
+            <tr>
+              <td><div class="row gap-sm"><span class="marker" style="width:24px;height:24px;font-size:11px;background:var(--sky);">📅</span><div class="serif" style="font-weight:600;">Demo booked</div></div></td>
+              <td><span class="pill sky">Calendar event created</span></td>
+              <td><span class="pill orange">Pause cadence</span> <span class="pill">Slack #wins</span></td>
+              <td class="serif" style="font-weight:600;">5</td>
+              <td><span class="pill forest"><span class="dot"></span> Active</span></td>
+              <td style="text-align:right;"><button class="btn btn-sm btn-ghost">Edit</button></td>
+            </tr>
+            <tr>
+              <td><div class="row gap-sm"><span class="marker outline" style="width:24px;height:24px;font-size:11px;">✕</span><div class="serif" style="font-weight:600;">Unsubscribe</div></div></td>
+              <td><span class="pill" style="background:#fde2e2;color:#c33;border-color:#f8c3c3;">Reply contains "unsubscribe"</span></td>
+              <td><span class="pill">Stop sequence</span> <span class="pill">Suppress list</span></td>
+              <td class="serif" style="font-weight:600;">2</td>
+              <td><span class="pill forest"><span class="dot"></span> Active</span></td>
+              <td style="text-align:right;"><button class="btn btn-sm btn-ghost">Edit</button></td>
+            </tr>
+            <tr>
+              <td><div class="row gap-sm"><span class="marker outline" style="width:24px;height:24px;font-size:11px;">⏸</span><div class="serif" style="font-weight:600;">OOO detected</div></div></td>
+              <td><span class="pill">"out of office" pattern</span></td>
+              <td><span class="pill orange">Pause 7 days</span></td>
+              <td class="serif" style="font-weight:600;">8</td>
+              <td><span class="pill forest"><span class="dot"></span> Active</span></td>
+              <td style="text-align:right;"><button class="btn btn-sm btn-ghost">Edit</button></td>
+            </tr>
+            <tr>
+              <td><div class="row gap-sm"><span class="marker outline" style="width:24px;height:24px;font-size:11px;">↺</span><div class="serif" style="font-weight:600;">Stale lead refresh</div></div></td>
+              <td><span class="pill">No reply in 30 days</span></td>
+              <td><span class="pill">Re-engage cadence</span></td>
+              <td class="serif" style="font-weight:600;">0</td>
+              <td><span class="pill"><span class="dot"></span> Paused</span></td>
+              <td style="text-align:right;"><button class="btn btn-sm btn-ghost">Edit</button></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
   </main>
 </div>
 <script src="_shell.js"></script>
+<script>
+  document.querySelectorAll('[data-view]').forEach(t => {
+    t.addEventListener('click', () => {
+      document.querySelectorAll('[data-view]').forEach(x => x.classList.remove('active','warm'));
+      t.classList.add('active','warm');
+      const v = t.dataset.view;
+      document.getElementById('view-sched').style.display = v === 'sched' ? 'block' : 'none';
+      document.getElementById('view-voice').style.display = v === 'voice' ? 'block' : 'none';
+      document.getElementById('view-trig').style.display  = v === 'trig'  ? 'block' : 'none';
+    });
+  });
+</script>
 </body></html>
