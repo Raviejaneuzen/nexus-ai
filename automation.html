@@ -2,8 +2,8 @@
 <html lang="en">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Automation · Nexus</title>
-<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500;1,600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<title>Automations · Nexus</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="styles.css">
 </head>
 <body data-page="automation">
@@ -12,342 +12,281 @@
   <main class="main">
 
     <div class="topbar">
-      <div class="eyebrow"><span class="num">04</span> Automations · 12 running</div>
+      <div class="crumbs">Workspace <span class="sep">/</span> <strong>Automations</strong></div>
       <div class="row gap-sm">
-        <button class="btn btn-ghost">▶ Trigger tick</button>
-        <button class="btn btn-primary">+ New automation</button>
+        <button class="btn btn-sm">▶ Trigger tick</button>
+        <button class="btn btn-orange btn-sm">+ New automation</button>
       </div>
     </div>
 
     <div class="page-head">
       <div class="page-head-row">
         <div>
-          <div class="eyebrow" style="margin-bottom:6px;">The Engine —</div>
-          <h1 class="page-title">Set it once. Let it <em>compound.</em></h1>
+          <h1 class="page-title">Automations</h1>
+          <p class="page-sub">Tell the engine when to generate leads, what voice to use, and how to follow up. Set once — runs forever.</p>
         </div>
         <div class="tabs">
-          <button class="tab active warm" data-view="sched">Schedule · 8</button>
+          <button class="tab active" data-view="sched">Schedule · 8</button>
           <button class="tab" data-view="voice">Voice & cadence</button>
           <button class="tab" data-view="trig">Triggers</button>
         </div>
       </div>
     </div>
 
-    <!-- Stat strip -->
-    <div class="bento bento-4" style="margin-bottom:24px;">
-      <div class="card flat" style="background:var(--forest-soft);border-color:#c6e0d4;">
-        <div class="row gap-sm" style="margin-bottom:6px;"><span class="marker forest" style="width:24px;height:24px;font-size:11px;">▶</span><div class="card-label" style="margin:0;color:var(--forest);">Active</div></div>
-        <div class="serif" style="font-size:36px;font-weight:600;color:var(--forest);">12</div>
-      </div>
-      <div class="card flat" style="background:var(--orange-soft);border-color:#f8d3c0;">
-        <div class="row gap-sm" style="margin-bottom:6px;"><span class="marker orange" style="width:24px;height:24px;font-size:11px;">⏱</span><div class="card-label" style="margin:0;color:var(--orange-deep);">Scheduled</div></div>
-        <div class="serif" style="font-size:36px;font-weight:600;color:var(--orange-deep);">8</div>
-      </div>
-      <div class="card flat" style="background:var(--sky-soft);border-color:#c7dcef;">
-        <div class="row gap-sm" style="margin-bottom:6px;"><span class="marker" style="width:24px;height:24px;font-size:11px;background:var(--sky);">✓</span><div class="card-label" style="margin:0;color:var(--sky);">Completed today</div></div>
-        <div class="serif" style="font-size:36px;font-weight:600;color:var(--sky);">24</div>
-      </div>
-      <div class="card flat">
-        <div class="row gap-sm" style="margin-bottom:6px;"><span class="marker outline" style="width:24px;height:24px;font-size:11px;">—</span><div class="card-label" style="margin:0;">Failed (7d)</div></div>
-        <div class="serif" style="font-size:36px;font-weight:600;color:var(--ink-3);">0</div>
-      </div>
+    <div class="bento bento-4" style="margin-bottom:14px;">
+      <div class="card hover"><div class="row gap-sm" style="margin-bottom:6px;"><span class="marker green">▶</span><div class="stat-label" style="margin:0;">Active</div></div><div class="stat-num" style="color:var(--green);">12</div></div>
+      <div class="card hover"><div class="row gap-sm" style="margin-bottom:6px;"><span class="marker orange">⏱</span><div class="stat-label" style="margin:0;">Scheduled</div></div><div class="stat-num" style="color:var(--orange);">8</div></div>
+      <div class="card hover"><div class="row gap-sm" style="margin-bottom:6px;"><span class="marker blue">✓</span><div class="stat-label" style="margin:0;">Completed today</div></div><div class="stat-num" style="color:var(--blue);">24</div></div>
+      <div class="card hover"><div class="row gap-sm" style="margin-bottom:6px;"><span class="marker">—</span><div class="stat-label" style="margin:0;">Failed (7d)</div></div><div class="stat-num mute2">0</div></div>
     </div>
 
-    <!-- Main schedule table -->
-    <div id="view-sched" class="card" style="padding:0;overflow:hidden;">
-      <div class="between" style="padding:18px 22px;border-bottom:1px solid var(--line);">
-        <div>
-          <div class="card-label" style="margin:0 0 2px;"><span class="num">M</span> Schedule</div>
-          <div class="serif italic mute2" style="font-size:13px;">8 automations · synced 30s ago</div>
-        </div>
+    <div id="view-sched" class="card section">
+      <div class="card-head">
+        <div><h3>Schedule</h3><div class="sub">8 automations · synced 30s ago</div></div>
         <div class="row gap-sm">
-          <div class="search" style="min-width:200px;"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg><input placeholder="Find…"/></div>
-          <button class="btn">Filters</button>
+          <div class="search" style="min-width:200px;"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg><input placeholder="Find…"/></div>
+          <button class="btn btn-sm">Filters</button>
         </div>
       </div>
 
       <table class="tbl">
-        <thead><tr>
-          <th>Name</th><th>Campaign</th><th>Schedule</th><th>Next run</th><th>Last run</th><th>Status</th><th>Progress</th><th></th>
-        </tr></thead>
+        <thead><tr><th>Name</th><th>Campaign</th><th>Schedule</th><th>Next run</th><th>Last run</th><th>Status</th><th>Progress</th><th></th></tr></thead>
         <tbody>
           <tr>
-            <td>
-              <div class="row gap-sm"><span class="marker outline" style="width:26px;height:26px;font-size:12px;">a</span>
-                <div><div style="font-weight:600;">Find 10 prospects</div><div class="serif italic mute2" style="font-size:11px;">Spenzo AI</div></div>
-              </div>
-            </td>
-            <td><span class="pill orange">Spenzo AI</span></td>
-            <td><span class="pill outline">One-time</span> <span class="serif italic mute2" style="font-size:11px;margin-left:4px;">UTC</span></td>
-            <td class="muted" style="font-size:13px;">13d ago</td>
-            <td class="muted" style="font-size:13px;">13d ago</td>
-            <td><span class="pill forest"><span class="dot"></span> Completed</span></td>
-            <td style="min-width:180px;">
-              <div class="between" style="margin-bottom:4px;font-size:11px;"><span class="serif italic mute2">10 / 10</span><span class="mute2">100%</span></div>
-              <div class="bar forest"><span style="width:100%"></span></div>
+            <td><div class="row gap-sm"><span class="marker" style="width:22px;height:22px;font-size:11px;">a</span><div><div style="font-weight:500;">Find 10 prospects</div><div class="mute2" style="font-size:11.5px;">Spenzo AI</div></div></div></td>
+            <td><span class="tag orange">Spenzo</span></td>
+            <td><span class="tag">One-time</span></td>
+            <td class="mute2">13d ago</td>
+            <td class="mute2">13d ago</td>
+            <td><span class="tag green"><span class="dot"></span> Completed</span></td>
+            <td style="min-width:160px;">
+              <div class="between" style="margin-bottom:4px;font-size:11.5px;"><span class="mute2">10 / 10</span><span class="mute2">100%</span></div>
+              <div class="bar green"><span style="width:100%"></span></div>
             </td>
             <td><button class="btn btn-sm btn-ghost">⋯</button></td>
           </tr>
-
           <tr>
-            <td>
-              <div class="row gap-sm"><span class="marker outline" style="width:26px;height:26px;font-size:12px;">b</span>
-                <div><div style="font-weight:600;">Find 10 prospects</div><div class="serif italic mute2" style="font-size:11px;">Spenzo AI</div></div>
-              </div>
-            </td>
-            <td><span class="pill orange">Spenzo AI</span></td>
-            <td><span class="pill outline">One-time</span> <span class="serif italic mute2" style="font-size:11px;margin-left:4px;">UTC</span></td>
-            <td class="muted" style="font-size:13px;">13d ago</td>
-            <td class="muted" style="font-size:13px;">13d ago</td>
-            <td><span class="pill forest"><span class="dot"></span> Completed</span></td>
-            <td style="min-width:180px;">
-              <div class="between" style="margin-bottom:4px;font-size:11px;"><span class="serif italic mute2">10 / 10</span><span class="mute2">100%</span></div>
-              <div class="bar forest"><span style="width:100%"></span></div>
+            <td><div class="row gap-sm"><span class="marker" style="width:22px;height:22px;font-size:11px;">b</span><div><div style="font-weight:500;">Find 10 prospects</div><div class="mute2" style="font-size:11.5px;">Spenzo AI</div></div></div></td>
+            <td><span class="tag orange">Spenzo</span></td>
+            <td><span class="tag">One-time</span></td>
+            <td class="mute2">13d ago</td>
+            <td class="mute2">13d ago</td>
+            <td><span class="tag green"><span class="dot"></span> Completed</span></td>
+            <td style="min-width:160px;">
+              <div class="between" style="margin-bottom:4px;font-size:11.5px;"><span class="mute2">10 / 10</span><span class="mute2">100%</span></div>
+              <div class="bar green"><span style="width:100%"></span></div>
             </td>
             <td><button class="btn btn-sm btn-ghost">⋯</button></td>
           </tr>
-
           <tr>
-            <td>
-              <div class="row gap-sm"><span class="marker outline" style="width:26px;height:26px;font-size:12px;">c</span>
-                <div><div style="font-weight:600;">Find 10 prospects</div><div class="serif italic mute2" style="font-size:11px;">Spenzo AI</div></div>
-              </div>
-            </td>
-            <td><span class="pill orange">Spenzo AI</span></td>
-            <td><span class="pill ink">Daily</span> <span class="serif italic mute2" style="font-size:11px;margin-left:4px;">UTC</span></td>
-            <td class="muted" style="font-size:13px;">17d ago</td>
-            <td class="muted" style="font-size:13px;">17d ago</td>
-            <td><span class="pill forest"><span class="dot"></span> Completed</span></td>
-            <td style="min-width:180px;">
-              <div class="between" style="margin-bottom:4px;font-size:11px;"><span class="serif italic mute2">10 / 10</span><span class="mute2">100%</span></div>
-              <div class="bar forest"><span style="width:100%"></span></div>
+            <td><div class="row gap-sm"><span class="marker" style="width:22px;height:22px;font-size:11px;">c</span><div><div style="font-weight:500;">Find 10 prospects</div><div class="mute2" style="font-size:11.5px;">Spenzo AI</div></div></div></td>
+            <td><span class="tag orange">Spenzo</span></td>
+            <td><span class="tag ink">Daily</span></td>
+            <td class="mute2">17d ago</td>
+            <td class="mute2">17d ago</td>
+            <td><span class="tag green"><span class="dot"></span> Completed</span></td>
+            <td style="min-width:160px;">
+              <div class="between" style="margin-bottom:4px;font-size:11.5px;"><span class="mute2">10 / 10</span><span class="mute2">100%</span></div>
+              <div class="bar green"><span style="width:100%"></span></div>
             </td>
             <td><button class="btn btn-sm btn-ghost">⋯</button></td>
           </tr>
-
           <tr>
-            <td>
-              <div class="row gap-sm"><span class="marker outline" style="width:26px;height:26px;font-size:12px;">d</span>
-                <div><div style="font-weight:600;">Find 15 prospects</div><div class="serif italic mute2" style="font-size:11px;">Spenzo AI</div></div>
-              </div>
-            </td>
-            <td><span class="pill orange">Spenzo AI</span></td>
-            <td><span class="pill outline">One-time</span> <span class="serif italic mute2" style="font-size:11px;margin-left:4px;">UTC</span></td>
-            <td class="muted" style="font-size:13px;">17d ago</td>
-            <td class="muted" style="font-size:13px;">17d ago</td>
-            <td><span class="pill forest"><span class="dot"></span> Completed</span></td>
-            <td style="min-width:180px;">
-              <div class="between" style="margin-bottom:4px;font-size:11px;"><span class="serif italic mute2">15 / 15</span><span class="mute2">100%</span></div>
-              <div class="bar forest"><span style="width:100%"></span></div>
+            <td><div class="row gap-sm"><span class="marker" style="width:22px;height:22px;font-size:11px;">d</span><div><div style="font-weight:500;">Find 15 prospects</div><div class="mute2" style="font-size:11.5px;">Spenzo AI</div></div></div></td>
+            <td><span class="tag orange">Spenzo</span></td>
+            <td><span class="tag">One-time</span></td>
+            <td class="mute2">17d ago</td>
+            <td class="mute2">17d ago</td>
+            <td><span class="tag green"><span class="dot"></span> Completed</span></td>
+            <td style="min-width:160px;">
+              <div class="between" style="margin-bottom:4px;font-size:11.5px;"><span class="mute2">15 / 15</span><span class="mute2">100%</span></div>
+              <div class="bar green"><span style="width:100%"></span></div>
             </td>
             <td><button class="btn btn-sm btn-ghost">⋯</button></td>
           </tr>
-
           <tr>
-            <td>
-              <div class="row gap-sm"><span class="marker orange" style="width:26px;height:26px;font-size:12px;">e</span>
-                <div><div style="font-weight:600;">Enrich pipeline</div><div class="serif italic mute2" style="font-size:11px;">Pipelyt</div></div>
-              </div>
-            </td>
-            <td><span class="pill orange">Pipelyt</span></td>
-            <td><span class="pill ink">Weekly</span> <span class="serif italic mute2" style="font-size:11px;margin-left:4px;">UTC</span></td>
-            <td><span class="serif" style="font-weight:600;color:var(--orange);font-size:13px;">in 2h</span></td>
-            <td class="muted" style="font-size:13px;">5d ago</td>
-            <td><span class="pill orange"><span class="dot"></span> Running</span></td>
-            <td style="min-width:180px;">
-              <div class="between" style="margin-bottom:4px;font-size:11px;"><span class="serif italic mute2">31 / 50</span><span class="mute2">62%</span></div>
+            <td><div class="row gap-sm"><span class="marker orange" style="width:22px;height:22px;font-size:11px;">e</span><div><div style="font-weight:500;">Enrich pipeline</div><div class="mute2" style="font-size:11.5px;">Pipelyt</div></div></div></td>
+            <td><span class="tag blue">Pipelyt</span></td>
+            <td><span class="tag ink">Weekly</span></td>
+            <td><span style="font-weight:600;color:var(--orange);">in 2h</span></td>
+            <td class="mute2">5d ago</td>
+            <td><span class="tag orange"><span class="dot"></span> Running</span></td>
+            <td style="min-width:160px;">
+              <div class="between" style="margin-bottom:4px;font-size:11.5px;"><span class="mute2">31 / 50</span><span class="mute2">62%</span></div>
               <div class="bar"><span style="width:62%"></span></div>
             </td>
-            <td><button class="btn btn-sm">⏸ Pause</button></td>
+            <td><button class="btn btn-sm">Pause</button></td>
           </tr>
-
           <tr>
-            <td>
-              <div class="row gap-sm"><span class="marker orange" style="width:26px;height:26px;font-size:12px;">f</span>
-                <div><div style="font-weight:600;">Voice cadence A/B</div><div class="serif italic mute2" style="font-size:11px;">z-ninth</div></div>
-              </div>
-            </td>
-            <td><span class="pill">z-ninth</span></td>
-            <td><span class="pill ink">Daily</span> <span class="serif italic mute2" style="font-size:11px;margin-left:4px;">UTC</span></td>
-            <td><span class="serif" style="font-weight:600;color:var(--orange);font-size:13px;">in 6h</span></td>
-            <td class="muted" style="font-size:13px;">1d ago</td>
-            <td><span class="pill orange"><span class="dot"></span> Running</span></td>
-            <td style="min-width:180px;">
-              <div class="between" style="margin-bottom:4px;font-size:11px;"><span class="serif italic mute2">40 / 100</span><span class="mute2">40%</span></div>
+            <td><div class="row gap-sm"><span class="marker orange" style="width:22px;height:22px;font-size:11px;">f</span><div><div style="font-weight:500;">Voice cadence A/B</div><div class="mute2" style="font-size:11.5px;">z-ninth</div></div></div></td>
+            <td><span class="tag">z-ninth</span></td>
+            <td><span class="tag ink">Daily</span></td>
+            <td><span style="font-weight:600;color:var(--orange);">in 6h</span></td>
+            <td class="mute2">1d ago</td>
+            <td><span class="tag orange"><span class="dot"></span> Running</span></td>
+            <td style="min-width:160px;">
+              <div class="between" style="margin-bottom:4px;font-size:11.5px;"><span class="mute2">40 / 100</span><span class="mute2">40%</span></div>
               <div class="bar"><span style="width:40%"></span></div>
             </td>
-            <td><button class="btn btn-sm">⏸ Pause</button></td>
+            <td><button class="btn btn-sm">Pause</button></td>
           </tr>
-
           <tr>
-            <td>
-              <div class="row gap-sm"><span class="marker outline" style="width:26px;height:26px;font-size:12px;">g</span>
-                <div><div style="font-weight:600;">Cold sweep</div><div class="serif italic mute2" style="font-size:11px;">Pipelyt</div></div>
-              </div>
-            </td>
-            <td><span class="pill orange">Pipelyt</span></td>
-            <td><span class="pill outline">One-time</span> <span class="serif italic mute2" style="font-size:11px;margin-left:4px;">UTC</span></td>
-            <td class="muted" style="font-size:13px;">—</td>
-            <td class="muted" style="font-size:13px;">—</td>
-            <td><span class="pill"><span class="dot"></span> Queued</span></td>
-            <td style="min-width:180px;">
-              <div class="between" style="margin-bottom:4px;font-size:11px;"><span class="serif italic mute2">0 / 25</span><span class="mute2">0%</span></div>
+            <td><div class="row gap-sm"><span class="marker" style="width:22px;height:22px;font-size:11px;">g</span><div><div style="font-weight:500;">Cold sweep</div><div class="mute2" style="font-size:11.5px;">Pipelyt</div></div></div></td>
+            <td><span class="tag blue">Pipelyt</span></td>
+            <td><span class="tag">One-time</span></td>
+            <td class="mute2">—</td>
+            <td class="mute2">—</td>
+            <td><span class="tag"><span class="dot"></span> Queued</span></td>
+            <td style="min-width:160px;">
+              <div class="between" style="margin-bottom:4px;font-size:11.5px;"><span class="mute2">0 / 25</span><span class="mute2">0%</span></div>
               <div class="bar"><span style="width:0%"></span></div>
             </td>
-            <td><button class="btn btn-sm btn-forest">▶ Run</button></td>
+            <td><button class="btn btn-orange btn-sm">▶ Run</button></td>
           </tr>
-
           <tr>
-            <td>
-              <div class="row gap-sm"><span class="marker outline" style="width:26px;height:26px;font-size:12px;">h</span>
-                <div><div style="font-weight:600;">Re-engage stalled</div><div class="serif italic mute2" style="font-size:11px;">All campaigns</div></div>
-              </div>
-            </td>
-            <td><span class="pill">All</span></td>
-            <td><span class="pill ink">Weekly</span> <span class="serif italic mute2" style="font-size:11px;margin-left:4px;">UTC</span></td>
-            <td><span class="serif" style="font-weight:600;font-size:13px;">in 3d</span></td>
-            <td class="muted" style="font-size:13px;">4d ago</td>
-            <td><span class="pill"><span class="dot"></span> Idle</span></td>
-            <td style="min-width:180px;">
-              <div class="between" style="margin-bottom:4px;font-size:11px;"><span class="serif italic mute2">0 / 30</span><span class="mute2">0%</span></div>
+            <td><div class="row gap-sm"><span class="marker" style="width:22px;height:22px;font-size:11px;">h</span><div><div style="font-weight:500;">Re-engage stalled</div><div class="mute2" style="font-size:11.5px;">All campaigns</div></div></div></td>
+            <td><span class="tag">All</span></td>
+            <td><span class="tag ink">Weekly</span></td>
+            <td><span style="font-weight:500;">in 3d</span></td>
+            <td class="mute2">4d ago</td>
+            <td><span class="tag"><span class="dot"></span> Idle</span></td>
+            <td style="min-width:160px;">
+              <div class="between" style="margin-bottom:4px;font-size:11.5px;"><span class="mute2">0 / 30</span><span class="mute2">0%</span></div>
               <div class="bar"><span style="width:0%"></span></div>
             </td>
-            <td><button class="btn btn-sm btn-forest">▶ Run</button></td>
+            <td><button class="btn btn-orange btn-sm">▶ Run</button></td>
           </tr>
         </tbody>
       </table>
     </div>
 
-    <!-- Voice & Cadence view -->
+    <!-- Voice & Cadence -->
     <div id="view-voice" style="display:none;">
       <div class="bento" style="grid-template-columns:1.2fr 1fr;gap:14px;">
-        <div class="card">
-          <div class="between" style="margin-bottom:10px;">
-            <div>
-              <div class="card-label" style="margin:0 0 2px;"><span class="num">N</span> Voice profiles</div>
-              <div class="serif italic mute2" style="font-size:12px;">Tone, length, and signature per campaign</div>
-            </div>
-            <button class="btn btn-sm btn-primary">+ New voice</button>
+        <div class="card section">
+          <div class="card-head">
+            <div><h3>Voice profiles</h3><div class="sub">Tone · length · signature per campaign</div></div>
+            <button class="btn btn-orange btn-sm">+ New voice</button>
           </div>
-          <div class="col" style="gap:8px;">
-            <div class="card flat" style="border-left:3px solid var(--orange);">
-              <div class="between" style="margin-bottom:4px;">
-                <div class="serif" style="font-weight:600;font-size:14px;">Founder · Concise</div>
-                <div class="row gap-sm"><span class="pill orange">Spenzo AI</span><span class="pill forest"><span class="dot"></span> Active</span></div>
+          <div class="card-body" style="padding:14px;">
+            <div class="col" style="gap:10px;">
+              <div class="card" style="border-left:3px solid var(--orange);">
+                <div class="between" style="margin-bottom:6px;">
+                  <div style="font-weight:600;font-size:13.5px;">Founder · Concise</div>
+                  <div class="row gap-sm"><span class="tag orange">Spenzo</span><span class="tag green"><span class="dot"></span> Active</span></div>
+                </div>
+                <div class="mute2" style="font-size:12.5px;line-height:1.5;">Short, punchy, first-person. Avg 64 words. Light wit, no buzzwords.</div>
+                <div class="row gap-sm mt-2"><span class="tag">~64 words</span><span class="tag">2 questions max</span><span class="tag">PS line</span></div>
               </div>
-              <div class="serif italic mute2" style="font-size:12px;line-height:1.45;">Short, punchy, first-person. Avg 64 words. Light wit, no buzzwords.</div>
-              <div class="row gap-sm mt-2"><span class="pill outline">~64 words</span><span class="pill outline">2 questions max</span><span class="pill outline">PS line</span></div>
-            </div>
-            <div class="card flat" style="border-left:3px solid var(--sky);">
-              <div class="between" style="margin-bottom:4px;">
-                <div class="serif" style="font-weight:600;font-size:14px;">VP-level · Formal</div>
-                <div class="row gap-sm"><span class="pill">Pipelyt</span><span class="pill forest"><span class="dot"></span> Active</span></div>
+              <div class="card" style="border-left:3px solid var(--blue);">
+                <div class="between" style="margin-bottom:6px;">
+                  <div style="font-weight:600;font-size:13.5px;">VP-level · Formal</div>
+                  <div class="row gap-sm"><span class="tag blue">Pipelyt</span><span class="tag green"><span class="dot"></span> Active</span></div>
+                </div>
+                <div class="mute2" style="font-size:12.5px;line-height:1.5;">Crisp, business-first, no slang. Avg 88 words. Signs off with title.</div>
+                <div class="row gap-sm mt-2"><span class="tag">~88 words</span><span class="tag">1 CTA</span><span class="tag">No emoji</span></div>
               </div>
-              <div class="serif italic mute2" style="font-size:12px;line-height:1.45;">Crisp, business-first, no slang. Avg 88 words. Signs off with title.</div>
-              <div class="row gap-sm mt-2"><span class="pill outline">~88 words</span><span class="pill outline">1 CTA</span><span class="pill outline">no emoji</span></div>
-            </div>
-            <div class="card flat" style="border-left:3px solid var(--forest);">
-              <div class="between" style="margin-bottom:4px;">
-                <div class="serif" style="font-weight:600;font-size:14px;">Engineer · Technical</div>
-                <div class="row gap-sm"><span class="pill">z-ninth</span><span class="pill"><span class="dot"></span> Draft</span></div>
+              <div class="card" style="border-left:3px solid var(--green);">
+                <div class="between" style="margin-bottom:6px;">
+                  <div style="font-weight:600;font-size:13.5px;">Engineer · Technical</div>
+                  <div class="row gap-sm"><span class="tag green">z-ninth</span><span class="tag"><span class="dot"></span> Draft</span></div>
+                </div>
+                <div class="mute2" style="font-size:12.5px;line-height:1.5;">Direct, spec-driven. Links to docs over marketing. Avg 72 words.</div>
+                <div class="row gap-sm mt-2"><span class="tag">~72 words</span><span class="tag">Code block</span><span class="tag">Doc links</span></div>
               </div>
-              <div class="serif italic mute2" style="font-size:12px;line-height:1.45;">Direct, spec-driven. Links to docs over marketing. Avg 72 words.</div>
-              <div class="row gap-sm mt-2"><span class="pill outline">~72 words</span><span class="pill outline">code block</span><span class="pill outline">doc links</span></div>
             </div>
           </div>
         </div>
 
-        <div class="card">
-          <div class="card-label" style="margin:0 0 6px;"><span class="num">O</span> Cadence library</div>
-          <div class="serif italic mute2" style="font-size:12px;margin-bottom:10px;">Sequence templates · pick once, apply per campaign</div>
-          <div class="col" style="gap:8px;">
-            <div class="card flat row" style="cursor:pointer;">
-              <div style="flex:1;">
-                <div class="serif" style="font-weight:600;font-size:13.5px;">Classic 5-step</div>
-                <div class="serif italic mute2" style="font-size:11px;">Initial → Bump → Value → Breakup → Re-engage</div>
-              </div>
-              <span class="pill orange">Default</span>
-            </div>
-            <div class="card flat row" style="cursor:pointer;">
-              <div style="flex:1;">
-                <div class="serif" style="font-weight:600;font-size:13.5px;">Short 3-step</div>
-                <div class="serif italic mute2" style="font-size:11px;">Initial → Value → Breakup · for warm leads</div>
-              </div>
-              <span class="pill">Used by 2</span>
-            </div>
-            <div class="card flat row" style="cursor:pointer;">
-              <div style="flex:1;">
-                <div class="serif" style="font-weight:600;font-size:13.5px;">Multichannel 7-step</div>
-                <div class="serif italic mute2" style="font-size:11px;">Email · LinkedIn · Voice · for enterprise</div>
-              </div>
-              <span class="pill">Used by 1</span>
-            </div>
-            <div class="card flat row" style="cursor:pointer;">
-              <div style="flex:1;">
-                <div class="serif" style="font-weight:600;font-size:13.5px;">Drip 10-step</div>
-                <div class="serif italic mute2" style="font-size:11px;">Slow burn over 6 weeks</div>
-              </div>
-              <span class="pill outline">Unused</span>
-            </div>
+        <div class="card section">
+          <div class="card-head">
+            <div><h3>Cadence library</h3><div class="sub">Pick once · apply per campaign</div></div>
           </div>
-          <button class="btn btn-sm mt-4" style="width:100%;justify-content:center;">+ Create cadence</button>
+          <div class="card-body" style="padding:14px;">
+            <div class="col" style="gap:8px;">
+              <div class="card hover row" style="padding:12px;cursor:pointer;">
+                <div style="flex:1;">
+                  <div style="font-weight:600;font-size:13.5px;">Classic 5-step</div>
+                  <div class="mute2" style="font-size:11.5px;">Initial → Bump → Value → Breakup → Re-engage</div>
+                </div>
+                <span class="tag orange">Default</span>
+              </div>
+              <div class="card hover row" style="padding:12px;cursor:pointer;">
+                <div style="flex:1;">
+                  <div style="font-weight:600;font-size:13.5px;">Short 3-step</div>
+                  <div class="mute2" style="font-size:11.5px;">For warm leads</div>
+                </div>
+                <span class="tag">Used by 2</span>
+              </div>
+              <div class="card hover row" style="padding:12px;cursor:pointer;">
+                <div style="flex:1;">
+                  <div style="font-weight:600;font-size:13.5px;">Multichannel 7-step</div>
+                  <div class="mute2" style="font-size:11.5px;">Email · LinkedIn · Voice</div>
+                </div>
+                <span class="tag">Used by 1</span>
+              </div>
+              <div class="card hover row" style="padding:12px;cursor:pointer;">
+                <div style="flex:1;">
+                  <div style="font-weight:600;font-size:13.5px;">Drip 10-step</div>
+                  <div class="mute2" style="font-size:11.5px;">Slow burn over 6 weeks</div>
+                </div>
+                <span class="tag">Unused</span>
+              </div>
+            </div>
+            <button class="btn btn-sm mt-4" style="width:100%;justify-content:center;">+ Create cadence</button>
+          </div>
         </div>
       </div>
     </div>
 
-    <!-- Triggers view -->
+    <!-- Triggers -->
     <div id="view-trig" style="display:none;">
-      <div class="card">
-        <div class="between" style="margin-bottom:10px;">
-          <div>
-            <div class="card-label" style="margin:0 0 2px;"><span class="num">P</span> Triggers</div>
-            <div class="serif italic mute2" style="font-size:12px;">Event-based rules · fire when conditions are met</div>
-          </div>
-          <button class="btn btn-sm btn-primary">+ New trigger</button>
+      <div class="card section">
+        <div class="card-head">
+          <div><h3>Triggers</h3><div class="sub">Event-based rules · fire when conditions are met</div></div>
+          <button class="btn btn-orange btn-sm">+ New trigger</button>
         </div>
         <table class="tbl">
-          <thead><tr>
-            <th>Name</th><th>When</th><th>Then</th><th>Runs (7d)</th><th>Status</th><th></th>
-          </tr></thead>
+          <thead><tr><th>Name</th><th>When</th><th>Then</th><th>Runs (7d)</th><th>Status</th><th></th></tr></thead>
           <tbody>
             <tr>
-              <td><div class="row gap-sm"><span class="marker orange" style="width:24px;height:24px;font-size:11px;">⚡</span><div class="serif" style="font-weight:600;">High-intent reply</div></div></td>
-              <td><span class="pill sky">Intent ≥ 80%</span></td>
-              <td><span class="pill orange">Notify owner</span> <span class="pill">Add to hot list</span></td>
-              <td class="serif" style="font-weight:600;">14</td>
-              <td><span class="pill forest"><span class="dot"></span> Active</span></td>
+              <td><div class="row gap-sm"><span class="marker orange" style="width:22px;height:22px;font-size:11px;">⚡</span><div style="font-weight:500;">High-intent reply</div></div></td>
+              <td><span class="tag blue">Intent ≥ 80%</span></td>
+              <td><span class="tag orange">Notify owner</span> <span class="tag">Add to hot list</span></td>
+              <td style="font-weight:500;">14</td>
+              <td><span class="tag green"><span class="dot"></span> Active</span></td>
               <td style="text-align:right;"><button class="btn btn-sm btn-ghost">Edit</button></td>
             </tr>
             <tr>
-              <td><div class="row gap-sm"><span class="marker" style="width:24px;height:24px;font-size:11px;background:var(--sky);">📅</span><div class="serif" style="font-weight:600;">Demo booked</div></div></td>
-              <td><span class="pill sky">Calendar event created</span></td>
-              <td><span class="pill orange">Pause cadence</span> <span class="pill">Slack #wins</span></td>
-              <td class="serif" style="font-weight:600;">5</td>
-              <td><span class="pill forest"><span class="dot"></span> Active</span></td>
+              <td><div class="row gap-sm"><span class="marker blue" style="width:22px;height:22px;font-size:11px;">📅</span><div style="font-weight:500;">Demo booked</div></div></td>
+              <td><span class="tag blue">Calendar event created</span></td>
+              <td><span class="tag orange">Pause cadence</span> <span class="tag">Slack #wins</span></td>
+              <td style="font-weight:500;">5</td>
+              <td><span class="tag green"><span class="dot"></span> Active</span></td>
               <td style="text-align:right;"><button class="btn btn-sm btn-ghost">Edit</button></td>
             </tr>
             <tr>
-              <td><div class="row gap-sm"><span class="marker outline" style="width:24px;height:24px;font-size:11px;">✕</span><div class="serif" style="font-weight:600;">Unsubscribe</div></div></td>
-              <td><span class="pill" style="background:#fde2e2;color:#c33;border-color:#f8c3c3;">Reply contains "unsubscribe"</span></td>
-              <td><span class="pill">Stop sequence</span> <span class="pill">Suppress list</span></td>
-              <td class="serif" style="font-weight:600;">2</td>
-              <td><span class="pill forest"><span class="dot"></span> Active</span></td>
+              <td><div class="row gap-sm"><span class="marker" style="width:22px;height:22px;font-size:11px;">✕</span><div style="font-weight:500;">Unsubscribe</div></div></td>
+              <td><span class="tag red">"unsubscribe" keyword</span></td>
+              <td><span class="tag">Stop sequence</span> <span class="tag">Suppress list</span></td>
+              <td style="font-weight:500;">2</td>
+              <td><span class="tag green"><span class="dot"></span> Active</span></td>
               <td style="text-align:right;"><button class="btn btn-sm btn-ghost">Edit</button></td>
             </tr>
             <tr>
-              <td><div class="row gap-sm"><span class="marker outline" style="width:24px;height:24px;font-size:11px;">⏸</span><div class="serif" style="font-weight:600;">OOO detected</div></div></td>
-              <td><span class="pill">"out of office" pattern</span></td>
-              <td><span class="pill orange">Pause 7 days</span></td>
-              <td class="serif" style="font-weight:600;">8</td>
-              <td><span class="pill forest"><span class="dot"></span> Active</span></td>
+              <td><div class="row gap-sm"><span class="marker" style="width:22px;height:22px;font-size:11px;">⏸</span><div style="font-weight:500;">OOO detected</div></div></td>
+              <td><span class="tag">"out of office" pattern</span></td>
+              <td><span class="tag orange">Pause 7 days</span></td>
+              <td style="font-weight:500;">8</td>
+              <td><span class="tag green"><span class="dot"></span> Active</span></td>
               <td style="text-align:right;"><button class="btn btn-sm btn-ghost">Edit</button></td>
             </tr>
             <tr>
-              <td><div class="row gap-sm"><span class="marker outline" style="width:24px;height:24px;font-size:11px;">↺</span><div class="serif" style="font-weight:600;">Stale lead refresh</div></div></td>
-              <td><span class="pill">No reply in 30 days</span></td>
-              <td><span class="pill">Re-engage cadence</span></td>
-              <td class="serif" style="font-weight:600;">0</td>
-              <td><span class="pill"><span class="dot"></span> Paused</span></td>
+              <td><div class="row gap-sm"><span class="marker" style="width:22px;height:22px;font-size:11px;">↺</span><div style="font-weight:500;">Stale lead refresh</div></div></td>
+              <td><span class="tag">No reply in 30 days</span></td>
+              <td><span class="tag">Re-engage cadence</span></td>
+              <td class="mute2">0</td>
+              <td><span class="tag"><span class="dot"></span> Paused</span></td>
               <td style="text-align:right;"><button class="btn btn-sm btn-ghost">Edit</button></td>
             </tr>
           </tbody>
@@ -361,8 +300,8 @@
 <script>
   document.querySelectorAll('[data-view]').forEach(t => {
     t.addEventListener('click', () => {
-      document.querySelectorAll('[data-view]').forEach(x => x.classList.remove('active','warm'));
-      t.classList.add('active','warm');
+      document.querySelectorAll('[data-view]').forEach(x => x.classList.remove('active'));
+      t.classList.add('active');
       const v = t.dataset.view;
       document.getElementById('view-sched').style.display = v === 'sched' ? 'block' : 'none';
       document.getElementById('view-voice').style.display = v === 'voice' ? 'block' : 'none';

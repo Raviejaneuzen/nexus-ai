@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Reports · Nexus</title>
-<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500;1,600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="styles.css">
 </head>
 <body data-page="reports">
@@ -12,111 +12,124 @@
   <main class="main">
 
     <div class="topbar">
-      <div class="eyebrow"><span class="num">06</span> Reports · 14 delivered this month</div>
+      <div class="crumbs">Workspace <span class="sep">/</span> <strong>Reports</strong></div>
       <div class="row gap-sm">
-        <button class="btn btn-ghost">📤 Send today's digest</button>
-        <button class="btn btn-primary">+ New report</button>
+        <button class="btn btn-sm">Send today's digest</button>
+        <button class="btn btn-orange btn-sm">+ New report</button>
       </div>
     </div>
 
     <div class="page-head">
-      <div class="page-head-row">
-        <div>
-          <div class="eyebrow" style="margin-bottom:6px;">The digest —</div>
-          <h1 class="page-title">Numbers that arrive<br>before <em>your coffee.</em></h1>
-        </div>
-      </div>
+      <h1 class="page-title">Reports</h1>
+      <p class="page-sub">Daily and weekly performance digests delivered to your inbox.</p>
     </div>
 
-    <!-- 3 channel cards (compact) -->
     <div class="bento bento-3">
-      <div class="card orange" style="padding:14px 16px;position:relative;overflow:hidden;">
-        <div style="position:absolute;top:-22px;right:-22px;width:90px;height:90px;border-radius:50%;background:rgba(255,255,255,0.12);"></div>
-        <div class="card-label" style="color:rgba(255,255,255,0.85);margin-bottom:4px;"><span class="num">a</span> Daily digest</div>
-        <div class="serif" style="font-size:20px;font-weight:600;line-height:1.1;margin-bottom:4px;">Every <em>08:00</em></div>
-        <div style="font-size:12px;line-height:1.4;opacity:0.92;margin-bottom:10px;">Yesterday's leads, opens, replies, demos — read in 30s.</div>
+      <div class="card hover">
+        <div class="row gap-sm" style="margin-bottom:10px;">
+          <div style="width:32px;height:32px;border-radius:7px;background:var(--orange-soft);display:grid;place-items:center;color:var(--orange-deep);">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16v16H4zM4 8l8 5 8-5"/></svg>
+          </div>
+          <div>
+            <div style="font-weight:600;font-size:13.5px;">Daily digest</div>
+            <div class="mute2" style="font-size:12px;">Sent at 08:00 local · Mon–Fri</div>
+          </div>
+        </div>
+        <div class="mute2" style="font-size:13px;line-height:1.5;margin-bottom:14px;">Yesterday's leads, opens, replies, demos — read in 30 seconds before your morning standup.</div>
         <div class="between">
-          <span class="pill" style="background:rgba(255,255,255,0.2);color:white;border-color:transparent;font-size:10.5px;padding:2px 8px;"><span class="dot"></span> Active</span>
-          <button class="btn btn-sm" style="background:white;color:var(--ink);border-color:white;padding:5px 10px;font-size:11.5px;">Configure →</button>
+          <span class="tag green"><span class="dot"></span> Active</span>
+          <button class="btn btn-sm">Configure →</button>
         </div>
       </div>
 
-      <div class="card" style="padding:14px 16px;">
-        <div class="card-label" style="margin-bottom:4px;"><span class="num">b</span> Weekly summary</div>
-        <div class="serif" style="font-size:20px;font-weight:600;line-height:1.1;margin-bottom:4px;">Mondays · <em>09:00</em></div>
-        <div class="muted" style="font-size:12px;line-height:1.4;margin-bottom:10px;">Top wins, stalls, WoW trends — with an AI narrative.</div>
+      <div class="card hover">
+        <div class="row gap-sm" style="margin-bottom:10px;">
+          <div style="width:32px;height:32px;border-radius:7px;background:var(--blue-soft);display:grid;place-items:center;color:var(--blue);">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+          </div>
+          <div>
+            <div style="font-weight:600;font-size:13.5px;">Weekly summary</div>
+            <div class="mute2" style="font-size:12px;">Mondays · 09:00 local</div>
+          </div>
+        </div>
+        <div class="mute2" style="font-size:13px;line-height:1.5;margin-bottom:14px;">Top wins, top stalls, week-over-week trends — with charts and an AI narrative.</div>
         <div class="between">
-          <span class="pill forest" style="font-size:10.5px;padding:2px 8px;"><span class="dot"></span> Active</span>
-          <button class="btn btn-sm" style="padding:5px 10px;font-size:11.5px;">Configure →</button>
+          <span class="tag green"><span class="dot"></span> Active</span>
+          <button class="btn btn-sm">Configure →</button>
         </div>
       </div>
 
-      <div class="card" style="padding:14px 16px;background:white;">
-        <div class="card-label" style="margin-bottom:4px;"><span class="num">c</span> Custom export</div>
-        <div class="serif" style="font-size:20px;font-weight:600;line-height:1.1;margin-bottom:4px;">CSV · <em>PDF</em></div>
-        <div class="muted" style="font-size:12px;line-height:1.4;margin-bottom:10px;">Pick a range, pick a slice, export on-demand.</div>
+      <div class="card hover">
+        <div class="row gap-sm" style="margin-bottom:10px;">
+          <div style="width:32px;height:32px;border-radius:7px;background:var(--green-soft);display:grid;place-items:center;color:var(--green);">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg>
+          </div>
+          <div>
+            <div style="font-weight:600;font-size:13.5px;">Custom export</div>
+            <div class="mute2" style="font-size:12px;">CSV or PDF · on-demand</div>
+          </div>
+        </div>
+        <div class="mute2" style="font-size:13px;line-height:1.5;margin-bottom:14px;">Pick a date range, pick a slice, export on-demand. Per-lead detail included.</div>
         <div class="row gap-sm">
-          <select class="btn btn-sm" style="flex:1;cursor:pointer;background:white;color:var(--ink);border:1px solid var(--line-2);padding:5px 10px;font-size:11.5px;"><option>CSV</option><option>PDF</option></select>
-          <button class="btn btn-sm btn-primary" style="padding:5px 10px;font-size:11.5px;">↓ Export</button>
+          <select class="btn btn-sm" style="flex:1;cursor:pointer;"><option>CSV</option><option>PDF</option></select>
+          <button class="btn btn-orange btn-sm">↓ Export</button>
         </div>
       </div>
     </div>
 
-    <!-- Big preview -->
-    <div class="card mt-6" style="padding:28px;">
-      <div class="between" style="margin-bottom:20px;">
-        <div>
-          <div class="card-label" style="margin:0 0 4px;"><span class="num">O</span> This week's snapshot</div>
-          <div class="serif italic mute2" style="font-size:14px;">A preview of what arrives Monday morning.</div>
-        </div>
-        <button class="btn">View full report →</button>
+    <!-- This week's snapshot -->
+    <div class="card section mt-4">
+      <div class="card-head">
+        <div><h3>This week's snapshot</h3><div class="sub">A preview of what arrives Monday morning</div></div>
+        <button class="btn btn-sm">View full report →</button>
       </div>
+      <div class="card-body" style="padding:18px;">
+        <div class="bento bento-4" style="margin-bottom:18px;">
+          <div class="card flat" style="background:var(--paper-2);">
+            <div class="stat-label">Leads added</div>
+            <div class="stat-num">+184</div>
+            <div class="mt-2"><span class="stat-delta up">↑ 22% vs last wk</span></div>
+          </div>
+          <div class="card flat" style="background:var(--paper-2);">
+            <div class="stat-label">Emails sent</div>
+            <div class="stat-num">2,406</div>
+            <div class="mt-2"><span class="stat-delta up">↑ 14%</span></div>
+          </div>
+          <div class="card flat" style="background:var(--paper-2);">
+            <div class="stat-label">Reply rate</div>
+            <div class="stat-num" style="color:var(--green);">9.1<span class="unit">%</span></div>
+            <div class="mt-2"><span class="stat-delta up">↑ 0.4 pts</span></div>
+          </div>
+          <div class="card flat" style="background:var(--orange-soft);border-color:var(--orange-tint);">
+            <div class="stat-label" style="color:var(--orange-deep);">Demos booked</div>
+            <div class="stat-num" style="color:var(--orange-deep);">12</div>
+            <div class="mt-2"><span class="stat-delta up">↑ 3 vs last wk</span></div>
+          </div>
+        </div>
 
-      <div class="bento bento-4" style="margin-bottom:24px;">
-        <div style="padding:18px;border-radius:14px;background:var(--paper-2);border:1px solid var(--line);">
-          <div class="card-label" style="margin-bottom:10px;">Leads added</div>
-          <div class="serif" style="font-size:30px;font-weight:600;">+184</div>
-          <span class="stat-delta up mt-2">↑ 22% vs last wk</span>
-        </div>
-        <div style="padding:18px;border-radius:14px;background:var(--paper-2);border:1px solid var(--line);">
-          <div class="card-label" style="margin-bottom:10px;">Emails sent</div>
-          <div class="serif" style="font-size:30px;font-weight:600;">2,406</div>
-          <span class="stat-delta up mt-2">↑ 14%</span>
-        </div>
-        <div style="padding:18px;border-radius:14px;background:var(--paper-2);border:1px solid var(--line);">
-          <div class="card-label" style="margin-bottom:10px;">Reply rate</div>
-          <div class="serif" style="font-size:30px;font-weight:600;color:var(--forest);">9.1<span style="font-size:18px;color:var(--ink-3);">%</span></div>
-          <span class="stat-delta up mt-2">↑ 0.4 pts</span>
-        </div>
-        <div style="padding:18px;border-radius:14px;background:var(--orange-soft);border:1px solid #f8d3c0;">
-          <div class="card-label" style="margin-bottom:10px;color:var(--orange-deep);">Demos booked</div>
-          <div class="serif" style="font-size:30px;font-weight:600;color:var(--orange-deep);">12</div>
-          <span class="stat-delta up mt-2">↑ 3 vs last wk</span>
-        </div>
-      </div>
+        <svg viewBox="0 0 800 180" preserveAspectRatio="none" style="width:100%;height:180px;">
+          <defs>
+            <linearGradient id="g1" x1="0" x2="0" y1="0" y2="1"><stop offset="0%" stop-color="#f97316" stop-opacity="0.18"/><stop offset="100%" stop-color="#f97316" stop-opacity="0"/></linearGradient>
+            <linearGradient id="g2" x1="0" x2="0" y1="0" y2="1"><stop offset="0%" stop-color="#4f6df5" stop-opacity="0.14"/><stop offset="100%" stop-color="#4f6df5" stop-opacity="0"/></linearGradient>
+          </defs>
+          <g stroke="#ebe9e4" stroke-dasharray="3 4"><line x1="0" y1="50" x2="800" y2="50"/><line x1="0" y1="100" x2="800" y2="100"/><line x1="0" y1="150" x2="800" y2="150"/></g>
+          <path d="M0,150 C100,130 200,140 300,100 C400,65 500,80 600,50 C700,30 750,40 800,20 L800,180 L0,180 Z" fill="url(#g1)"/>
+          <path d="M0,150 C100,130 200,140 300,100 C400,65 500,80 600,50 C700,30 750,40 800,20" fill="none" stroke="#f97316" stroke-width="2"/>
+          <path d="M0,165 C100,158 200,155 300,140 C400,125 500,130 600,115 C700,105 750,108 800,98 L800,180 L0,180 Z" fill="url(#g2)"/>
+          <path d="M0,165 C100,158 200,155 300,140 C400,125 500,130 600,115 C700,105 750,108 800,98" fill="none" stroke="#4f6df5" stroke-width="2"/>
+        </svg>
 
-      <svg viewBox="0 0 800 200" preserveAspectRatio="none" style="width:100%;height:220px;">
-        <defs>
-          <linearGradient id="rg1" x1="0" x2="0" y1="0" y2="1"><stop offset="0%" stop-color="#ee5a24" stop-opacity="0.2"/><stop offset="100%" stop-color="#ee5a24" stop-opacity="0"/></linearGradient>
-          <linearGradient id="rg2" x1="0" x2="0" y1="0" y2="1"><stop offset="0%" stop-color="#1f5d4f" stop-opacity="0.18"/><stop offset="100%" stop-color="#1f5d4f" stop-opacity="0"/></linearGradient>
-        </defs>
-        <g stroke="#ebe4d8" stroke-dasharray="2 5"><line x1="0" y1="50" x2="800" y2="50"/><line x1="0" y1="110" x2="800" y2="110"/><line x1="0" y1="170" x2="800" y2="170"/></g>
-        <path d="M0,170 C100,140 200,150 300,110 C400,75 500,90 600,55 C700,35 750,45 800,25 L800,200 L0,200 Z" fill="url(#rg1)"/>
-        <path d="M0,170 C100,140 200,150 300,110 C400,75 500,90 600,55 C700,35 750,45 800,25" fill="none" stroke="#ee5a24" stroke-width="2.5"/>
-        <path d="M0,180 C100,172 200,168 300,148 C400,128 500,135 600,118 C700,108 750,110 800,98 L800,200 L0,200 Z" fill="url(#rg2)"/>
-        <path d="M0,180 C100,172 200,168 300,148 C400,128 500,135 600,118 C700,108 750,110 800,98" fill="none" stroke="#1f5d4f" stroke-width="2"/>
-      </svg>
-
-      <div class="row mt-4 gap-md" style="font-size:12px;">
-        <div class="row gap-sm"><span style="width:10px;height:10px;border-radius:2px;background:var(--orange);"></span><span class="serif italic mute2">Emails sent</span></div>
-        <div class="row gap-sm"><span style="width:10px;height:10px;border-radius:2px;background:var(--forest);"></span><span class="serif italic mute2">Replies</span></div>
+        <div class="row mt-4 gap-md" style="font-size:12.5px;">
+          <div class="row gap-sm"><span style="width:10px;height:10px;border-radius:2px;background:var(--orange);"></span><span class="mute2">Emails sent</span></div>
+          <div class="row gap-sm"><span style="width:10px;height:10px;border-radius:2px;background:var(--blue);"></span><span class="mute2">Replies</span></div>
+        </div>
       </div>
     </div>
 
     <!-- Past reports -->
-    <div class="card mt-6" style="padding:0;overflow:hidden;">
-      <div class="between" style="padding:18px 22px;border-bottom:1px solid var(--line);">
-        <div class="card-label" style="margin:0;"><span class="num">P</span> Past reports</div>
+    <div class="card section mt-4">
+      <div class="card-head">
+        <h3>Past reports</h3>
         <div class="row gap-sm">
           <select class="btn btn-sm" style="cursor:pointer;"><option>All types</option><option>Daily</option><option>Weekly</option></select>
           <select class="btn btn-sm" style="cursor:pointer;"><option>Last 30 days</option></select>
@@ -125,11 +138,11 @@
       <table class="tbl">
         <thead><tr><th>Date</th><th>Type</th><th>Highlights</th><th>Status</th><th></th></tr></thead>
         <tbody>
-          <tr><td><div class="serif" style="font-weight:600;font-size:14px;">May 19, 2026</div><div class="serif italic mute2" style="font-size:11px;">Mon</div></td><td><span class="pill orange">Weekly</span></td><td class="muted">+184 leads · 12 demos · <strong>9.1%</strong> reply</td><td><span class="pill forest"><span class="dot"></span> Delivered</span></td><td style="text-align:right;"><button class="btn btn-sm btn-ghost">↓ PDF</button> <button class="btn btn-sm">Open</button></td></tr>
-          <tr><td><div class="serif" style="font-weight:600;font-size:14px;">May 18, 2026</div><div class="serif italic mute2" style="font-size:11px;">Sun</div></td><td><span class="pill">Daily</span></td><td class="muted">+38 leads · 2 demos</td><td><span class="pill forest"><span class="dot"></span> Delivered</span></td><td style="text-align:right;"><button class="btn btn-sm btn-ghost">↓ PDF</button> <button class="btn btn-sm">Open</button></td></tr>
-          <tr><td><div class="serif" style="font-weight:600;font-size:14px;">May 17, 2026</div><div class="serif italic mute2" style="font-size:11px;">Sat</div></td><td><span class="pill">Daily</span></td><td class="muted">+42 leads · 1 demo</td><td><span class="pill forest"><span class="dot"></span> Delivered</span></td><td style="text-align:right;"><button class="btn btn-sm btn-ghost">↓ PDF</button> <button class="btn btn-sm">Open</button></td></tr>
-          <tr><td><div class="serif" style="font-weight:600;font-size:14px;">May 16, 2026</div><div class="serif italic mute2" style="font-size:11px;">Fri</div></td><td><span class="pill">Daily</span></td><td class="muted">+29 leads · 0 demos</td><td><span class="pill forest"><span class="dot"></span> Delivered</span></td><td style="text-align:right;"><button class="btn btn-sm btn-ghost">↓ PDF</button> <button class="btn btn-sm">Open</button></td></tr>
-          <tr><td><div class="serif" style="font-weight:600;font-size:14px;">May 12, 2026</div><div class="serif italic mute2" style="font-size:11px;">Mon</div></td><td><span class="pill orange">Weekly</span></td><td class="muted">+201 leads · 14 demos · <strong>8.7%</strong> reply</td><td><span class="pill forest"><span class="dot"></span> Delivered</span></td><td style="text-align:right;"><button class="btn btn-sm btn-ghost">↓ PDF</button> <button class="btn btn-sm">Open</button></td></tr>
+          <tr><td style="font-weight:500;">May 19, 2026</td><td><span class="tag orange">Weekly</span></td><td class="muted">+184 leads · 12 demos · 9.1% reply</td><td><span class="tag green"><span class="dot"></span> Delivered</span></td><td style="text-align:right;"><button class="btn btn-sm btn-ghost">↓ PDF</button> <button class="btn btn-sm">Open</button></td></tr>
+          <tr><td style="font-weight:500;">May 18, 2026</td><td><span class="tag">Daily</span></td><td class="muted">+38 leads · 2 demos</td><td><span class="tag green"><span class="dot"></span> Delivered</span></td><td style="text-align:right;"><button class="btn btn-sm btn-ghost">↓ PDF</button> <button class="btn btn-sm">Open</button></td></tr>
+          <tr><td style="font-weight:500;">May 17, 2026</td><td><span class="tag">Daily</span></td><td class="muted">+42 leads · 1 demo</td><td><span class="tag green"><span class="dot"></span> Delivered</span></td><td style="text-align:right;"><button class="btn btn-sm btn-ghost">↓ PDF</button> <button class="btn btn-sm">Open</button></td></tr>
+          <tr><td style="font-weight:500;">May 16, 2026</td><td><span class="tag">Daily</span></td><td class="muted">+29 leads · 0 demos</td><td><span class="tag green"><span class="dot"></span> Delivered</span></td><td style="text-align:right;"><button class="btn btn-sm btn-ghost">↓ PDF</button> <button class="btn btn-sm">Open</button></td></tr>
+          <tr><td style="font-weight:500;">May 12, 2026</td><td><span class="tag orange">Weekly</span></td><td class="muted">+201 leads · 14 demos · 8.7% reply</td><td><span class="tag green"><span class="dot"></span> Delivered</span></td><td style="text-align:right;"><button class="btn btn-sm btn-ghost">↓ PDF</button> <button class="btn btn-sm">Open</button></td></tr>
         </tbody>
       </table>
     </div>

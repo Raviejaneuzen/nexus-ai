@@ -2,8 +2,8 @@
 <html lang="en">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>New Run · Nexus</title>
-<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500;1,600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<title>New run · Nexus</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="styles.css">
 </head>
 <body data-page="">
@@ -12,106 +12,108 @@
   <main class="main">
 
     <div class="topbar">
-      <div class="eyebrow"><span class="num">00</span> New run · Step 1 of 3 · URL</div>
-      <div class="row gap-sm">
-        <button class="btn btn-ghost">← Back to dashboard</button>
+      <div class="crumbs">Workspace <span class="sep">/</span> <strong>New run</strong> <span class="sep">/</span> URL</div>
+      <button class="btn btn-ghost">← Back to dashboard</button>
+    </div>
+
+    <!-- Step indicator -->
+    <div class="row gap-md" style="margin-bottom:32px;max-width:760px;margin-left:auto;margin-right:auto;">
+      <div class="row gap-sm" style="flex:1;">
+        <span class="marker orange">1</span>
+        <div><div style="font-weight:500;font-size:13px;">URL</div><div class="mute2" style="font-size:11.5px;">Where to start</div></div>
+      </div>
+      <div style="flex:1;height:1px;background:var(--line-2);"></div>
+      <div class="row gap-sm" style="flex:1;">
+        <span class="marker">2</span>
+        <div><div style="font-weight:500;font-size:13px;color:var(--ink-3);">Brief</div><div class="mute2" style="font-size:11.5px;">AI summary</div></div>
+      </div>
+      <div style="flex:1;height:1px;background:var(--line-2);"></div>
+      <div class="row gap-sm" style="flex:1;">
+        <span class="marker">3</span>
+        <div><div style="font-weight:500;font-size:13px;color:var(--ink-3);">Launch</div><div class="mute2" style="font-size:11.5px;">Pick cadence</div></div>
       </div>
     </div>
 
-    <!-- Steps indicator -->
-    <div class="row gap-md" style="margin-bottom:36px;max-width:780px;margin-left:auto;margin-right:auto;">
-      <div class="row gap-sm" style="flex:1;"><span class="marker orange">1</span><div><div style="font-weight:600;font-size:13px;">URL</div><div class="serif italic mute2" style="font-size:11px;">Where do we start?</div></div></div>
-      <div style="flex:1;height:1px;border-top:2px dashed var(--line-2);"></div>
-      <div class="row gap-sm" style="flex:1;"><span class="marker outline">2</span><div><div style="font-weight:600;font-size:13px;color:var(--ink-3);">Brief</div><div class="serif italic mute2" style="font-size:11px;">AI summary</div></div></div>
-      <div style="flex:1;height:1px;border-top:2px dashed var(--line-2);"></div>
-      <div class="row gap-sm" style="flex:1;"><span class="marker outline">3</span><div><div style="font-weight:600;font-size:13px;color:var(--ink-3);">Launch</div><div class="serif italic mute2" style="font-size:11px;">Pick cadence</div></div></div>
-    </div>
-
-    <div style="max-width:820px;margin:0 auto;">
-      <!-- Hero -->
-      <div style="text-align:center;margin-bottom:36px;">
-        <div class="eyebrow" style="margin-bottom:10px;">Let's get to work —</div>
-        <h1 class="page-title" style="font-size:54px;line-height:1.02;">What are we <em>launching?</em></h1>
-        <p class="page-sub" style="margin:14px auto 0;text-align:center;">Paste a URL — we'll read your site, draft a positioning brief, and build a sequence in about 15 seconds.</p>
+    <div style="max-width:780px;margin:0 auto;">
+      <div style="text-align:center;margin-bottom:24px;">
+        <h1 class="page-title" style="font-size:32px;">What are we launching?</h1>
+        <p class="page-sub" style="margin:8px auto 0;text-align:center;">Paste a URL — we'll read your site, draft a positioning brief, and build a sequence in about 15 seconds.</p>
       </div>
 
-      <!-- Choice cards (compact) -->
-      <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:18px;max-width:520px;margin-left:auto;margin-right:auto;">
-        <div class="card orange" style="padding:14px 16px;cursor:pointer;position:relative;overflow:hidden;border-radius:14px;">
-          <div style="position:absolute;top:10px;right:10px;width:18px;height:18px;border-radius:50%;background:white;display:grid;place-items:center;">
-            <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="var(--orange)" stroke-width="3.5"><path d="M20 6 9 17l-5-5"/></svg>
+      <!-- Choice cards -->
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:18px;max-width:540px;margin-left:auto;margin-right:auto;">
+        <div class="card hover" style="padding:14px;cursor:pointer;border-color:var(--orange);background:var(--orange-soft);position:relative;">
+          <div style="position:absolute;top:10px;right:10px;width:18px;height:18px;border-radius:50%;background:var(--orange);display:grid;place-items:center;">
+            <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="3.5"><path d="M20 6 9 17l-5-5"/></svg>
           </div>
           <div class="row gap-sm" style="margin-bottom:4px;">
-            <div style="font-size:18px;">📦</div>
-            <div class="serif" style="font-size:16px;font-weight:600;line-height:1;">Product</div>
+            <div style="width:32px;height:32px;border-radius:8px;background:white;display:grid;place-items:center;font-size:16px;">📦</div>
+            <div><div style="font-weight:600;font-size:14px;color:var(--orange-deep);">Product</div><div class="mute2" style="font-size:11.5px;">SaaS · tool · platform</div></div>
           </div>
-          <div style="font-size:11.5px;line-height:1.35;opacity:0.92;">SaaS, tool, platform — anything customers sign up for.</div>
-          <div class="serif italic" style="font-size:10.5px;opacity:0.85;margin-top:6px;">Most common · 87%</div>
+          <div class="mute2" style="font-size:11.5px;margin-top:6px;">Most common · 87% of runs</div>
         </div>
-
-        <div class="card" style="padding:14px 16px;cursor:pointer;border-radius:14px;">
+        <div class="card hover" style="padding:14px;cursor:pointer;">
           <div class="row gap-sm" style="margin-bottom:4px;">
-            <div style="font-size:18px;">🛠️</div>
-            <div class="serif" style="font-size:16px;font-weight:600;line-height:1;">Service</div>
+            <div style="width:32px;height:32px;border-radius:8px;background:var(--paper-2);display:grid;place-items:center;font-size:16px;">🛠️</div>
+            <div><div style="font-weight:600;font-size:14px;">Service</div><div class="mute2" style="font-size:11.5px;">Consulting · agency</div></div>
           </div>
-          <div class="muted" style="font-size:11.5px;line-height:1.35;">Consulting, agency, dev shop — work for clients.</div>
-          <div class="serif italic mute2" style="font-size:10.5px;margin-top:6px;">Agency playbook</div>
+          <div class="mute2" style="font-size:11.5px;margin-top:6px;">Tailored agency playbook</div>
         </div>
       </div>
 
       <!-- URL input -->
-      <div style="position:relative;margin-bottom:14px;">
-        <div style="position:absolute;left:20px;top:50%;transform:translateY(-50%);color:var(--ink-3);">
-          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+      <div style="position:relative;margin-bottom:10px;">
+        <div style="position:absolute;left:14px;top:50%;transform:translateY(-50%);color:var(--ink-3);">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
         </div>
-        <input class="input" placeholder="https://yourproduct.com" style="padding:20px 80px 20px 56px;font-size:17px;font-family:var(--serif);font-weight:500;border-radius:18px;"/>
-        <button class="btn btn-primary" style="position:absolute;right:8px;top:50%;transform:translateY(-50%);padding:12px 22px;">
-          Research →
-        </button>
+        <input class="input" placeholder="https://yourproduct.com" style="padding:13px 130px 13px 44px;font-size:15px;"/>
+        <button class="btn btn-orange" style="position:absolute;right:5px;top:50%;transform:translateY(-50%);">Research →</button>
       </div>
-      <div class="row gap-sm" style="justify-content:center;">
-        <span class="serif italic mute2" style="font-size:13px;">⏱ ~15 seconds</span>
-        <span class="mute2">·</span>
-        <span class="serif italic mute2" style="font-size:13px;">we scrape ~24 pages</span>
-        <span class="mute2">·</span>
-        <span class="serif italic mute2" style="font-size:13px;">100% private</span>
+      <div class="row gap-sm" style="justify-content:center;font-size:12px;color:var(--ink-3);">
+        <span>⏱ ~15 seconds</span>
+        <span>·</span>
+        <span>~24 pages scraped</span>
+        <span>·</span>
+        <span>100% private</span>
       </div>
 
-      <!-- Examples -->
+      <!-- Recent runs -->
       <div class="mt-8">
-        <div class="card-label"><span class="num">L</span> Or pick up where you left off</div>
-        <div class="col gap-sm">
-          <div class="card flat row" style="padding:16px 20px;cursor:pointer;">
-            <div style="width:44px;height:44px;border-radius:12px;background:var(--orange-soft);display:grid;place-items:center;font-family:var(--serif);font-weight:600;font-size:18px;color:var(--orange-deep);">p</div>
+        <div style="margin-bottom:10px;">
+          <h3 style="margin:0;font-size:14px;font-weight:600;">Recent runs</h3>
+          <div class="mute2" style="font-size:12.5px;">Pick up where you left off</div>
+        </div>
+        <div class="col" style="gap:8px;">
+          <div class="card hover row" style="padding:12px 14px;cursor:pointer;">
+            <div style="width:34px;height:34px;border-radius:8px;background:var(--orange-soft);color:var(--orange-deep);display:grid;place-items:center;font-weight:600;">p</div>
             <div style="flex:1;">
-              <div class="serif" style="font-weight:600;font-size:16px;">pipelyt.io</div>
-              <div class="serif italic mute2" style="font-size:12px;">Indexed 2d ago · 24 pages · 1,402 prospects ready</div>
+              <div style="font-weight:500;font-size:14px;">pipelyt.io</div>
+              <div class="mute2" style="font-size:12px;">Indexed 2d ago · 24 pages · 1,402 prospects</div>
             </div>
-            <span class="pill forest"><span class="dot"></span> Ready</span>
+            <span class="tag green"><span class="dot"></span> Ready</span>
             <button class="btn btn-sm">Resume →</button>
           </div>
-          <div class="card flat row" style="padding:16px 20px;cursor:pointer;">
-            <div style="width:44px;height:44px;border-radius:12px;background:var(--forest-soft);display:grid;place-items:center;font-family:var(--serif);font-weight:600;font-size:18px;color:var(--forest);">s</div>
+          <div class="card hover row" style="padding:12px 14px;cursor:pointer;">
+            <div style="width:34px;height:34px;border-radius:8px;background:var(--blue-soft);color:var(--blue);display:grid;place-items:center;font-weight:600;">s</div>
             <div style="flex:1;">
-              <div class="serif" style="font-weight:600;font-size:16px;">spenzo.ai</div>
-              <div class="serif italic mute2" style="font-size:12px;">Indexed 5d ago · 18 pages · 894 prospects ready</div>
+              <div style="font-weight:500;font-size:14px;">spenzo.ai</div>
+              <div class="mute2" style="font-size:12px;">Indexed 5d ago · 18 pages · 894 prospects</div>
             </div>
-            <span class="pill forest"><span class="dot"></span> Ready</span>
+            <span class="tag green"><span class="dot"></span> Ready</span>
             <button class="btn btn-sm">Resume →</button>
           </div>
-          <div class="card flat row" style="padding:16px 20px;cursor:pointer;">
-            <div style="width:44px;height:44px;border-radius:12px;background:var(--mustard-soft);display:grid;place-items:center;font-family:var(--serif);font-weight:600;font-size:18px;color:#936a08;">z</div>
+          <div class="card hover row" style="padding:12px 14px;cursor:pointer;">
+            <div style="width:34px;height:34px;border-radius:8px;background:var(--green-soft);color:var(--green);display:grid;place-items:center;font-weight:600;">z</div>
             <div style="flex:1;">
-              <div class="serif" style="font-weight:600;font-size:16px;">z-ninth.com</div>
-              <div class="serif italic mute2" style="font-size:12px;">Indexed 1w ago · 12 pages · 612 prospects ready</div>
+              <div style="font-weight:500;font-size:14px;">z-ninth.com</div>
+              <div class="mute2" style="font-size:12px;">Indexed 1w ago · 12 pages · 612 prospects</div>
             </div>
-            <span class="pill mustard"><span class="dot"></span> Refresh due</span>
+            <span class="tag yellow"><span class="dot"></span> Refresh due</span>
             <button class="btn btn-sm">Re-index →</button>
           </div>
         </div>
       </div>
     </div>
-
   </main>
 </div>
 <script src="_shell.js"></script>

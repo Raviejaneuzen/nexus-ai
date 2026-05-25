@@ -5,7 +5,7 @@
 <title>Dashboard · Nexus</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500;1,600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="styles.css">
 </head>
 <body data-page="dashboard">
@@ -14,328 +14,294 @@
   <main class="main">
 
     <div class="topbar">
-      <div class="eyebrow"><span class="num">01</span> Workspace overview · Tuesday, May 25</div>
+      <div class="crumbs">Workspace <span class="sep">/</span> <strong>Dashboard</strong></div>
       <div class="row gap-sm">
-        <div class="search"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg><input placeholder="Search anything…"/><span class="kbd">⌘ K</span></div>
-        <button class="btn btn-icon btn-ghost" title="Notifications"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9M13.7 21a2 2 0 0 1-3.4 0"/></svg></button>
-        <button class="btn">Upgrade <span style="color:var(--orange);">↗</span></button>
+        <div class="search"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg><input placeholder="Search…"/><span class="kbd">⌘K</span></div>
+        <button class="btn btn-icon btn-ghost"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9M13.7 21a2 2 0 0 1-3.4 0"/></svg></button>
+        <button class="btn">Upgrade</button>
       </div>
     </div>
 
     <div class="page-head">
       <div class="page-head-row">
         <div>
-          <div class="eyebrow" style="margin-bottom:6px;">Hello, Jaswanth —</div>
-          <h1 class="page-title">Your <em>outbound</em><br>is having a good week.</h1>
+          <h1 class="page-title">Good morning, Jaswanth</h1>
+          <p class="page-sub">Here's how your outbound engine is performing today.</p>
         </div>
-        <div style="text-align:right;">
-          <div class="pill orange"><span class="dot"></span> Trial · 10 days left</div>
-          <div class="mute2" style="font-size:12px;margin-top:8px;">Resets Jun 7</div>
+        <div class="row gap-sm">
+          <span class="tag orange"><span class="dot"></span> Trial · 10 days left</span>
+          <button class="btn btn-orange">Upgrade plan</button>
         </div>
       </div>
     </div>
 
-    <!-- Bento: hero stats -->
+    <!-- KPI cards -->
     <div class="bento bento-4">
-      <div class="card cream">
-        <div class="card-label"><span class="num">A</span> Intent signal</div>
-        <div class="stat-num"><em>12.4</em><span style="font-size:24px;color:var(--ink-3);">%</span></div>
-        <div class="row mt-3"><span class="stat-delta up">↑ 3.2 pts</span><span class="mute2" style="font-size:12px;">vs last wk</span></div>
+      <div class="card hover">
+        <div class="stat-label">Intent signal rate</div>
+        <div class="stat-num">12.4<span class="unit">%</span></div>
+        <div class="mt-3"><span class="stat-delta up">↑ 3.2 pts vs last week</span></div>
       </div>
-      <div class="card">
-        <div class="card-label"><span class="num">B</span> Demos booked</div>
-        <div class="stat-num">4.8<span style="font-size:24px;color:var(--ink-3);">%</span></div>
-        <div class="row mt-3"><span class="stat-delta up">↑ 0.6 pts</span><span class="mute2" style="font-size:12px;">28 this month</span></div>
+      <div class="card hover">
+        <div class="stat-label">Demo booking rate</div>
+        <div class="stat-num">4.8<span class="unit">%</span></div>
+        <div class="mt-3"><span class="stat-delta up">↑ 0.6 pts</span></div>
       </div>
-      <div class="card orange">
-        <div class="card-label"><span class="num">C</span> Active campaigns</div>
-        <div class="stat-num" style="color:white;">7</div>
-        <div class="row mt-3"><span class="pill" style="background:rgba(255,255,255,0.2);color:white;border-color:transparent;">+2 launched</span></div>
+      <div class="card hover">
+        <div class="stat-label">Active campaigns</div>
+        <div class="stat-num">7</div>
+        <div class="mt-3"><span class="stat-delta up">↑ 2 launched</span></div>
       </div>
-      <div class="card">
-        <div class="card-label"><span class="num">D</span> Leads this month</div>
+      <div class="card hover">
+        <div class="stat-label">Leads this month</div>
         <div class="stat-num">1,248</div>
-        <div class="row mt-3"><span class="stat-delta up">↑ 184 new</span><span class="mute2" style="font-size:12px;">25% of cap</span></div>
+        <div class="mt-3"><span class="stat-delta up">↑ 184 new</span></div>
       </div>
     </div>
 
-    <!-- Bento: big chart + recent inbox + small widgets -->
-    <div class="bento bento-3 mt-6" style="grid-auto-rows: minmax(0, auto);">
-      <!-- Big chart spans 2 -->
-      <div class="card span-2" style="padding:28px;">
-        <div class="between">
+    <!-- Chart + Recent inbox -->
+    <div class="bento mt-4" style="grid-template-columns:2fr 1fr;">
+      <div class="card section">
+        <div class="card-head">
           <div>
-            <div class="card-label" style="margin-bottom:4px;"><span class="num">E</span> Intent signals — 30 days</div>
-            <div class="serif italic mute2" style="font-size:13px;">"Replies move 3× faster on Tue/Thu mornings."</div>
+            <h3>Intent signals</h3>
+            <div class="sub">Last 30 days · peak 18.7% on May 22</div>
           </div>
           <div class="tabs"><button class="tab active">30d</button><button class="tab">90d</button><button class="tab">YTD</button></div>
         </div>
-        <svg viewBox="0 0 700 220" preserveAspectRatio="none" style="width:100%;height:260px;margin-top:20px;">
-          <defs>
-            <linearGradient id="gx" x1="0" x2="0" y1="0" y2="1">
-              <stop offset="0%" stop-color="#ee5a24" stop-opacity="0.18"/>
-              <stop offset="100%" stop-color="#ee5a24" stop-opacity="0"/>
-            </linearGradient>
-          </defs>
-          <g stroke="#ebe4d8" stroke-dasharray="2 5"><line x1="0" y1="55" x2="700" y2="55"/><line x1="0" y1="110" x2="700" y2="110"/><line x1="0" y1="165" x2="700" y2="165"/></g>
-          <path d="M0,170 C70,160 140,150 200,130 C280,100 340,120 400,80 C460,50 520,70 580,45 C640,28 680,38 700,30 L700,220 L0,220 Z" fill="url(#gx)"/>
-          <path d="M0,170 C70,160 140,150 200,130 C280,100 340,120 400,80 C460,50 520,70 580,45 C640,28 680,38 700,30" fill="none" stroke="#ee5a24" stroke-width="2.5" stroke-linecap="round"/>
-          <circle cx="580" cy="45" r="6" fill="#ee5a24"/>
-          <circle cx="580" cy="45" r="14" fill="#ee5a24" opacity="0.15"/>
-          <text x="585" y="35" font-family="Fraunces" font-style="italic" font-size="13" fill="#1a1714">peak · 18.7%</text>
-        </svg>
-        <div class="row mt-4" style="justify-content:space-between;padding-top:18px;border-top:1px solid var(--line);">
-          <div><div class="mute2" style="font-size:11px;letter-spacing:.08em;text-transform:uppercase;font-weight:600;">Sent</div><div class="serif" style="font-size:22px;font-weight:600;">2,406</div></div>
-          <div><div class="mute2" style="font-size:11px;letter-spacing:.08em;text-transform:uppercase;font-weight:600;">Opens</div><div class="serif" style="font-size:22px;font-weight:600;">38.2<span style="font-size:14px;color:var(--ink-3);">%</span></div></div>
-          <div><div class="mute2" style="font-size:11px;letter-spacing:.08em;text-transform:uppercase;font-weight:600;">Replies</div><div class="serif" style="font-size:22px;font-weight:600;">9.1<span style="font-size:14px;color:var(--ink-3);">%</span></div></div>
-          <div><div class="mute2" style="font-size:11px;letter-spacing:.08em;text-transform:uppercase;font-weight:600;">Demos</div><div class="serif" style="font-size:22px;font-weight:600;color:var(--forest);">28</div></div>
-          <div><div class="mute2" style="font-size:11px;letter-spacing:.08em;text-transform:uppercase;font-weight:600;">Unsub</div><div class="serif" style="font-size:22px;font-weight:600;">0.6<span style="font-size:14px;color:var(--ink-3);">%</span></div></div>
+        <div class="card-body" style="padding:18px 18px 14px;">
+          <svg viewBox="0 0 700 200" preserveAspectRatio="none" style="width:100%;height:200px;">
+            <defs>
+              <linearGradient id="g1" x1="0" x2="0" y1="0" y2="1">
+                <stop offset="0%" stop-color="#f97316" stop-opacity="0.18"/>
+                <stop offset="100%" stop-color="#f97316" stop-opacity="0"/>
+              </linearGradient>
+            </defs>
+            <g stroke="#ebe9e4" stroke-dasharray="3 4"><line x1="0" y1="50" x2="700" y2="50"/><line x1="0" y1="100" x2="700" y2="100"/><line x1="0" y1="150" x2="700" y2="150"/></g>
+            <path d="M0,160 C70,150 140,140 200,120 C280,90 340,110 400,70 C460,40 520,60 580,35 C640,20 680,30 700,20 L700,200 L0,200 Z" fill="url(#g1)"/>
+            <path d="M0,160 C70,150 140,140 200,120 C280,90 340,110 400,70 C460,40 520,60 580,35 C640,20 680,30 700,20" fill="none" stroke="#f97316" stroke-width="2" stroke-linecap="round"/>
+            <circle cx="580" cy="35" r="4" fill="#f97316"/>
+            <circle cx="580" cy="35" r="8" fill="#f97316" opacity="0.2"/>
+          </svg>
+          <div class="row mt-4" style="justify-content:space-between;padding-top:14px;border-top:1px solid var(--line);">
+            <div><div class="stat-label" style="margin-bottom:2px;">Sent</div><div style="font-size:16px;font-weight:600;">2,406</div></div>
+            <div><div class="stat-label" style="margin-bottom:2px;">Opens</div><div style="font-size:16px;font-weight:600;">38.2%</div></div>
+            <div><div class="stat-label" style="margin-bottom:2px;">Replies</div><div style="font-size:16px;font-weight:600;">9.1%</div></div>
+            <div><div class="stat-label" style="margin-bottom:2px;">Demos</div><div style="font-size:16px;font-weight:600;color:var(--green);">28</div></div>
+            <div><div class="stat-label" style="margin-bottom:2px;">Unsub</div><div style="font-size:16px;font-weight:600;">0.6%</div></div>
+          </div>
         </div>
       </div>
 
-      <!-- Recent inbox -->
-      <div class="card">
-        <div class="between" style="margin-bottom:16px;">
-          <div class="card-label" style="margin:0;"><span class="num">F</span> Recent inbox</div>
-          <a href="inbox.html" style="text-decoration:none;color:var(--orange);font-size:12px;font-weight:600;">All →</a>
+      <div class="card section">
+        <div class="card-head">
+          <div><h3>Recent inbox</h3><div class="sub">2 unread</div></div>
+          <a href="inbox.html" style="text-decoration:none;color:var(--orange);font-size:12.5px;font-weight:500;">View all →</a>
         </div>
-        <div class="col gap-sm">
-          <div class="row" style="padding:10px;border-radius:12px;background:var(--paper-2);">
-            <div class="avatar">RA</div>
+        <div class="card-body" style="padding:10px;">
+          <a class="row" style="padding:9px 10px;border-radius:8px;text-decoration:none;color:inherit;" onmouseover="this.style.background='var(--paper-2)'" onmouseout="this.style.background='transparent'">
+            <div class="avatar" style="width:32px;height:32px;font-size:11px;">RA</div>
             <div style="flex:1;min-width:0;">
-              <div class="between"><div style="font-weight:600;font-size:13px;">Rajesh A.</div><span class="pill forest">Hot</span></div>
-              <div class="mute2" style="font-size:11px;font-style:italic;">"book a slot next week…"</div>
+              <div class="between"><div style="font-weight:500;font-size:13px;">Rajesh Anandan</div><span class="tag green">Hot</span></div>
+              <div class="mute2" style="font-size:12px;">"Book a slot next week…"</div>
             </div>
-          </div>
-          <div class="row" style="padding:10px;border-radius:12px;background:var(--paper-2);">
-            <div class="avatar sky">TC</div>
+          </a>
+          <a class="row" style="padding:9px 10px;border-radius:8px;text-decoration:none;color:inherit;" onmouseover="this.style.background='var(--paper-2)'" onmouseout="this.style.background='transparent'">
+            <div class="avatar blue" style="width:32px;height:32px;font-size:11px;">TC</div>
             <div style="flex:1;min-width:0;">
-              <div class="between"><div style="font-weight:600;font-size:13px;">Terence C.</div><span class="pill sky">Q&A</span></div>
-              <div class="mute2" style="font-size:11px;font-style:italic;">"share the deck?"</div>
+              <div class="between"><div style="font-weight:500;font-size:13px;">Terence Cheung</div><span class="tag blue">Question</span></div>
+              <div class="mute2" style="font-size:12px;">"Share the deck?"</div>
             </div>
-          </div>
-          <div class="row" style="padding:10px;border-radius:12px;background:var(--paper-2);">
-            <div class="avatar plum">DM</div>
+          </a>
+          <a class="row" style="padding:9px 10px;border-radius:8px;text-decoration:none;color:inherit;" onmouseover="this.style.background='var(--paper-2)'" onmouseout="this.style.background='transparent'">
+            <div class="avatar purple" style="width:32px;height:32px;font-size:11px;">DM</div>
             <div style="flex:1;min-width:0;">
-              <div class="between"><div style="font-weight:600;font-size:13px;">Danielle M.</div><span class="pill">Open</span></div>
-              <div class="mute2" style="font-size:11px;font-style:italic;">opened · 19h ago</div>
+              <div class="between"><div style="font-weight:500;font-size:13px;">Danielle Mason</div><span class="tag">Opened</span></div>
+              <div class="mute2" style="font-size:12px;">Opened · 19h ago</div>
             </div>
-          </div>
-          <div class="row" style="padding:10px;border-radius:12px;background:var(--paper-2);">
-            <div class="avatar mustard">BP</div>
+          </a>
+          <a class="row" style="padding:9px 10px;border-radius:8px;text-decoration:none;color:inherit;" onmouseover="this.style.background='var(--paper-2)'" onmouseout="this.style.background='transparent'">
+            <div class="avatar yellow" style="width:32px;height:32px;font-size:11px;">BP</div>
             <div style="flex:1;min-width:0;">
-              <div class="between"><div style="font-weight:600;font-size:13px;">Bobby P.</div><span class="pill forest">Demo</span></div>
-              <div class="mute2" style="font-size:11px;font-style:italic;">Wed 11:00 AM</div>
+              <div class="between"><div style="font-weight:500;font-size:13px;">Bobby Purnama</div><span class="tag green">Demo</span></div>
+              <div class="mute2" style="font-size:12px;">Wed 11:00 AM</div>
             </div>
-          </div>
+          </a>
         </div>
       </div>
     </div>
 
-    <!-- Bento row 3: pipeline + quick actions -->
-    <div class="bento mt-6" style="grid-template-columns: 1.4fr 1fr 1fr;">
-      <!-- Pipeline -->
+    <!-- Pipeline + Insight + Quick -->
+    <div class="bento mt-4" style="grid-template-columns:1.4fr 1fr 1fr;">
       <div class="card">
-        <div class="card-label"><span class="num">G</span> Today's pipeline</div>
-        <div class="col">
+        <div style="margin-bottom:14px;">
+          <h3 style="margin:0;font-size:14px;font-weight:600;">Today's pipeline</h3>
+          <div class="mute2" style="font-size:12.5px;margin-top:2px;">Cold → demo · live conversion</div>
+        </div>
+        <div class="col" style="gap:14px;">
           <div>
-            <div class="between" style="margin-bottom:6px;"><div style="font-weight:600;font-size:13px;">Cold leads → Engaged</div><div class="serif" style="font-size:18px;font-weight:600;">412 <span class="mute2" style="font-size:12px;">/ 920</span></div></div>
+            <div class="between" style="margin-bottom:6px;"><div style="font-weight:500;font-size:13px;">Cold → Engaged</div><div style="font-size:13px;font-weight:600;">412 <span class="mute2" style="font-weight:400;">/ 920</span></div></div>
             <div class="bar"><span style="width:45%;"></span></div>
           </div>
           <div>
-            <div class="between" style="margin-bottom:6px;"><div style="font-weight:600;font-size:13px;">Engaged → Replied</div><div class="serif" style="font-size:18px;font-weight:600;">38 <span class="mute2" style="font-size:12px;">/ 412</span></div></div>
-            <div class="bar forest"><span style="width:9%;"></span></div>
+            <div class="between" style="margin-bottom:6px;"><div style="font-weight:500;font-size:13px;">Engaged → Replied</div><div style="font-size:13px;font-weight:600;">38 <span class="mute2" style="font-weight:400;">/ 412</span></div></div>
+            <div class="bar blue"><span style="width:9%;"></span></div>
           </div>
           <div>
-            <div class="between" style="margin-bottom:6px;"><div style="font-weight:600;font-size:13px;">Replied → Demo</div><div class="serif" style="font-size:18px;font-weight:600;">12 <span class="mute2" style="font-size:12px;">/ 38</span></div></div>
-            <div class="bar ink"><span style="width:32%;"></span></div>
+            <div class="between" style="margin-bottom:6px;"><div style="font-weight:500;font-size:13px;">Replied → Demo</div><div style="font-size:13px;font-weight:600;">12 <span class="mute2" style="font-weight:400;">/ 38</span></div></div>
+            <div class="bar green"><span style="width:32%;"></span></div>
           </div>
-        </div>
-        <div class="mt-4" style="padding-top:14px;border-top:1px dashed var(--line-2);font-style:italic;font-family:var(--serif);color:var(--ink-2);font-size:13px;">
-          → 31% increase in mid-funnel velocity this week.
         </div>
       </div>
 
-      <!-- AI Insight -->
-      <div class="card forest">
-        <div class="card-label" style="color:rgba(255,255,255,0.8);"><span class="num">H</span> AI insight</div>
-        <div class="serif italic" style="font-size:20px;line-height:1.3;margin-bottom:14px;">"Replies spike 2.4× when subject lines mention <strong style="font-style:normal;">'30 days'</strong>."</div>
-        <div class="mute2" style="font-size:12px;">Suggested: scale Variant B across Pipelyt cadence.</div>
+      <div class="card" style="background:var(--ink);color:white;border-color:var(--ink);">
+        <div class="row gap-sm" style="margin-bottom:10px;">
+          <div style="width:24px;height:24px;border-radius:6px;background:var(--orange);display:grid;place-items:center;">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.5"><path d="M13 2L3 14h7l-1 8 10-12h-7l1-8z"/></svg>
+          </div>
+          <div style="font-size:12.5px;font-weight:500;color:rgba(255,255,255,0.7);">AI insight</div>
+        </div>
+        <div style="font-size:15px;line-height:1.5;margin-bottom:14px;">Replies spike <strong style="color:var(--orange);">2.4×</strong> when subject lines mention <em style="font-style:normal;color:#fbbf24;">"30 days"</em>.</div>
+        <div class="mute3" style="font-size:12px;color:rgba(255,255,255,0.55);">Suggestion: scale Variant B across Pipelyt cadence.</div>
         <button class="btn mt-4" style="background:white;color:var(--ink);border-color:white;">Apply suggestion →</button>
       </div>
 
-      <!-- Quick add -->
-      <div class="card cream">
-        <div class="card-label"><span class="num">I</span> Quick actions</div>
-        <div class="col gap-sm">
-          <a href="new-run.html" class="row" style="padding:12px;background:var(--paper);border-radius:12px;text-decoration:none;color:inherit;border:1px solid var(--line);">
+      <div class="card muted">
+        <div style="margin-bottom:12px;"><h3 style="margin:0;font-size:14px;font-weight:600;">Quick actions</h3></div>
+        <div class="col" style="gap:8px;">
+          <a href="new-run.html" class="row card" style="padding:11px 12px;text-decoration:none;color:inherit;background:white;">
             <span class="marker orange">+</span>
-            <div style="flex:1;"><div style="font-weight:600;font-size:13px;">Start a new run</div><div class="mute2" style="font-size:11px;">Index a URL · 15s</div></div>
-            <span style="color:var(--ink-3);">→</span>
+            <div style="flex:1;"><div style="font-weight:500;font-size:13px;">Start a new run</div><div class="mute2" style="font-size:11.5px;">Index a URL · 15s</div></div>
+            <span class="mute3">→</span>
           </a>
-          <a href="automation.html" class="row" style="padding:12px;background:var(--paper);border-radius:12px;text-decoration:none;color:inherit;border:1px solid var(--line);">
-            <span class="marker">⚡</span>
-            <div style="flex:1;"><div style="font-weight:600;font-size:13px;">Schedule automation</div><div class="mute2" style="font-size:11px;">Set & forget</div></div>
-            <span style="color:var(--ink-3);">→</span>
+          <a href="automation.html" class="row card" style="padding:11px 12px;text-decoration:none;color:inherit;background:white;">
+            <span class="marker ink">⚡</span>
+            <div style="flex:1;"><div style="font-weight:500;font-size:13px;">Schedule automation</div><div class="mute2" style="font-size:11.5px;">Set & forget</div></div>
+            <span class="mute3">→</span>
           </a>
-          <a href="inbox.html" class="row" style="padding:12px;background:var(--paper);border-radius:12px;text-decoration:none;color:inherit;border:1px solid var(--line);">
-            <span class="marker forest">✉</span>
-            <div style="flex:1;"><div style="font-weight:600;font-size:13px;">Review inbox</div><div class="mute2" style="font-size:11px;">2 unread</div></div>
-            <span style="color:var(--ink-3);">→</span>
+          <a href="inbox.html" class="row card" style="padding:11px 12px;text-decoration:none;color:inherit;background:white;">
+            <span class="marker green">✓</span>
+            <div style="flex:1;"><div style="font-weight:500;font-size:13px;">Review inbox</div><div class="mute2" style="font-size:11.5px;">2 unread</div></div>
+            <span class="mute3">→</span>
           </a>
         </div>
       </div>
     </div>
 
     <!-- Plan usage -->
-    <div class="card mt-6">
-      <div class="between" style="margin-bottom:20px;">
+    <div class="card section mt-4">
+      <div class="card-head">
         <div>
-          <div class="card-label" style="margin:0 0 4px;"><span class="num">J</span> Plan usage</div>
-          <div class="serif italic mute2" style="font-size:13px;">Resets in 13 days · Jun 7</div>
+          <h3>Plan usage</h3>
+          <div class="sub">Resets in 13 days · Jun 7</div>
         </div>
-        <button class="btn btn-primary">Upgrade plan</button>
+        <button class="btn btn-orange">Upgrade plan</button>
       </div>
-      <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:28px;">
-        <div>
-          <div class="between" style="margin-bottom:8px;"><span class="mute2" style="font-size:11px;letter-spacing:.08em;text-transform:uppercase;font-weight:700;">Campaigns</span><span class="serif" style="font-size:16px;font-weight:600;">2 <span class="mute2" style="font-size:13px;">/ 5</span></span></div>
-          <div class="bar"><span style="width:40%"></span></div>
+      <div class="card-body" style="padding:20px 22px;">
+        <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:24px 32px;">
+          <div>
+            <div class="between" style="margin-bottom:6px;"><span class="stat-label" style="margin:0;">Campaigns</span><span style="font-size:13px;font-weight:600;">2 <span class="mute2" style="font-weight:400;">/ 5</span></span></div>
+            <div class="bar"><span style="width:40%"></span></div>
+          </div>
+          <div>
+            <div class="between" style="margin-bottom:6px;"><span class="stat-label" style="margin:0;">Mailboxes</span><span style="font-size:13px;font-weight:600;">1 <span class="mute2" style="font-weight:400;">/ 1</span></span></div>
+            <div class="bar"><span style="width:100%"></span></div>
+          </div>
+          <div>
+            <div class="between" style="margin-bottom:6px;"><span class="stat-label" style="margin:0;">Team members</span><span style="font-size:13px;font-weight:600;">1 <span class="mute2" style="font-weight:400;">/ 1</span></span></div>
+            <div class="bar"><span style="width:100%"></span></div>
+          </div>
+          <div>
+            <div class="between" style="margin-bottom:6px;"><span class="stat-label" style="margin:0;">Leads / month</span><span style="font-size:13px;font-weight:600;">1,248 <span class="mute2" style="font-weight:400;">/ 5k</span></span></div>
+            <div class="bar blue"><span style="width:25%"></span></div>
+          </div>
+          <div>
+            <div class="between" style="margin-bottom:6px;"><span class="stat-label" style="margin:0;">Emails / month</span><span style="font-size:13px;font-weight:600;">2,406 <span class="mute2" style="font-weight:400;">/ 10k</span></span></div>
+            <div class="bar blue"><span style="width:24%"></span></div>
+          </div>
+          <div>
+            <div class="between" style="margin-bottom:6px;"><span class="stat-label" style="margin:0;">Tokens / month</span><span style="font-size:13px;font-weight:600;">184k <span class="mute2" style="font-weight:400;">/ 500k</span></span></div>
+            <div class="bar blue"><span style="width:37%"></span></div>
+          </div>
+          <div>
+            <div class="between" style="margin-bottom:6px;"><span class="stat-label" style="margin:0;">Active</span><span style="font-size:13px;font-weight:600;">7</span></div>
+            <div class="bar green"><span style="width:70%"></span></div>
+          </div>
+          <div>
+            <div class="between" style="margin-bottom:6px;"><span class="stat-label" style="margin:0;">Leads today</span><span style="font-size:13px;font-weight:600;">38</span></div>
+            <div class="bar green"><span style="width:55%"></span></div>
+          </div>
         </div>
-        <div>
-          <div class="between" style="margin-bottom:8px;"><span class="mute2" style="font-size:11px;letter-spacing:.08em;text-transform:uppercase;font-weight:700;">Mailboxes</span><span class="serif" style="font-size:16px;font-weight:600;">1 <span class="mute2" style="font-size:13px;">/ 1</span></span></div>
-          <div class="bar"><span style="width:100%"></span></div>
-        </div>
-        <div>
-          <div class="between" style="margin-bottom:8px;"><span class="mute2" style="font-size:11px;letter-spacing:.08em;text-transform:uppercase;font-weight:700;">Team</span><span class="serif" style="font-size:16px;font-weight:600;">1 <span class="mute2" style="font-size:13px;">/ 1</span></span></div>
-          <div class="bar"><span style="width:100%"></span></div>
-        </div>
-        <div>
-          <div class="between" style="margin-bottom:8px;"><span class="mute2" style="font-size:11px;letter-spacing:.08em;text-transform:uppercase;font-weight:700;">Leads / mo</span><span class="serif" style="font-size:16px;font-weight:600;">1,248 <span class="mute2" style="font-size:13px;">/ 5k</span></span></div>
-          <div class="bar forest"><span style="width:25%"></span></div>
-        </div>
-        <div>
-          <div class="between" style="margin-bottom:8px;"><span class="mute2" style="font-size:11px;letter-spacing:.08em;text-transform:uppercase;font-weight:700;">Emails / mo</span><span class="serif" style="font-size:16px;font-weight:600;">2,406 <span class="mute2" style="font-size:13px;">/ 10k</span></span></div>
-          <div class="bar forest"><span style="width:24%"></span></div>
-        </div>
-        <div>
-          <div class="between" style="margin-bottom:8px;"><span class="mute2" style="font-size:11px;letter-spacing:.08em;text-transform:uppercase;font-weight:700;">Tokens / mo</span><span class="serif" style="font-size:16px;font-weight:600;">184k <span class="mute2" style="font-size:13px;">/ 500k</span></span></div>
-          <div class="bar forest"><span style="width:37%"></span></div>
-        </div>
-        <div>
-          <div class="between" style="margin-bottom:8px;"><span class="mute2" style="font-size:11px;letter-spacing:.08em;text-transform:uppercase;font-weight:700;">Active</span><span class="serif" style="font-size:16px;font-weight:600;">7</span></div>
-          <div class="bar ink"><span style="width:70%"></span></div>
-        </div>
-        <div>
-          <div class="between" style="margin-bottom:8px;"><span class="mute2" style="font-size:11px;letter-spacing:.08em;text-transform:uppercase;font-weight:700;">Leads / today</span><span class="serif" style="font-size:16px;font-weight:600;">38</span></div>
-          <div class="bar ink"><span style="width:55%"></span></div>
+      </div>
+    </div>
+
+    <!-- Top roles -->
+    <div class="card section mt-4">
+      <div class="card-head">
+        <div><h3>Top targeted roles</h3><div class="sub">Most-contacted job titles · all campaigns</div></div>
+        <div class="tabs"><button class="tab active">All</button><button class="tab">Marketing</button><button class="tab">Sales</button></div>
+      </div>
+      <div class="card-body" style="padding:18px 22px;">
+        <div class="col" style="gap:11px;">
+          <div style="display:grid;grid-template-columns:240px 1fr 40px;align-items:center;gap:14px;">
+            <div style="font-size:13px;font-weight:500;text-align:right;">Director of Account Based Marketing</div>
+            <div style="height:8px;background:var(--paper-2);border-radius:999px;overflow:hidden;"><div style="height:100%;width:92%;background:var(--orange);border-radius:999px;"></div></div>
+            <div class="mono" style="font-size:13px;font-weight:600;color:var(--ink);">12</div>
+          </div>
+          <div style="display:grid;grid-template-columns:240px 1fr 40px;align-items:center;gap:14px;">
+            <div style="font-size:13px;font-weight:500;text-align:right;">Director of Demand Generation</div>
+            <div style="height:8px;background:var(--paper-2);border-radius:999px;overflow:hidden;"><div style="height:100%;width:55%;background:var(--orange);opacity:0.95;border-radius:999px;"></div></div>
+            <div class="mono" style="font-size:13px;font-weight:600;">7</div>
+          </div>
+          <div style="display:grid;grid-template-columns:240px 1fr 40px;align-items:center;gap:14px;">
+            <div style="font-size:13px;font-weight:500;text-align:right;">Director of Growth Marketing</div>
+            <div style="height:8px;background:var(--paper-2);border-radius:999px;overflow:hidden;"><div style="height:100%;width:50%;background:var(--orange);opacity:0.9;border-radius:999px;"></div></div>
+            <div class="mono" style="font-size:13px;font-weight:600;">6</div>
+          </div>
+          <div style="display:grid;grid-template-columns:240px 1fr 40px;align-items:center;gap:14px;">
+            <div style="font-size:13px;font-weight:500;text-align:right;">Director of Product Marketing</div>
+            <div style="height:8px;background:var(--paper-2);border-radius:999px;overflow:hidden;"><div style="height:100%;width:42%;background:var(--orange);opacity:0.85;border-radius:999px;"></div></div>
+            <div class="mono" style="font-size:13px;font-weight:600;">5</div>
+          </div>
+          <div style="display:grid;grid-template-columns:240px 1fr 40px;align-items:center;gap:14px;">
+            <div style="font-size:13px;font-weight:500;text-align:right;color:var(--orange-deep);">Director of ABM</div>
+            <div style="height:10px;background:var(--paper-2);border-radius:999px;overflow:hidden;border:1px solid var(--orange-tint);"><div style="height:100%;width:34%;background:var(--orange);border-radius:999px;"></div></div>
+            <div class="mono" style="font-size:13px;font-weight:700;color:var(--orange-deep);">4</div>
+          </div>
+          <div style="display:grid;grid-template-columns:240px 1fr 40px;align-items:center;gap:14px;">
+            <div style="font-size:13px;font-weight:500;text-align:right;">Director of Revenue</div>
+            <div style="height:8px;background:var(--paper-2);border-radius:999px;overflow:hidden;"><div style="height:100%;width:32%;background:var(--orange);opacity:0.75;border-radius:999px;"></div></div>
+            <div class="mono" style="font-size:13px;font-weight:600;">4</div>
+          </div>
+          <div style="display:grid;grid-template-columns:240px 1fr 40px;align-items:center;gap:14px;">
+            <div style="font-size:13px;font-weight:500;text-align:right;">Director of Sales</div>
+            <div style="height:8px;background:var(--paper-2);border-radius:999px;overflow:hidden;"><div style="height:100%;width:30%;background:var(--orange);opacity:0.7;border-radius:999px;"></div></div>
+            <div class="mono" style="font-size:13px;font-weight:600;">4</div>
+          </div>
+          <div style="display:grid;grid-template-columns:240px 1fr 40px;align-items:center;gap:14px;">
+            <div style="font-size:13px;font-weight:500;text-align:right;">VP of Corporate Marketing</div>
+            <div style="height:8px;background:var(--paper-2);border-radius:999px;overflow:hidden;"><div style="height:100%;width:28%;background:var(--orange);opacity:0.65;border-radius:999px;"></div></div>
+            <div class="mono" style="font-size:13px;font-weight:600;">3</div>
+          </div>
+          <div style="display:grid;grid-template-columns:240px 1fr 40px;align-items:center;gap:14px;">
+            <div style="font-size:13px;font-weight:500;text-align:right;">VP of Marketing Operations</div>
+            <div style="height:8px;background:var(--paper-2);border-radius:999px;overflow:hidden;"><div style="height:100%;width:25%;background:var(--orange);opacity:0.6;border-radius:999px;"></div></div>
+            <div class="mono" style="font-size:13px;font-weight:600;">3</div>
+          </div>
+          <div style="display:grid;grid-template-columns:240px 1fr 40px;align-items:center;gap:14px;">
+            <div style="font-size:13px;font-weight:500;text-align:right;">Director of GTM Strategy</div>
+            <div style="height:8px;background:var(--paper-2);border-radius:999px;overflow:hidden;"><div style="height:100%;width:22%;background:var(--orange);opacity:0.55;border-radius:999px;"></div></div>
+            <div class="mono" style="font-size:13px;font-weight:600;">3</div>
+          </div>
         </div>
       </div>
     </div>
 
-    <!-- Top Targeted Roles -->
-    <div class="card mt-6">
-      <div class="between" style="margin-bottom:10px;">
-        <div>
-          <div class="card-label" style="margin:0 0 2px;"><span class="num">K</span> Top targeted roles</div>
-          <div class="serif italic mute2" style="font-size:12px;">Most-contacted job titles across all campaigns</div>
-        </div>
-        <div class="tabs"><button class="tab active warm">All</button><button class="tab">Marketing</button><button class="tab">Sales</button><button class="tab">Ops</button></div>
-      </div>
-
-      <div class="col" style="gap:6px;margin-top:8px;">
-        <!-- Row: label + bar -->
-        <div style="display:grid;grid-template-columns:230px 1fr 40px;align-items:center;gap:10px;">
-          <div class="serif" style="font-size:12.5px;font-weight:500;text-align:right;">Director of Account Based Mktg</div>
-          <div style="height:18px;background:var(--paper-2);border-radius:6px;overflow:hidden;position:relative;">
-            <div style="height:100%;width:92%;background:var(--orange);border-radius:6px;box-shadow:0 0 0 1px rgba(0,0,0,0.02);"></div>
-          </div>
-          <div class="serif" style="font-size:13px;font-weight:600;">12</div>
-        </div>
-        <div style="display:grid;grid-template-columns:230px 1fr 40px;align-items:center;gap:10px;">
-          <div class="serif" style="font-size:12.5px;font-weight:500;text-align:right;">Director of Demand Generation</div>
-          <div style="height:18px;background:var(--paper-2);border-radius:6px;overflow:hidden;">
-            <div style="height:100%;width:55%;background:var(--orange);opacity:0.95;border-radius:6px;"></div>
-          </div>
-          <div class="serif" style="font-size:13px;font-weight:600;">7</div>
-        </div>
-        <div style="display:grid;grid-template-columns:230px 1fr 40px;align-items:center;gap:10px;">
-          <div class="serif" style="font-size:12.5px;font-weight:500;text-align:right;">Director of Growth Marketing</div>
-          <div style="height:18px;background:var(--paper-2);border-radius:6px;overflow:hidden;">
-            <div style="height:100%;width:50%;background:var(--orange);opacity:0.9;border-radius:6px;"></div>
-          </div>
-          <div class="serif" style="font-size:13px;font-weight:600;">6</div>
-        </div>
-        <div style="display:grid;grid-template-columns:230px 1fr 40px;align-items:center;gap:10px;">
-          <div class="serif" style="font-size:12.5px;font-weight:500;text-align:right;">Director of Product Marketing</div>
-          <div style="height:18px;background:var(--paper-2);border-radius:6px;overflow:hidden;">
-            <div style="height:100%;width:42%;background:var(--orange);opacity:0.85;border-radius:6px;"></div>
-          </div>
-          <div class="serif" style="font-size:13px;font-weight:600;">5</div>
-        </div>
-        <div style="display:grid;grid-template-columns:230px 1fr 40px;align-items:center;gap:10px;position:relative;">
-          <div class="serif" style="font-size:12.5px;font-weight:500;text-align:right;">Director of ABM</div>
-          <div style="height:22px;background:var(--ink);border-radius:6px;overflow:hidden;position:relative;">
-            <div style="height:100%;width:34%;background:var(--orange);border-radius:6px;"></div>
-            <div style="position:absolute;left:-1px;top:-26px;background:var(--paper);border:1px solid var(--line);padding:5px 10px;border-radius:8px;box-shadow:var(--shadow-2);font-size:11px;white-space:nowrap;">
-              <strong>Director of ABM</strong> · <span class="mute2">4 leads · 3.7%</span>
-            </div>
-          </div>
-          <div class="serif" style="font-size:13px;font-weight:600;">4</div>
-        </div>
-        <div style="display:grid;grid-template-columns:230px 1fr 40px;align-items:center;gap:10px;">
-          <div class="serif" style="font-size:12.5px;font-weight:500;text-align:right;">Director of Revenue</div>
-          <div style="height:18px;background:var(--paper-2);border-radius:6px;overflow:hidden;">
-            <div style="height:100%;width:32%;background:var(--orange);opacity:0.75;border-radius:6px;"></div>
-          </div>
-          <div class="serif" style="font-size:13px;font-weight:600;">4</div>
-        </div>
-        <div style="display:grid;grid-template-columns:230px 1fr 40px;align-items:center;gap:10px;">
-          <div class="serif" style="font-size:12.5px;font-weight:500;text-align:right;">Director of Sales</div>
-          <div style="height:18px;background:var(--paper-2);border-radius:6px;overflow:hidden;">
-            <div style="height:100%;width:30%;background:var(--orange);opacity:0.7;border-radius:6px;"></div>
-          </div>
-          <div class="serif" style="font-size:13px;font-weight:600;">4</div>
-        </div>
-        <div style="display:grid;grid-template-columns:230px 1fr 40px;align-items:center;gap:10px;">
-          <div class="serif" style="font-size:12.5px;font-weight:500;text-align:right;">VP of Corporate Marketing</div>
-          <div style="height:18px;background:var(--paper-2);border-radius:6px;overflow:hidden;">
-            <div style="height:100%;width:28%;background:var(--orange);opacity:0.65;border-radius:6px;"></div>
-          </div>
-          <div class="serif" style="font-size:13px;font-weight:600;">3</div>
-        </div>
-        <div style="display:grid;grid-template-columns:230px 1fr 40px;align-items:center;gap:10px;">
-          <div class="serif" style="font-size:12.5px;font-weight:500;text-align:right;">VP of Marketing Operations</div>
-          <div style="height:18px;background:var(--paper-2);border-radius:6px;overflow:hidden;">
-            <div style="height:100%;width:25%;background:var(--orange);opacity:0.6;border-radius:6px;"></div>
-          </div>
-          <div class="serif" style="font-size:13px;font-weight:600;">3</div>
-        </div>
-        <div style="display:grid;grid-template-columns:230px 1fr 40px;align-items:center;gap:10px;">
-          <div class="serif" style="font-size:12.5px;font-weight:500;text-align:right;">Director of GTM Strategy</div>
-          <div style="height:18px;background:var(--paper-2);border-radius:6px;overflow:hidden;">
-            <div style="height:100%;width:22%;background:var(--orange);opacity:0.55;border-radius:6px;"></div>
-          </div>
-          <div class="serif" style="font-size:13px;font-weight:600;">3</div>
-        </div>
-      </div>
-
-      <div class="row mt-4" style="justify-content:space-between;border-top:1px dashed var(--line-2);padding-top:8px;">
-        <span class="serif italic mute2" style="font-size:11px;">0</span>
-        <span class="serif italic mute2" style="font-size:11px;">3</span>
-        <span class="serif italic mute2" style="font-size:11px;">6</span>
-        <span class="serif italic mute2" style="font-size:11px;">9</span>
-        <span class="serif italic mute2" style="font-size:11px;">12 leads</span>
-      </div>
-    </div>
-
-    <!-- Top Products -->
-    <div class="card mt-6" style="padding:0;overflow:hidden;">
-      <div class="between" style="padding:12px 16px;border-bottom:1px solid var(--line);">
-        <div>
-          <div class="card-label" style="margin:0 0 2px;"><span class="num">L</span> Top products</div>
-          <div class="serif italic mute2" style="font-size:12px;">By send volume in the last 30 days</div>
-        </div>
-        <a href="analytics.html" style="text-decoration:none;color:var(--orange);font-size:12px;font-weight:600;">Full report →</a>
+    <!-- Top products -->
+    <div class="card section mt-4">
+      <div class="card-head">
+        <div><h3>Top products</h3><div class="sub">By send volume · last 30 days</div></div>
+        <a href="analytics.html" style="text-decoration:none;color:var(--orange);font-size:12.5px;font-weight:500;">Full report →</a>
       </div>
       <table class="tbl">
         <thead><tr>
@@ -343,43 +309,28 @@
         </tr></thead>
         <tbody>
           <tr>
-            <td>
-              <div class="row gap-sm">
-                <div style="width:30px;height:30px;border-radius:8px;background:var(--orange-soft);display:grid;place-items:center;font-family:var(--serif);font-weight:700;font-size:13px;color:var(--orange-deep);">S</div>
-                <div><div class="serif" style="font-weight:600;font-size:14px;">Spenzo AI</div><div class="serif italic mute2" style="font-size:11px;">AI Marketing Platform</div></div>
-              </div>
-            </td>
-            <td class="serif" style="font-size:14px;font-weight:600;text-align:right;">77</td>
-            <td class="serif" style="font-size:14px;font-weight:700;text-align:right;">264</td>
+            <td><div class="row gap-sm"><div style="width:28px;height:28px;border-radius:7px;background:var(--orange-soft);color:var(--orange-deep);display:grid;place-items:center;font-weight:600;font-size:12px;">S</div><div><div style="font-weight:500;">Spenzo AI</div><div class="mute2" style="font-size:11.5px;">AI Marketing Platform</div></div></div></td>
+            <td style="text-align:right;font-weight:500;">77</td>
+            <td style="text-align:right;font-weight:600;">264</td>
             <td class="mute2" style="text-align:right;">0.0%</td>
             <td class="mute2" style="text-align:right;">0.0%</td>
-            <td class="serif" style="font-size:14px;font-weight:600;text-align:right;color:var(--forest);">1</td>
+            <td style="text-align:right;font-weight:600;color:var(--green);">1</td>
           </tr>
           <tr>
-            <td>
-              <div class="row gap-sm">
-                <div style="width:30px;height:30px;border-radius:8px;background:var(--sky-soft);display:grid;place-items:center;font-family:var(--serif);font-weight:700;font-size:13px;color:var(--sky);">P</div>
-                <div><div class="serif" style="font-weight:600;font-size:14px;">Pipelyt</div><div class="serif italic mute2" style="font-size:11px;">AI Growth Platform</div></div>
-              </div>
-            </td>
-            <td class="serif" style="font-size:14px;font-weight:600;text-align:right;">28</td>
-            <td class="serif" style="font-size:14px;font-weight:700;text-align:right;">27</td>
+            <td><div class="row gap-sm"><div style="width:28px;height:28px;border-radius:7px;background:var(--blue-soft);color:var(--blue);display:grid;place-items:center;font-weight:600;font-size:12px;">P</div><div><div style="font-weight:500;">Pipelyt</div><div class="mute2" style="font-size:11.5px;">AI Growth Platform</div></div></div></td>
+            <td style="text-align:right;font-weight:500;">28</td>
+            <td style="text-align:right;font-weight:600;">27</td>
             <td class="mute2" style="text-align:right;">0.0%</td>
             <td class="mute2" style="text-align:right;">0.0%</td>
-            <td class="serif" style="font-size:14px;font-weight:600;text-align:right;color:var(--forest);">1</td>
+            <td style="text-align:right;font-weight:600;color:var(--green);">1</td>
           </tr>
           <tr>
-            <td>
-              <div class="row gap-sm">
-                <div style="width:30px;height:30px;border-radius:8px;background:var(--forest-soft);display:grid;place-items:center;font-family:var(--serif);font-weight:700;font-size:13px;color:var(--forest);">z</div>
-                <div><div class="serif" style="font-weight:600;font-size:14px;">z-ninth</div><div class="serif italic mute2" style="font-size:11px;">AI Integration Services</div></div>
-              </div>
-            </td>
-            <td class="serif" style="font-size:14px;font-weight:600;text-align:right;">19</td>
-            <td class="serif" style="font-size:14px;font-weight:700;text-align:right;">25</td>
+            <td><div class="row gap-sm"><div style="width:28px;height:28px;border-radius:7px;background:var(--green-soft);color:var(--green);display:grid;place-items:center;font-weight:600;font-size:12px;">z</div><div><div style="font-weight:500;">z-ninth</div><div class="mute2" style="font-size:11.5px;">AI Integration Services</div></div></div></td>
+            <td style="text-align:right;font-weight:500;">19</td>
+            <td style="text-align:right;font-weight:600;">25</td>
             <td class="mute2" style="text-align:right;">0.0%</td>
             <td class="mute2" style="text-align:right;">0.0%</td>
-            <td class="serif" style="font-size:14px;font-weight:600;text-align:right;color:var(--ink-3);">0</td>
+            <td class="mute2" style="text-align:right;font-weight:500;">0</td>
           </tr>
         </tbody>
       </table>
