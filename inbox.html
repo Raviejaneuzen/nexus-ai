@@ -1,0 +1,224 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Inbox · Nexus</title>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500;1,600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body data-page="inbox">
+<div class="app">
+  <div id="shell"></div>
+  <main class="main">
+
+    <div class="topbar">
+      <div class="eyebrow"><span class="num">05</span> Inbox · 2 unread · 4 hot</div>
+      <div class="row gap-sm">
+        <button class="btn btn-ghost">Unmatched</button>
+        <button class="btn">↻ Refresh</button>
+      </div>
+    </div>
+
+    <div class="page-head">
+      <div class="page-head-row">
+        <div>
+          <div class="eyebrow" style="margin-bottom:6px;">Inbound —</div>
+          <h1 class="page-title">Replies, ranked by <em>intent.</em></h1>
+        </div>
+        <div class="row gap-sm">
+          <div class="tabs">
+            <button class="tab active warm">All · 8</button>
+            <button class="tab">Hot · 4</button>
+            <button class="tab">Q&A · 2</button>
+            <button class="tab">OOO · 1</button>
+            <button class="tab">Opt-out · 1</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div style="display:grid;grid-template-columns:340px 1fr 320px;gap:18px;height:calc(100vh - 240px);align-items:start;">
+
+      <!-- List -->
+      <div class="card" style="padding:14px;display:flex;flex-direction:column;height:100%;">
+        <div class="search" style="min-width:0;margin-bottom:10px;">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
+          <input placeholder="Search messages…"/>
+        </div>
+        <div class="row gap-sm" style="margin-bottom:12px;">
+          <label class="row gap-sm" style="font-size:12px;cursor:pointer;"><input type="checkbox" checked style="accent-color:var(--orange);"/> Unread</label>
+          <span class="pill outline" style="margin-left:auto;font-size:11px;">Sort: Intent</span>
+        </div>
+
+        <div class="col gap-sm" style="overflow:auto;flex:1;">
+          <!-- Active -->
+          <div style="padding:14px;border-radius:16px;background:var(--orange-soft);border:1px solid #f8d3c0;cursor:pointer;position:relative;">
+            <div style="position:absolute;left:0;top:14px;bottom:14px;width:3px;background:var(--orange);border-radius:0 3px 3px 0;"></div>
+            <div class="row" style="margin-left:6px;margin-bottom:8px;">
+              <div class="avatar">RA</div>
+              <div style="flex:1;min-width:0;">
+                <div class="between"><div style="font-weight:700;font-size:13px;">Rajesh Anandan</div><div class="serif italic mute2" style="font-size:11px;">2m</div></div>
+                <div class="serif" style="font-size:13px;font-weight:600;">Re: Automating Growth</div>
+              </div>
+            </div>
+            <div class="serif italic muted" style="font-size:12px;line-height:1.4;margin:0 0 8px 6px;">"Let me book a slot next week — Thursday works?"</div>
+            <div class="row gap-sm" style="margin-left:6px;"><span class="pill forest">Hot · 92%</span></div>
+          </div>
+
+          <div style="padding:14px;border-radius:16px;border:1px solid var(--line);background:var(--paper);cursor:pointer;position:relative;">
+            <div style="position:absolute;left:0;top:14px;bottom:14px;width:3px;background:var(--orange);border-radius:0 3px 3px 0;"></div>
+            <div class="row" style="margin-left:6px;margin-bottom:8px;">
+              <div class="avatar sky">TC</div>
+              <div style="flex:1;min-width:0;">
+                <div class="between"><div style="font-weight:700;font-size:13px;">Terence Cheung</div><div class="serif italic mute2" style="font-size:11px;">18m</div></div>
+                <div class="serif" style="font-size:13px;font-weight:600;">Question on pricing</div>
+              </div>
+            </div>
+            <div class="serif italic muted" style="font-size:12px;line-height:1.4;margin:0 0 8px 6px;">"Could you share the enterprise tier breakdown?"</div>
+            <div class="row gap-sm" style="margin-left:6px;"><span class="pill sky">Q&A · 74%</span></div>
+          </div>
+
+          <div style="padding:14px;border-radius:16px;border:1px solid var(--line);cursor:pointer;">
+            <div class="row" style="margin-bottom:8px;">
+              <div class="avatar forest">DM</div>
+              <div style="flex:1;min-width:0;">
+                <div class="between"><div style="font-weight:600;font-size:13px;">Danielle Mason</div><div class="serif italic mute2" style="font-size:11px;">1h</div></div>
+                <div class="serif" style="font-size:13px;font-weight:500;">Re: Demo invite</div>
+              </div>
+            </div>
+            <div class="serif italic muted" style="font-size:12px;line-height:1.4;margin-bottom:8px;">"Sounds great, calendar link please."</div>
+            <span class="pill forest">Hot · 88%</span>
+          </div>
+
+          <div style="padding:14px;border-radius:16px;border:1px solid var(--line);cursor:pointer;">
+            <div class="row" style="margin-bottom:8px;">
+              <div class="avatar berry">SS</div>
+              <div style="flex:1;min-width:0;">
+                <div class="between"><div style="font-weight:600;font-size:13px;">Sai Sirisha</div><div class="serif italic mute2" style="font-size:11px;">3h</div></div>
+                <div class="serif" style="font-size:13px;font-weight:500;">Out of office</div>
+              </div>
+            </div>
+            <div class="serif italic muted" style="font-size:12px;line-height:1.4;margin-bottom:8px;">"Will be back May 28th…"</div>
+            <span class="pill">OOO</span>
+          </div>
+
+          <div style="padding:14px;border-radius:16px;border:1px solid var(--line);cursor:pointer;">
+            <div class="row" style="margin-bottom:8px;">
+              <div class="avatar mustard">BP</div>
+              <div style="flex:1;min-width:0;">
+                <div class="between"><div style="font-weight:600;font-size:13px;">Bobby Purnama</div><div class="serif italic mute2" style="font-size:11px;">5h</div></div>
+                <div class="serif" style="font-size:13px;font-weight:500;">Re: Suzuki x Spenzo</div>
+              </div>
+            </div>
+            <div class="serif italic muted" style="font-size:12px;line-height:1.4;margin-bottom:8px;">"Looping in our procurement team."</div>
+            <span class="pill forest">Hot · 80%</span>
+          </div>
+
+          <div style="padding:14px;border-radius:16px;border:1px solid var(--line);cursor:pointer;opacity:0.7;">
+            <div class="row" style="margin-bottom:8px;">
+              <div class="avatar plum">RG</div>
+              <div style="flex:1;min-width:0;">
+                <div class="between"><div style="font-weight:600;font-size:13px;">Ruben Gamboa</div><div class="serif italic mute2" style="font-size:11px;">1d</div></div>
+                <div class="serif" style="font-size:13px;font-weight:500;">Unsubscribe</div>
+              </div>
+            </div>
+            <div class="serif italic muted" style="font-size:12px;line-height:1.4;margin-bottom:8px;">"Please remove me from your list."</div>
+            <span class="pill" style="background:#fde2e2;color:#c33;border-color:#f8c3c3;">Opt-out</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Thread -->
+      <div class="card" style="display:flex;flex-direction:column;height:100%;">
+        <div class="between" style="padding-bottom:16px;border-bottom:1px solid var(--line);margin-bottom:18px;">
+          <div class="row">
+            <div class="avatar" style="width:46px;height:46px;font-size:15px;">RA</div>
+            <div>
+              <div class="serif" style="font-weight:600;font-size:18px;">Rajesh Anandan</div>
+              <div class="serif italic mute2" style="font-size:12px;">rajesh@ultranauts.co · Re: Automating Growth for Team-X AI</div>
+            </div>
+          </div>
+          <div class="row gap-sm">
+            <span class="pill forest"><span class="dot"></span> Hot · 92%</span>
+            <button class="btn btn-icon btn-ghost"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg></button>
+            <button class="btn btn-icon btn-ghost"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="5" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="12" cy="19" r="1"/></svg></button>
+          </div>
+        </div>
+
+        <div style="flex:1;overflow:auto;" class="col gap-md">
+          <div>
+            <div class="row gap-sm" style="margin-bottom:8px;">
+              <div class="serif italic mute2" style="font-size:12px;">Rajesh · 2 min ago</div>
+              <span class="pill" style="font-size:10px;">via Pipelyt cadence</span>
+            </div>
+            <div style="padding:20px 24px;background:var(--paper-2);border-radius:16px;border-left:3px solid var(--forest);">
+              <p style="margin:0 0 10px;line-height:1.7;font-size:14px;">Hey — really enjoyed reading your note. The angle on AI-startup-specific outreach is spot on; we've been hacking together something similar with a few scripts.</p>
+              <p style="margin:0 0 10px;line-height:1.7;font-size:14px;">Let me book a slot next week — Thursday or Friday afternoon IST works best. Could you send a calendar link?</p>
+              <p style="margin:0;line-height:1.7;font-size:14px;">Looking forward to seeing the demo.</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="mt-4" style="border-top:1px dashed var(--line-2);padding-top:16px;">
+          <div class="between" style="margin-bottom:10px;">
+            <div class="row gap-sm">
+              <div style="width:26px;height:26px;border-radius:8px;background:var(--orange);display:grid;place-items:center;">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.5"><path d="M13 2L3 14h7l-1 8 10-12h-7l1-8z"/></svg>
+              </div>
+              <div class="serif italic" style="font-size:13px;">AI-drafted · <strong style="font-style:normal;color:var(--ink);">88% confidence</strong></div>
+            </div>
+            <button class="btn btn-sm btn-ghost">↻ Regenerate</button>
+          </div>
+          <textarea class="input" rows="4" style="resize:none;font-family:inherit;">Hi Rajesh — Thursday 3 PM IST works perfectly. Here's the calendar link: cal.com/nexus/demo. Looking forward to walking you through it.</textarea>
+          <div class="between mt-4">
+            <div class="row gap-sm">
+              <button class="btn btn-sm btn-ghost">📎</button>
+              <button class="btn btn-sm btn-ghost">😊</button>
+              <button class="btn btn-sm btn-ghost">📅 Schedule send</button>
+            </div>
+            <div class="row gap-sm">
+              <button class="btn btn-sm">Save draft</button>
+              <button class="btn btn-sm btn-forest">Send reply →</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Lead details -->
+      <div class="card" style="overflow:auto;height:100%;">
+        <div class="card-label"><span class="num">N</span> Lead profile</div>
+
+        <div style="text-align:center;padding:14px 0;border-bottom:1px solid var(--line);margin-bottom:16px;">
+          <div class="avatar" style="width:72px;height:72px;font-size:24px;margin:0 auto 12px;">RA</div>
+          <div class="serif" style="font-weight:600;font-size:19px;">Rajesh Anandan</div>
+          <div class="serif italic mute2" style="font-size:12px;">Co-Founder · Team-X AI</div>
+          <div class="row gap-sm" style="justify-content:center;margin-top:14px;">
+            <span class="pill orange">Pipelyt</span>
+            <span class="pill forest"><span class="dot"></span> Engaged</span>
+          </div>
+        </div>
+
+        <div class="col gap-md" style="font-size:13px;">
+          <div><div class="card-label" style="margin:0 0 4px;">Company</div>Team-X AI · 24 emp · Seed</div>
+          <div><div class="card-label" style="margin:0 0 4px;">Website</div>ultranauts.co</div>
+          <div><div class="card-label" style="margin:0 0 4px;">Email</div>rajesh@ultranauts.co</div>
+          <div><div class="card-label" style="margin:0 0 4px;">Location</div>Bengaluru, IN · GMT+5:30</div>
+
+          <div>
+            <div class="card-label" style="margin:0 0 8px;">Engagement timeline</div>
+            <div class="col" style="font-size:12px;gap:8px;">
+              <div class="row gap-sm"><span class="marker" style="width:22px;height:22px;font-size:10px;">1</span><div style="flex:1;">Initial email</div><span class="serif italic mute2">1d ago</span></div>
+              <div class="row gap-sm"><span class="marker" style="width:22px;height:22px;font-size:10px;">2</span><div style="flex:1;">Opened</div><span class="serif italic mute2">22h ago</span></div>
+              <div class="row gap-sm"><span class="marker" style="width:22px;height:22px;font-size:10px;">3</span><div style="flex:1;">Opened (2nd)</div><span class="serif italic mute2">14h ago</span></div>
+              <div class="row gap-sm"><span class="marker forest" style="width:22px;height:22px;font-size:10px;">✓</span><div style="flex:1;font-weight:600;color:var(--forest);">Replied</div><span class="serif italic mute2">2m ago</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+  </main>
+</div>
+<script src="_shell.js"></script>
+</body></html>
