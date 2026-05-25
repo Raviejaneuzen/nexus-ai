@@ -3,8 +3,289 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Automations · Nexus</title>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="styles.css">
+<style>
+  /* ===== Sequence builder layout ===== */
+  .seq-head {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 12px 18px;
+    background: var(--paper);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    box-shadow: var(--shadow-xs);
+    margin-bottom: 14px;
+  }
+  .seq-head-left { display: flex; align-items: center; gap: 14px; }
+  .seq-back {
+    width: 32px; height: 32px;
+    border-radius: 8px;
+    border: 1px solid var(--line);
+    background: var(--paper);
+    display: grid; place-items: center;
+    cursor: pointer; color: var(--ink-2);
+  }
+  .seq-back:hover { background: var(--paper-2); color: var(--ink); }
+  .seq-progress { display: flex; align-items: center; gap: 8px; }
+  .seq-progress .ptrack { width: 140px; height: 6px; background: var(--paper-2); border-radius: 999px; overflow: hidden; }
+  .seq-progress .pfill { height: 100%; background: var(--ink); border-radius: 999px; width: 50%; transition: width 280ms; }
+  .seq-progress .ptxt { font-family: var(--mono); font-size: 12px; color: var(--ink-2); font-weight: 600; }
+
+  .seq-body { display: grid; grid-template-columns: 460px 1fr; gap: 14px; align-items: start; }
+
+  /* Sequence steps */
+  .seq-card { background: var(--paper); border: 1px solid var(--line); border-radius: 12px; box-shadow: var(--shadow-xs); overflow: hidden; }
+  .seq-card-head { padding: 14px 18px; border-bottom: 1px solid var(--line); display: flex; align-items: center; justify-content: space-between; }
+  .seq-card-head h3 { margin: 0; font-size: 14.5px; font-weight: 600; letter-spacing: -0.015em; }
+  .seq-card-body { padding: 16px; }
+  .auto-replies { display: flex; align-items: center; gap: 8px; font-size: 12px; color: var(--ink-3); }
+  .switch {
+    position: relative; width: 32px; height: 18px;
+    background: var(--paper-3); border-radius: 999px;
+    cursor: pointer; transition: background 140ms;
+  }
+  .switch::after {
+    content: ''; position: absolute; top: 2px; left: 2px;
+    width: 14px; height: 14px; background: white; border-radius: 50%;
+    box-shadow: var(--shadow-sm);
+    transition: transform 140ms;
+  }
+  .switch.on { background: var(--orange); }
+  .switch.on::after { transform: translateX(14px); }
+
+  /* Sequence step blocks */
+  .step {
+    display: flex; align-items: center; gap: 10px;
+    padding: 10px 12px;
+    background: var(--paper);
+    border: 1.5px solid var(--line);
+    border-radius: 10px;
+    margin-bottom: 8px;
+    transition: border-color 140ms, box-shadow 140ms;
+    cursor: pointer;
+    position: relative;
+  }
+  .step:hover { border-color: var(--line-2); }
+  .step.active { border-color: var(--orange); box-shadow: 0 0 0 3px var(--orange-soft); }
+  .step .drag { color: var(--ink-4); cursor: grab; display: grid; }
+  .step .ico {
+    width: 24px; height: 24px; border-radius: 6px;
+    display: grid; place-items: center; color: white;
+    flex-shrink: 0;
+  }
+  .step .ico.linkedin { background: #0a66c2; }
+  .step .ico.email    { background: var(--grad-orange); }
+  .step .ico.call     { background: var(--grad-green); }
+  .step .info { flex: 1; min-width: 0; }
+  .step .info .lbl { display:flex; align-items:center; gap:6px; font-weight: 600; font-size: 13px; }
+  .step .info .sub { font-size: 11.5px; color: var(--ink-3); margin-top: 1px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .step .info .lbl .chev { color: var(--ink-3); }
+  .step .actions { display: flex; gap: 4px; opacity: 0; transition: opacity 140ms; }
+  .step:hover .actions, .step.active .actions { opacity: 1; }
+  .step .act-btn {
+    width: 26px; height: 26px; border-radius: 6px;
+    border: none; background: transparent;
+    color: var(--ink-3); cursor: pointer;
+    display: grid; place-items: center;
+  }
+  .step .act-btn:hover { background: var(--paper-2); color: var(--ink); }
+  .step .act-btn.danger:hover { color: var(--red); background: var(--red-soft); }
+
+  /* Wait blocks (smaller, no border) */
+  .wait {
+    display: flex; align-items: center; gap: 8px;
+    padding: 4px 14px 4px 38px;
+    font-size: 12px; color: var(--ink-3);
+    position: relative;
+    margin-bottom: 8px;
+  }
+  .wait::before {
+    content: ''; position: absolute;
+    left: 24px; top: 0; bottom: 0;
+    width: 1.5px; background: var(--line-2);
+  }
+  .wait .pill-sel {
+    display: inline-flex; align-items: center; gap: 4px;
+    padding: 3px 8px; border-radius: 6px;
+    background: var(--paper-2); border: 1px solid var(--line);
+    font-size: 11.5px; font-weight: 600; color: var(--ink);
+    cursor: pointer;
+  }
+  .wait .row-actions { display: flex; gap: 2px; margin-left: auto; opacity: 0; transition: opacity 140ms; }
+  .wait:hover .row-actions { opacity: 1; }
+  .wait .act-btn {
+    width: 22px; height: 22px; border-radius: 5px;
+    border: none; background: transparent;
+    color: var(--ink-3); cursor: pointer;
+    display: grid; place-items: center;
+  }
+  .wait .act-btn:hover { background: var(--paper-2); color: var(--ink); }
+  .wait .act-btn.danger:hover { color: var(--red); }
+
+  .add-step {
+    width: 100%;
+    padding: 11px 14px;
+    border: 1.5px dashed var(--line-2);
+    border-radius: 10px;
+    background: transparent;
+    color: var(--ink-3);
+    font-family: inherit; font-size: 13px; font-weight: 500;
+    cursor: pointer;
+    display: flex; align-items: center; justify-content: center; gap: 8px;
+    transition: border-color 140ms, color 140ms, background 140ms;
+  }
+  .add-step:hover { border-color: var(--orange); color: var(--orange); background: var(--orange-soft); }
+
+  /* ===== Message editor (right side) ===== */
+  .msg-mode {
+    display: inline-flex;
+    background: var(--paper-2);
+    border-radius: 8px;
+    padding: 3px;
+    gap: 2px;
+    border: 1px solid var(--line);
+  }
+  .msg-mode-tab {
+    padding: 5px 14px;
+    border-radius: 5px;
+    font-size: 12.5px; font-weight: 500;
+    color: var(--ink-3);
+    background: transparent;
+    border: none; cursor: pointer;
+    display: inline-flex; align-items: center; gap: 6px;
+    transition: all 120ms ease;
+  }
+  .msg-mode-tab.active { background: var(--paper); color: var(--ink); box-shadow: var(--shadow-xs); font-weight: 600; }
+  .msg-mode-tab svg { color: var(--orange); }
+
+  /* Message topic accordion */
+  .topic-card {
+    background: var(--paper);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 14px 16px;
+    margin-top: 14px;
+  }
+  .topic-head { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; }
+  .topic-head h4 { margin: 0; font-size: 13px; font-weight: 600; }
+  .topic-head .help {
+    width: 14px; height: 14px; border-radius: 50%;
+    background: var(--paper-2); color: var(--ink-3);
+    display: grid; place-items: center;
+    font-size: 9px; font-weight: 700;
+  }
+  .topic-text {
+    width: 100%; min-height: 80px;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    padding: 10px 12px;
+    font-family: inherit; font-size: 13px; line-height: 1.55;
+    color: var(--ink-2);
+    background: var(--paper-2);
+    resize: vertical; outline: none;
+  }
+  .topic-text:focus { border-color: var(--orange); box-shadow: 0 0 0 3px var(--orange-soft); background: var(--paper); }
+  .topic-foot { display: flex; justify-content: flex-end; margin-top: 10px; }
+  .btn-generate {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 7px 14px;
+    background: var(--paper-3); color: var(--ink-3);
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    font-size: 12.5px; font-weight: 600;
+    cursor: pointer;
+    transition: background 120ms;
+  }
+  .btn-generate:hover { background: var(--paper-2); color: var(--ink); }
+  .btn-generate.ready { background: var(--grad-orange); color: white; border-color: transparent; box-shadow: var(--shadow-glow-orange); }
+
+  /* Email envelope */
+  .envelope {
+    background: var(--paper);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    margin-top: 14px;
+    overflow: hidden;
+  }
+  .env-row {
+    display: flex; align-items: center; gap: 10px;
+    padding: 9px 14px;
+    border-bottom: 1px solid var(--line);
+    font-size: 13px;
+  }
+  .env-row:last-of-type { border-bottom: none; }
+  .env-row .lbl { color: var(--ink-3); font-weight: 500; width: 50px; flex-shrink: 0; }
+  .env-row .vals { flex: 1; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+  .env-chip {
+    display: inline-flex; align-items: center; gap: 5px;
+    padding: 2px 4px 2px 2px;
+    background: var(--paper-2);
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    font-size: 12px;
+  }
+  .env-chip .av-mini {
+    width: 18px; height: 18px; border-radius: 50%;
+    background: var(--grad-orange); color: white;
+    font-size: 9px; font-weight: 700;
+    display: grid; place-items: center;
+  }
+  .env-chip .x {
+    width: 14px; height: 14px; border-radius: 50%;
+    background: transparent; border: none;
+    cursor: pointer; color: var(--ink-3);
+    display: grid; place-items: center;
+    font-size: 11px;
+  }
+  .env-chip .x:hover { color: var(--ink); }
+  .env-add {
+    width: 22px; height: 22px; border-radius: 50%;
+    background: var(--paper-2); border: 1px dashed var(--line-2);
+    display: grid; place-items: center;
+    color: var(--ink-3); cursor: pointer;
+  }
+  .env-add:hover { background: var(--paper); color: var(--orange); border-color: var(--orange); }
+  .env-pager { display: flex; align-items: center; gap: 6px; font-family: var(--mono); font-size: 12px; color: var(--ink-3); }
+  .env-pager button {
+    width: 22px; height: 22px; border-radius: 6px;
+    background: var(--paper-2); border: 1px solid var(--line);
+    color: var(--ink-2); cursor: pointer;
+    display: grid; place-items: center;
+  }
+  .env-pager button:hover { background: var(--paper-3); }
+  .env-input { flex: 1; border: none; outline: none; font-family: inherit; font-size: 13px; background: transparent; color: var(--ink); }
+  .env-aux { color: var(--ink-3); font-size: 12.5px; cursor: pointer; font-weight: 500; }
+  .env-aux:hover { color: var(--ink); }
+
+  /* Body editor */
+  .body-edit {
+    width: 100%; min-height: 220px;
+    border: 1px solid var(--line); border-top: none;
+    padding: 14px 16px;
+    font-family: inherit; font-size: 13.5px; line-height: 1.65;
+    color: var(--ink-2);
+    background: var(--paper);
+    outline: none; resize: vertical;
+    border-radius: 0 0 10px 10px;
+  }
+
+  /* Toolbar */
+  .body-toolbar {
+    display: flex; align-items: center; gap: 4px;
+    padding: 8px 14px;
+    border-top: 1px solid var(--line);
+    background: var(--paper-2);
+  }
+  .body-toolbar .tool {
+    width: 28px; height: 28px;
+    border-radius: 6px; border: none;
+    background: transparent;
+    color: var(--ink-2); cursor: pointer;
+    display: grid; place-items: center;
+  }
+  .body-toolbar .tool:hover { background: var(--paper-3); color: var(--ink); }
+  .body-toolbar .sep { width: 1px; height: 16px; background: var(--line); margin: 0 4px; }
+</style>
 </head>
 <body data-page="automation">
 <div class="app">
@@ -14,298 +295,381 @@
     <div class="topbar">
       <div class="crumbs">Workspace <span class="sep">/</span> <strong>Automations</strong></div>
       <div class="row gap-sm">
-        <button class="btn btn-sm">▶ Trigger tick</button>
-        <button class="btn btn-orange btn-sm">+ New automation</button>
+        <div class="tabs" id="auto-view-tabs">
+          <button class="tab active" data-view="schedule">Schedule</button>
+          <button class="tab" data-view="builder">Sequence builder</button>
+        </div>
+        <button class="btn btn-orange btn-sm" onclick="document.querySelector('#auto-view-tabs .tab[data-view=builder]').click()">+ New sequence</button>
       </div>
     </div>
 
-    <div class="page-head">
-      <div class="page-head-row">
-        <div>
-          <h1 class="page-title">Automations</h1>
-          <p class="page-sub">Tell the engine when to generate leads, what voice to use, and how to follow up. Set once — runs forever.</p>
-        </div>
-        <div class="tabs">
-          <button class="tab active" data-view="sched">Schedule · 8</button>
-          <button class="tab" data-view="voice">Voice & cadence</button>
-          <button class="tab" data-view="trig">Triggers</button>
-        </div>
-      </div>
-    </div>
+    <!-- ===== SCHEDULE VIEW ===== -->
+    <div id="view-schedule">
 
-    <div class="bento bento-4" style="margin-bottom:14px;">
-      <div class="card hover"><div class="row gap-sm" style="margin-bottom:6px;"><span class="marker green">▶</span><div class="stat-label" style="margin:0;">Active</div></div><div class="stat-num" style="color:var(--green);">12</div></div>
-      <div class="card hover"><div class="row gap-sm" style="margin-bottom:6px;"><span class="marker orange">⏱</span><div class="stat-label" style="margin:0;">Scheduled</div></div><div class="stat-num" style="color:var(--orange);">8</div></div>
-      <div class="card hover"><div class="row gap-sm" style="margin-bottom:6px;"><span class="marker blue">✓</span><div class="stat-label" style="margin:0;">Completed today</div></div><div class="stat-num" style="color:var(--blue);">24</div></div>
-      <div class="card hover"><div class="row gap-sm" style="margin-bottom:6px;"><span class="marker">—</span><div class="stat-label" style="margin:0;">Failed (7d)</div></div><div class="stat-num mute2">0</div></div>
-    </div>
-
-    <div id="view-sched" class="card section">
-      <div class="card-head">
-        <div><h3>Schedule</h3><div class="sub">8 automations · synced 30s ago</div></div>
-        <div class="row gap-sm">
-          <div class="search" style="min-width:200px;"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg><input placeholder="Find…"/></div>
-          <button class="btn btn-sm">Filters</button>
-        </div>
+      <!-- KPI strip -->
+      <div class="bento bento-4" style="margin-bottom:14px;">
+        <div class="card hover"><div class="row gap-sm" style="margin-bottom:6px;"><span class="marker green">▶</span><div class="stat-label" style="margin:0;">Active</div></div><div class="stat-num" style="color:var(--green);">12</div></div>
+        <div class="card hover"><div class="row gap-sm" style="margin-bottom:6px;"><span class="marker orange">⏱</span><div class="stat-label" style="margin:0;">Scheduled</div></div><div class="stat-num" style="color:var(--orange);">8</div></div>
+        <div class="card hover"><div class="row gap-sm" style="margin-bottom:6px;"><span class="marker blue">✓</span><div class="stat-label" style="margin:0;">Completed today</div></div><div class="stat-num" style="color:var(--blue);">24</div></div>
+        <div class="card hover"><div class="row gap-sm" style="margin-bottom:6px;"><span class="marker">—</span><div class="stat-label" style="margin:0;">Failed (7d)</div></div><div class="stat-num mute2">0</div></div>
       </div>
 
-      <table class="tbl">
-        <thead><tr><th>Name</th><th>Campaign</th><th>Schedule</th><th>Next run</th><th>Last run</th><th>Status</th><th>Progress</th><th></th></tr></thead>
-        <tbody>
-          <tr>
-            <td><div class="row gap-sm"><span class="marker" style="width:22px;height:22px;font-size:11px;">a</span><div><div style="font-weight:500;">Find 10 prospects</div><div class="mute2" style="font-size:11.5px;">Spenzo AI</div></div></div></td>
-            <td><span class="tag orange">Spenzo</span></td>
-            <td><span class="tag">One-time</span></td>
-            <td class="mute2">13d ago</td>
-            <td class="mute2">13d ago</td>
-            <td><span class="tag green"><span class="dot"></span> Completed</span></td>
-            <td style="min-width:160px;">
-              <div class="between" style="margin-bottom:4px;font-size:11.5px;"><span class="mute2">10 / 10</span><span class="mute2">100%</span></div>
-              <div class="bar green"><span style="width:100%"></span></div>
-            </td>
-            <td><button class="btn btn-sm btn-ghost">⋯</button></td>
-          </tr>
-          <tr>
-            <td><div class="row gap-sm"><span class="marker" style="width:22px;height:22px;font-size:11px;">b</span><div><div style="font-weight:500;">Find 10 prospects</div><div class="mute2" style="font-size:11.5px;">Spenzo AI</div></div></div></td>
-            <td><span class="tag orange">Spenzo</span></td>
-            <td><span class="tag">One-time</span></td>
-            <td class="mute2">13d ago</td>
-            <td class="mute2">13d ago</td>
-            <td><span class="tag green"><span class="dot"></span> Completed</span></td>
-            <td style="min-width:160px;">
-              <div class="between" style="margin-bottom:4px;font-size:11.5px;"><span class="mute2">10 / 10</span><span class="mute2">100%</span></div>
-              <div class="bar green"><span style="width:100%"></span></div>
-            </td>
-            <td><button class="btn btn-sm btn-ghost">⋯</button></td>
-          </tr>
-          <tr>
-            <td><div class="row gap-sm"><span class="marker" style="width:22px;height:22px;font-size:11px;">c</span><div><div style="font-weight:500;">Find 10 prospects</div><div class="mute2" style="font-size:11.5px;">Spenzo AI</div></div></div></td>
-            <td><span class="tag orange">Spenzo</span></td>
-            <td><span class="tag ink">Daily</span></td>
-            <td class="mute2">17d ago</td>
-            <td class="mute2">17d ago</td>
-            <td><span class="tag green"><span class="dot"></span> Completed</span></td>
-            <td style="min-width:160px;">
-              <div class="between" style="margin-bottom:4px;font-size:11.5px;"><span class="mute2">10 / 10</span><span class="mute2">100%</span></div>
-              <div class="bar green"><span style="width:100%"></span></div>
-            </td>
-            <td><button class="btn btn-sm btn-ghost">⋯</button></td>
-          </tr>
-          <tr>
-            <td><div class="row gap-sm"><span class="marker" style="width:22px;height:22px;font-size:11px;">d</span><div><div style="font-weight:500;">Find 15 prospects</div><div class="mute2" style="font-size:11.5px;">Spenzo AI</div></div></div></td>
-            <td><span class="tag orange">Spenzo</span></td>
-            <td><span class="tag">One-time</span></td>
-            <td class="mute2">17d ago</td>
-            <td class="mute2">17d ago</td>
-            <td><span class="tag green"><span class="dot"></span> Completed</span></td>
-            <td style="min-width:160px;">
-              <div class="between" style="margin-bottom:4px;font-size:11.5px;"><span class="mute2">15 / 15</span><span class="mute2">100%</span></div>
-              <div class="bar green"><span style="width:100%"></span></div>
-            </td>
-            <td><button class="btn btn-sm btn-ghost">⋯</button></td>
-          </tr>
-          <tr>
-            <td><div class="row gap-sm"><span class="marker orange" style="width:22px;height:22px;font-size:11px;">e</span><div><div style="font-weight:500;">Enrich pipeline</div><div class="mute2" style="font-size:11.5px;">Pipelyt</div></div></div></td>
-            <td><span class="tag blue">Pipelyt</span></td>
-            <td><span class="tag ink">Weekly</span></td>
-            <td><span style="font-weight:600;color:var(--orange);">in 2h</span></td>
-            <td class="mute2">5d ago</td>
-            <td><span class="tag orange"><span class="dot"></span> Running</span></td>
-            <td style="min-width:160px;">
-              <div class="between" style="margin-bottom:4px;font-size:11.5px;"><span class="mute2">31 / 50</span><span class="mute2">62%</span></div>
-              <div class="bar"><span style="width:62%"></span></div>
-            </td>
-            <td><button class="btn btn-sm">Pause</button></td>
-          </tr>
-          <tr>
-            <td><div class="row gap-sm"><span class="marker orange" style="width:22px;height:22px;font-size:11px;">f</span><div><div style="font-weight:500;">Voice cadence A/B</div><div class="mute2" style="font-size:11.5px;">z-ninth</div></div></div></td>
-            <td><span class="tag">z-ninth</span></td>
-            <td><span class="tag ink">Daily</span></td>
-            <td><span style="font-weight:600;color:var(--orange);">in 6h</span></td>
-            <td class="mute2">1d ago</td>
-            <td><span class="tag orange"><span class="dot"></span> Running</span></td>
-            <td style="min-width:160px;">
-              <div class="between" style="margin-bottom:4px;font-size:11.5px;"><span class="mute2">40 / 100</span><span class="mute2">40%</span></div>
-              <div class="bar"><span style="width:40%"></span></div>
-            </td>
-            <td><button class="btn btn-sm">Pause</button></td>
-          </tr>
-          <tr>
-            <td><div class="row gap-sm"><span class="marker" style="width:22px;height:22px;font-size:11px;">g</span><div><div style="font-weight:500;">Cold sweep</div><div class="mute2" style="font-size:11.5px;">Pipelyt</div></div></div></td>
-            <td><span class="tag blue">Pipelyt</span></td>
-            <td><span class="tag">One-time</span></td>
-            <td class="mute2">—</td>
-            <td class="mute2">—</td>
-            <td><span class="tag"><span class="dot"></span> Queued</span></td>
-            <td style="min-width:160px;">
-              <div class="between" style="margin-bottom:4px;font-size:11.5px;"><span class="mute2">0 / 25</span><span class="mute2">0%</span></div>
-              <div class="bar"><span style="width:0%"></span></div>
-            </td>
-            <td><button class="btn btn-orange btn-sm">▶ Run</button></td>
-          </tr>
-          <tr>
-            <td><div class="row gap-sm"><span class="marker" style="width:22px;height:22px;font-size:11px;">h</span><div><div style="font-weight:500;">Re-engage stalled</div><div class="mute2" style="font-size:11.5px;">All campaigns</div></div></div></td>
-            <td><span class="tag">All</span></td>
-            <td><span class="tag ink">Weekly</span></td>
-            <td><span style="font-weight:500;">in 3d</span></td>
-            <td class="mute2">4d ago</td>
-            <td><span class="tag"><span class="dot"></span> Idle</span></td>
-            <td style="min-width:160px;">
-              <div class="between" style="margin-bottom:4px;font-size:11.5px;"><span class="mute2">0 / 30</span><span class="mute2">0%</span></div>
-              <div class="bar"><span style="width:0%"></span></div>
-            </td>
-            <td><button class="btn btn-orange btn-sm">▶ Run</button></td>
-          </tr>
-        </tbody>
-      </table>
-    </div>
-
-    <!-- Voice & Cadence -->
-    <div id="view-voice" style="display:none;">
-      <div class="bento" style="grid-template-columns:1.2fr 1fr;gap:14px;">
-        <div class="card section">
-          <div class="card-head">
-            <div><h3>Voice profiles</h3><div class="sub">Tone · length · signature per campaign</div></div>
-            <button class="btn btn-orange btn-sm">+ New voice</button>
-          </div>
-          <div class="card-body" style="padding:14px;">
-            <div class="col" style="gap:10px;">
-              <div class="card" style="border-left:3px solid var(--orange);">
-                <div class="between" style="margin-bottom:6px;">
-                  <div style="font-weight:600;font-size:13.5px;">Founder · Concise</div>
-                  <div class="row gap-sm"><span class="tag orange">Spenzo</span><span class="tag green"><span class="dot"></span> Active</span></div>
-                </div>
-                <div class="mute2" style="font-size:12.5px;line-height:1.5;">Short, punchy, first-person. Avg 64 words. Light wit, no buzzwords.</div>
-                <div class="row gap-sm mt-2"><span class="tag">~64 words</span><span class="tag">2 questions max</span><span class="tag">PS line</span></div>
-              </div>
-              <div class="card" style="border-left:3px solid var(--blue);">
-                <div class="between" style="margin-bottom:6px;">
-                  <div style="font-weight:600;font-size:13.5px;">VP-level · Formal</div>
-                  <div class="row gap-sm"><span class="tag blue">Pipelyt</span><span class="tag green"><span class="dot"></span> Active</span></div>
-                </div>
-                <div class="mute2" style="font-size:12.5px;line-height:1.5;">Crisp, business-first, no slang. Avg 88 words. Signs off with title.</div>
-                <div class="row gap-sm mt-2"><span class="tag">~88 words</span><span class="tag">1 CTA</span><span class="tag">No emoji</span></div>
-              </div>
-              <div class="card" style="border-left:3px solid var(--green);">
-                <div class="between" style="margin-bottom:6px;">
-                  <div style="font-weight:600;font-size:13.5px;">Engineer · Technical</div>
-                  <div class="row gap-sm"><span class="tag green">z-ninth</span><span class="tag"><span class="dot"></span> Draft</span></div>
-                </div>
-                <div class="mute2" style="font-size:12.5px;line-height:1.5;">Direct, spec-driven. Links to docs over marketing. Avg 72 words.</div>
-                <div class="row gap-sm mt-2"><span class="tag">~72 words</span><span class="tag">Code block</span><span class="tag">Doc links</span></div>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <div class="card section">
-          <div class="card-head">
-            <div><h3>Cadence library</h3><div class="sub">Pick once · apply per campaign</div></div>
-          </div>
-          <div class="card-body" style="padding:14px;">
-            <div class="col" style="gap:8px;">
-              <div class="card hover row" style="padding:12px;cursor:pointer;">
-                <div style="flex:1;">
-                  <div style="font-weight:600;font-size:13.5px;">Classic 5-step</div>
-                  <div class="mute2" style="font-size:11.5px;">Initial → Bump → Value → Breakup → Re-engage</div>
-                </div>
-                <span class="tag orange">Default</span>
-              </div>
-              <div class="card hover row" style="padding:12px;cursor:pointer;">
-                <div style="flex:1;">
-                  <div style="font-weight:600;font-size:13.5px;">Short 3-step</div>
-                  <div class="mute2" style="font-size:11.5px;">For warm leads</div>
-                </div>
-                <span class="tag">Used by 2</span>
-              </div>
-              <div class="card hover row" style="padding:12px;cursor:pointer;">
-                <div style="flex:1;">
-                  <div style="font-weight:600;font-size:13.5px;">Multichannel 7-step</div>
-                  <div class="mute2" style="font-size:11.5px;">Email · LinkedIn · Voice</div>
-                </div>
-                <span class="tag">Used by 1</span>
-              </div>
-              <div class="card hover row" style="padding:12px;cursor:pointer;">
-                <div style="flex:1;">
-                  <div style="font-weight:600;font-size:13.5px;">Drip 10-step</div>
-                  <div class="mute2" style="font-size:11.5px;">Slow burn over 6 weeks</div>
-                </div>
-                <span class="tag">Unused</span>
-              </div>
-            </div>
-            <button class="btn btn-sm mt-4" style="width:100%;justify-content:center;">+ Create cadence</button>
-          </div>
-        </div>
-      </div>
-    </div>
-
-    <!-- Triggers -->
-    <div id="view-trig" style="display:none;">
       <div class="card section">
         <div class="card-head">
-          <div><h3>Triggers</h3><div class="sub">Event-based rules · fire when conditions are met</div></div>
-          <button class="btn btn-orange btn-sm">+ New trigger</button>
+          <div><h3>Schedule</h3><div class="sub">8 automations · synced 30s ago</div></div>
+          <div class="row gap-sm">
+            <div class="search" style="min-width:200px;"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg><input placeholder="Find…"/></div>
+            <button class="btn btn-sm">Filters</button>
+          </div>
         </div>
+
         <table class="tbl">
-          <thead><tr><th>Name</th><th>When</th><th>Then</th><th>Runs (7d)</th><th>Status</th><th></th></tr></thead>
+          <thead><tr><th>Name</th><th>Campaign</th><th>Schedule</th><th>Next run</th><th>Last run</th><th>Status</th><th>Progress</th><th></th></tr></thead>
           <tbody>
             <tr>
-              <td><div class="row gap-sm"><span class="marker orange" style="width:22px;height:22px;font-size:11px;">⚡</span><div style="font-weight:500;">High-intent reply</div></div></td>
-              <td><span class="tag blue">Intent ≥ 80%</span></td>
-              <td><span class="tag orange">Notify owner</span> <span class="tag">Add to hot list</span></td>
-              <td style="font-weight:500;">14</td>
-              <td><span class="tag green"><span class="dot"></span> Active</span></td>
-              <td style="text-align:right;"><button class="btn btn-sm btn-ghost">Edit</button></td>
+              <td><div class="row gap-sm"><span class="marker" style="width:22px;height:22px;font-size:11px;">a</span><div><div style="font-weight:500;">Find 10 prospects</div><div class="mute2" style="font-size:11.5px;">Spenzo AI</div></div></div></td>
+              <td><span class="tag orange">Spenzo</span></td>
+              <td><span class="tag">One-time</span></td>
+              <td class="mute2">13d ago</td>
+              <td class="mute2">13d ago</td>
+              <td><span class="tag green"><span class="dot"></span> Completed</span></td>
+              <td style="min-width:160px;">
+                <div class="between" style="margin-bottom:4px;font-size:11.5px;"><span class="mute2">10 / 10</span><span class="mute2">100%</span></div>
+                <div class="bar green"><span style="width:100%"></span></div>
+              </td>
+              <td><button class="btn btn-sm btn-ghost">⋯</button></td>
             </tr>
             <tr>
-              <td><div class="row gap-sm"><span class="marker blue" style="width:22px;height:22px;font-size:11px;">📅</span><div style="font-weight:500;">Demo booked</div></div></td>
-              <td><span class="tag blue">Calendar event created</span></td>
-              <td><span class="tag orange">Pause cadence</span> <span class="tag">Slack #wins</span></td>
-              <td style="font-weight:500;">5</td>
-              <td><span class="tag green"><span class="dot"></span> Active</span></td>
-              <td style="text-align:right;"><button class="btn btn-sm btn-ghost">Edit</button></td>
+              <td><div class="row gap-sm"><span class="marker" style="width:22px;height:22px;font-size:11px;">b</span><div><div style="font-weight:500;">Find 10 prospects</div><div class="mute2" style="font-size:11.5px;">Spenzo AI</div></div></div></td>
+              <td><span class="tag orange">Spenzo</span></td>
+              <td><span class="tag">One-time</span></td>
+              <td class="mute2">13d ago</td>
+              <td class="mute2">13d ago</td>
+              <td><span class="tag green"><span class="dot"></span> Completed</span></td>
+              <td style="min-width:160px;">
+                <div class="between" style="margin-bottom:4px;font-size:11.5px;"><span class="mute2">10 / 10</span><span class="mute2">100%</span></div>
+                <div class="bar green"><span style="width:100%"></span></div>
+              </td>
+              <td><button class="btn btn-sm btn-ghost">⋯</button></td>
             </tr>
             <tr>
-              <td><div class="row gap-sm"><span class="marker" style="width:22px;height:22px;font-size:11px;">✕</span><div style="font-weight:500;">Unsubscribe</div></div></td>
-              <td><span class="tag red">"unsubscribe" keyword</span></td>
-              <td><span class="tag">Stop sequence</span> <span class="tag">Suppress list</span></td>
-              <td style="font-weight:500;">2</td>
-              <td><span class="tag green"><span class="dot"></span> Active</span></td>
-              <td style="text-align:right;"><button class="btn btn-sm btn-ghost">Edit</button></td>
+              <td><div class="row gap-sm"><span class="marker" style="width:22px;height:22px;font-size:11px;">c</span><div><div style="font-weight:500;">Find 10 prospects</div><div class="mute2" style="font-size:11.5px;">Spenzo AI</div></div></div></td>
+              <td><span class="tag orange">Spenzo</span></td>
+              <td><span class="tag ink">Daily</span></td>
+              <td class="mute2">17d ago</td>
+              <td class="mute2">17d ago</td>
+              <td><span class="tag green"><span class="dot"></span> Completed</span></td>
+              <td style="min-width:160px;">
+                <div class="between" style="margin-bottom:4px;font-size:11.5px;"><span class="mute2">10 / 10</span><span class="mute2">100%</span></div>
+                <div class="bar green"><span style="width:100%"></span></div>
+              </td>
+              <td><button class="btn btn-sm btn-ghost">⋯</button></td>
             </tr>
             <tr>
-              <td><div class="row gap-sm"><span class="marker" style="width:22px;height:22px;font-size:11px;">⏸</span><div style="font-weight:500;">OOO detected</div></div></td>
-              <td><span class="tag">"out of office" pattern</span></td>
-              <td><span class="tag orange">Pause 7 days</span></td>
-              <td style="font-weight:500;">8</td>
-              <td><span class="tag green"><span class="dot"></span> Active</span></td>
-              <td style="text-align:right;"><button class="btn btn-sm btn-ghost">Edit</button></td>
+              <td><div class="row gap-sm"><span class="marker" style="width:22px;height:22px;font-size:11px;">d</span><div><div style="font-weight:500;">Find 15 prospects</div><div class="mute2" style="font-size:11.5px;">Spenzo AI</div></div></div></td>
+              <td><span class="tag orange">Spenzo</span></td>
+              <td><span class="tag">One-time</span></td>
+              <td class="mute2">17d ago</td>
+              <td class="mute2">17d ago</td>
+              <td><span class="tag green"><span class="dot"></span> Completed</span></td>
+              <td style="min-width:160px;">
+                <div class="between" style="margin-bottom:4px;font-size:11.5px;"><span class="mute2">15 / 15</span><span class="mute2">100%</span></div>
+                <div class="bar green"><span style="width:100%"></span></div>
+              </td>
+              <td><button class="btn btn-sm btn-ghost">⋯</button></td>
             </tr>
             <tr>
-              <td><div class="row gap-sm"><span class="marker" style="width:22px;height:22px;font-size:11px;">↺</span><div style="font-weight:500;">Stale lead refresh</div></div></td>
-              <td><span class="tag">No reply in 30 days</span></td>
-              <td><span class="tag">Re-engage cadence</span></td>
-              <td class="mute2">0</td>
-              <td><span class="tag"><span class="dot"></span> Paused</span></td>
-              <td style="text-align:right;"><button class="btn btn-sm btn-ghost">Edit</button></td>
+              <td><div class="row gap-sm"><span class="marker orange" style="width:22px;height:22px;font-size:11px;">e</span><div><div style="font-weight:500;">Enrich pipeline</div><div class="mute2" style="font-size:11.5px;">Pipelyt</div></div></div></td>
+              <td><span class="tag blue">Pipelyt</span></td>
+              <td><span class="tag ink">Weekly</span></td>
+              <td><span style="font-weight:600;color:var(--orange);">in 2h</span></td>
+              <td class="mute2">5d ago</td>
+              <td><span class="tag orange"><span class="dot"></span> Running</span></td>
+              <td style="min-width:160px;">
+                <div class="between" style="margin-bottom:4px;font-size:11.5px;"><span class="mute2">31 / 50</span><span class="mute2">62%</span></div>
+                <div class="bar"><span style="width:62%"></span></div>
+              </td>
+              <td><button class="btn btn-sm">Pause</button></td>
+            </tr>
+            <tr>
+              <td><div class="row gap-sm"><span class="marker orange" style="width:22px;height:22px;font-size:11px;">f</span><div><div style="font-weight:500;">Voice cadence A/B</div><div class="mute2" style="font-size:11.5px;">z-ninth</div></div></div></td>
+              <td><span class="tag">z-ninth</span></td>
+              <td><span class="tag ink">Daily</span></td>
+              <td><span style="font-weight:600;color:var(--orange);">in 6h</span></td>
+              <td class="mute2">1d ago</td>
+              <td><span class="tag orange"><span class="dot"></span> Running</span></td>
+              <td style="min-width:160px;">
+                <div class="between" style="margin-bottom:4px;font-size:11.5px;"><span class="mute2">40 / 100</span><span class="mute2">40%</span></div>
+                <div class="bar"><span style="width:40%"></span></div>
+              </td>
+              <td><button class="btn btn-sm">Pause</button></td>
+            </tr>
+            <tr>
+              <td><div class="row gap-sm"><span class="marker" style="width:22px;height:22px;font-size:11px;">g</span><div><div style="font-weight:500;">Cold sweep</div><div class="mute2" style="font-size:11.5px;">Pipelyt</div></div></div></td>
+              <td><span class="tag blue">Pipelyt</span></td>
+              <td><span class="tag">One-time</span></td>
+              <td class="mute2">—</td>
+              <td class="mute2">—</td>
+              <td><span class="tag"><span class="dot"></span> Queued</span></td>
+              <td style="min-width:160px;">
+                <div class="between" style="margin-bottom:4px;font-size:11.5px;"><span class="mute2">0 / 25</span><span class="mute2">0%</span></div>
+                <div class="bar"><span style="width:0%"></span></div>
+              </td>
+              <td><button class="btn btn-orange btn-sm">▶ Run</button></td>
+            </tr>
+            <tr>
+              <td><div class="row gap-sm"><span class="marker" style="width:22px;height:22px;font-size:11px;">h</span><div><div style="font-weight:500;">Re-engage stalled</div><div class="mute2" style="font-size:11.5px;">All campaigns</div></div></div></td>
+              <td><span class="tag">All</span></td>
+              <td><span class="tag ink">Weekly</span></td>
+              <td><span style="font-weight:500;">in 3d</span></td>
+              <td class="mute2">4d ago</td>
+              <td><span class="tag"><span class="dot"></span> Idle</span></td>
+              <td style="min-width:160px;">
+                <div class="between" style="margin-bottom:4px;font-size:11.5px;"><span class="mute2">0 / 30</span><span class="mute2">0%</span></div>
+                <div class="bar"><span style="width:0%"></span></div>
+              </td>
+              <td><button class="btn btn-orange btn-sm">▶ Run</button></td>
             </tr>
           </tbody>
         </table>
       </div>
+
+    </div><!-- /view-schedule -->
+
+    <!-- ===== BUILDER VIEW ===== -->
+    <div id="view-builder" style="display:none;">
+
+    <!-- Sub-header: progress + actions -->
+    <div class="seq-head">
+      <div class="seq-head-left">
+        <button class="seq-back" aria-label="Back"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="m15 18-6-6 6-6"/></svg></button>
+        <div style="font-weight:600;font-size:15px;">Generate sequence</div>
+        <div class="seq-progress">
+          <div class="ptrack"><div class="pfill"></div></div>
+          <div class="ptxt">1 / 2 steps</div>
+        </div>
+      </div>
+      <div class="row gap-sm">
+        <button class="btn btn-sm"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M23 4v6h-6M1 20v-6h6M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg> Refresh response</button>
+        <button class="btn btn-sm">Save draft</button>
+        <button class="btn btn-primary btn-sm">Create campaign <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M20 6 9 17l-5-5"/></svg></button>
+      </div>
     </div>
+
+    <div class="seq-body">
+
+      <!-- LEFT: sequence steps -->
+      <div class="seq-card">
+        <div class="seq-card-head">
+          <h3>Sequence steps</h3>
+          <div class="auto-replies">
+            Send auto replies
+            <div class="switch" onclick="this.classList.toggle('on')"></div>
+          </div>
+        </div>
+        <div class="seq-card-body">
+
+          <div class="wait">
+            <span>Start</span>
+            <span class="pill-sel">3 days <svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m6 9 6 6 6-6"/></svg></span>
+            <span>after enrollment</span>
+            <div class="row-actions">
+              <button class="act-btn"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg></button>
+              <button class="act-btn danger"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg></button>
+            </div>
+          </div>
+
+          <div class="step active">
+            <div class="drag"><svg width="10" height="14" viewBox="0 0 24 24" fill="currentColor"><circle cx="9" cy="6" r="1.5"/><circle cx="15" cy="6" r="1.5"/><circle cx="9" cy="12" r="1.5"/><circle cx="15" cy="12" r="1.5"/><circle cx="9" cy="18" r="1.5"/><circle cx="15" cy="18" r="1.5"/></svg></div>
+            <div class="ico linkedin"><svg width="13" height="13" viewBox="0 0 24 24" fill="white"><path d="M19 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V5a2 2 0 0 0-2-2zM8.5 18H6V10h2.5v8zM7.25 9a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3zM18 18h-2.5v-4.5c0-1-.5-1.5-1.25-1.5s-1.25.5-1.25 1.5V18H10.5v-8H13v1c.5-.75 1.5-1.25 2.5-1.25 1.75 0 2.5 1.25 2.5 3V18z"/></svg></div>
+            <div class="info">
+              <div class="lbl">LinkedIn <svg class="chev" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg></div>
+              <div class="sub">A faster path to 10x reliability</div>
+            </div>
+            <div class="actions">
+              <button class="act-btn"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg></button>
+              <button class="act-btn danger"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg></button>
+            </div>
+          </div>
+
+          <div class="wait">
+            <span>Wait</span>
+            <span class="pill-sel">6 days <svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m6 9 6 6 6-6"/></svg></span>
+            <span>then</span>
+            <div class="row-actions">
+              <button class="act-btn"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg></button>
+              <button class="act-btn danger"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg></button>
+            </div>
+          </div>
+
+          <div class="step">
+            <div class="drag"><svg width="10" height="14" viewBox="0 0 24 24" fill="currentColor"><circle cx="9" cy="6" r="1.5"/><circle cx="15" cy="6" r="1.5"/><circle cx="9" cy="12" r="1.5"/><circle cx="15" cy="12" r="1.5"/><circle cx="9" cy="18" r="1.5"/><circle cx="15" cy="18" r="1.5"/></svg></div>
+            <div class="ico linkedin"><svg width="13" height="13" viewBox="0 0 24 24" fill="white"><path d="M19 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V5a2 2 0 0 0-2-2zM8.5 18H6V10h2.5v8zM7.25 9a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3zM18 18h-2.5v-4.5c0-1-.5-1.5-1.25-1.5s-1.25.5-1.25 1.5V18H10.5v-8H13v1c.5-.75 1.5-1.25 2.5-1.25 1.75 0 2.5 1.25 2.5 3V18z"/></svg></div>
+            <div class="info">
+              <div class="lbl">LinkedIn <svg class="chev" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg></div>
+              <div class="sub">A faster path to 10x reliability</div>
+            </div>
+            <div class="actions">
+              <button class="act-btn"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg></button>
+              <button class="act-btn danger"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg></button>
+            </div>
+          </div>
+
+          <div class="wait">
+            <span>Wait</span>
+            <span class="pill-sel">4 days <svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m6 9 6 6 6-6"/></svg></span>
+            <span>then</span>
+          </div>
+
+          <div class="step">
+            <div class="drag"><svg width="10" height="14" viewBox="0 0 24 24" fill="currentColor"><circle cx="9" cy="6" r="1.5"/><circle cx="15" cy="6" r="1.5"/><circle cx="9" cy="12" r="1.5"/><circle cx="15" cy="12" r="1.5"/><circle cx="9" cy="18" r="1.5"/><circle cx="15" cy="18" r="1.5"/></svg></div>
+            <div class="ico email"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2"><path d="M4 4h16v16H4zM4 8l8 5 8-5"/></svg></div>
+            <div class="info">
+              <div class="lbl">Email <svg class="chev" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg></div>
+              <div class="sub">A faster path to 10x reliability</div>
+            </div>
+          </div>
+
+          <div class="wait">
+            <span>Wait</span>
+            <span class="pill-sel">2 days <svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m6 9 6 6 6-6"/></svg></span>
+            <span>then</span>
+          </div>
+
+          <div class="step">
+            <div class="drag"><svg width="10" height="14" viewBox="0 0 24 24" fill="currentColor"><circle cx="9" cy="6" r="1.5"/><circle cx="15" cy="6" r="1.5"/><circle cx="9" cy="12" r="1.5"/><circle cx="15" cy="12" r="1.5"/><circle cx="9" cy="18" r="1.5"/><circle cx="15" cy="18" r="1.5"/></svg></div>
+            <div class="ico email"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2"><path d="M4 4h16v16H4zM4 8l8 5 8-5"/></svg></div>
+            <div class="info">
+              <div class="lbl">Email <svg class="chev" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg></div>
+              <div class="sub">A faster path to 10x reliability</div>
+            </div>
+          </div>
+
+          <button class="add-step">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+            Add step
+          </button>
+
+        </div>
+      </div>
+
+      <!-- RIGHT: message editor -->
+      <div class="seq-card">
+        <div class="seq-card-head" style="justify-content:center;background:var(--paper-2);">
+          <div class="msg-mode">
+            <button class="msg-mode-tab active">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M13 2L3 14h7l-1 8 10-12h-7l1-8z"/></svg>
+              AI generated
+            </button>
+            <button class="msg-mode-tab">Manual</button>
+          </div>
+        </div>
+
+        <div style="padding:16px;">
+
+          <!-- Message topic -->
+          <div class="topic-card">
+            <div class="topic-head">
+              <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m6 9 6 6 6-6"/></svg>
+              <h4>Message topic</h4>
+              <div class="help">i</div>
+            </div>
+            <textarea class="topic-text">Revolutionizing reliability engineering with AI. Discover how our cutting-edge AI technologies are transforming reliability engineering, enhancing efficiency, and driving productivity. We'll explore real world applications that showcase how our tools are streamlining your daily workflow.</textarea>
+            <div class="topic-foot">
+              <button class="btn-generate">
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M13 2L3 14h7l-1 8 10-12h-7l1-8z"/></svg>
+                Generate
+              </button>
+            </div>
+          </div>
+
+          <!-- Email envelope -->
+          <div class="envelope">
+            <div class="env-row">
+              <span class="lbl">To:</span>
+              <div class="vals">
+                <span class="env-chip">
+                  <span class="av-mini" style="background:var(--grad-blue);">B</span>
+                  blake@domain.com
+                </span>
+              </div>
+              <div class="env-pager">
+                <button><svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m15 18-6-6 6-6"/></svg></button>
+                <span>1 / 24</span>
+                <button><svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m9 18 6-6-6-6"/></svg></button>
+              </div>
+              <span class="env-aux">Cc</span>
+              <span class="env-aux">Bcc</span>
+            </div>
+            <div class="env-row">
+              <span class="lbl">From:</span>
+              <div class="vals">
+                <span class="env-chip">
+                  <span class="av-mini">JS</span>
+                  jaswanth@neuzenai.com
+                  <button class="x">×</button>
+                </span>
+                <span class="env-chip">
+                  <span class="av-mini" style="background:var(--grad-purple);">JS</span>
+                  jaswanth.s@neuzenai.com
+                  <button class="x">×</button>
+                </span>
+                <span class="tag">+5</span>
+                <button class="env-add"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>
+              </div>
+            </div>
+            <div class="env-row">
+              <span class="lbl">Subject:</span>
+              <input class="env-input" value="A faster path to 10× reliability productivity"/>
+              <span class="env-aux" style="display:flex;align-items:center;gap:7px;">Send as reply <div class="switch" onclick="this.classList.toggle('on')"></div></span>
+            </div>
+            <textarea class="body-edit">Hi Blake,
+
+Congrats on the new role at Anapalan! I'll keep this short. Reliability engineering shouldn't mean digging through dashboards, correlating noisy alerts, and spending hours hunting root causes. Our platform automates that work — detecting issues earlier, cutting MTTR, eliminating false positives, and even generating postmortems automatically. Most teams save 10+ hours per week and shift from firefighting to strategic improvements.
+
+Worth a 15-min look next week?
+
+— Jaswanth</textarea>
+            <div class="body-toolbar">
+              <button class="tool" title="Bold"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M6 4h8a4 4 0 0 1 4 4 4 4 0 0 1-4 4H6zM6 12h9a4 4 0 0 1 4 4 4 4 0 0 1-4 4H6z"/></svg></button>
+              <button class="tool" title="Italic"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><line x1="19" y1="4" x2="10" y2="4"/><line x1="14" y1="20" x2="5" y2="20"/><line x1="15" y1="4" x2="9" y2="20"/></svg></button>
+              <button class="tool" title="Underline"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M6 3v7a6 6 0 0 0 6 6 6 6 0 0 0 6-6V3"/><line x1="4" y1="21" x2="20" y2="21"/></svg></button>
+              <div class="sep"></div>
+              <button class="tool" title="Link"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg></button>
+              <button class="tool" title="Variable"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="4 17 10 11 4 5"/><line x1="12" y1="19" x2="20" y2="19"/></svg></button>
+              <button class="tool" title="Attach"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m21.44 11.05-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48"/></svg></button>
+              <div class="sep"></div>
+              <button class="tool" title="AI rewrite" style="color:var(--orange);"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M13 2L3 14h7l-1 8 10-12h-7l1-8z"/></svg></button>
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+    </div>
+    </div><!-- /view-builder -->
 
   </main>
 </div>
 <script src="_shell.js"></script>
 <script>
-  document.querySelectorAll('[data-view]').forEach(t => {
+  // View toggle: Schedule / Builder
+  document.querySelectorAll('#auto-view-tabs .tab').forEach(t => {
     t.addEventListener('click', () => {
-      document.querySelectorAll('[data-view]').forEach(x => x.classList.remove('active'));
+      document.querySelectorAll('#auto-view-tabs .tab').forEach(x => x.classList.remove('active'));
       t.classList.add('active');
       const v = t.dataset.view;
-      document.getElementById('view-sched').style.display = v === 'sched' ? 'block' : 'none';
-      document.getElementById('view-voice').style.display = v === 'voice' ? 'block' : 'none';
-      document.getElementById('view-trig').style.display  = v === 'trig'  ? 'block' : 'none';
+      document.getElementById('view-schedule').style.display = v === 'schedule' ? 'block' : 'none';
+      document.getElementById('view-builder').style.display  = v === 'builder'  ? 'block' : 'none';
+    });
+  });
+
+  // Make step blocks selectable
+  document.querySelectorAll('.step').forEach(s => {
+    s.addEventListener('click', e => {
+      if (e.target.closest('.act-btn')) return;
+      document.querySelectorAll('.step').forEach(x => x.classList.remove('active'));
+      s.classList.add('active');
     });
   });
 </script>

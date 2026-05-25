@@ -5,71 +5,240 @@
 <title>New run · Nexus</title>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="styles.css">
+<style>
+  .nr-stage {
+    position: relative;
+    min-height: calc(100vh - 52px);
+    overflow: hidden;
+  }
+  .nr-stage::before {
+    content:''; position:absolute; inset:0;
+    background:
+      radial-gradient(ellipse 70% 50% at 50% 0%, rgba(239,104,32,0.08), transparent 60%),
+      radial-gradient(circle at 80% 90%, rgba(239,104,32,0.05), transparent 50%);
+    pointer-events:none; z-index:0;
+  }
+  .nr-content {
+    position: relative; z-index: 1;
+    max-width: 820px; margin: 0 auto;
+    padding: 36px 24px 60px;
+  }
+
+  /* Step indicator */
+  .nr-steps { display: flex; align-items: center; gap: 14px; margin-bottom: 36px; }
+  .nr-step { display: flex; align-items: center; gap: 10px; flex: 0 1 auto; }
+  .nr-step .num {
+    width: 26px; height: 26px;
+    border-radius: 50%;
+    display: grid; place-items: center;
+    font-size: 12px; font-weight: 600;
+    background: var(--paper-2); color: var(--ink-3);
+    border: 1px solid var(--line);
+  }
+  .nr-step.active .num { background: var(--orange-soft); color: var(--orange-deep); border-color: var(--orange-tint); }
+  .nr-step .lbl { display: flex; flex-direction: column; gap: 1px; }
+  .nr-step .lbl b { font-weight: 600; font-size: 13px; color: var(--ink); letter-spacing: -0.01em; }
+  .nr-step .lbl span { font-size: 11.5px; color: var(--ink-3); }
+  .nr-step:not(.active) .lbl b { color: var(--ink-3); font-weight: 500; }
+  .nr-step-line { flex: 1; height: 1px; background: var(--line-2); }
+
+  /* Hero */
+  .nr-hero { text-align: center; margin-bottom: 28px; }
+  .nr-title {
+    font-size: 36px; font-weight: 600;
+    color: var(--ink); letter-spacing: -0.03em;
+    margin: 0 0 10px;
+    line-height: 1.1;
+  }
+  .nr-sub { color: var(--ink-3); font-size: 14px; line-height: 1.55; max-width: 540px; margin: 0 auto; }
+
+  /* Product/Service cards */
+  .nr-choice { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 18px; }
+  .nr-card {
+    background: var(--paper);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 18px;
+    cursor: pointer;
+    position: relative;
+    transition: border-color 140ms, box-shadow 140ms;
+  }
+  .nr-card:hover { border-color: var(--line-2); }
+  .nr-card.selected {
+    border-color: var(--orange);
+    background: var(--orange-soft);
+    box-shadow: 0 8px 24px -10px rgba(239,104,32,0.18);
+  }
+  .nr-card .head { display: flex; align-items: center; gap: 10px; margin-bottom: 6px; }
+  .nr-card .ico {
+    width: 36px; height: 36px;
+    border-radius: 10px;
+    background: var(--paper-2);
+    display: grid; place-items: center;
+    font-size: 18px;
+  }
+  .nr-card.selected .ico { background: var(--paper); }
+  .nr-card h3 { margin: 0; font-size: 16px; font-weight: 600; color: var(--ink); letter-spacing: -0.015em; }
+  .nr-card.selected h3 { color: var(--orange-deep); }
+  .nr-card .desc { color: var(--ink-3); font-size: 12.5px; }
+  .nr-card .note { font-size: 11.5px; color: var(--ink-3); margin-top: 8px; }
+  .nr-card.selected .note { color: var(--orange-deep); }
+  .nr-card .check {
+    position: absolute; top: 14px; right: 14px;
+    width: 22px; height: 22px; border-radius: 50%;
+    background: var(--orange); color: white;
+    display: none; place-items: center;
+  }
+  .nr-card.selected .check { display: grid; }
+
+  /* URL input */
+  .nr-url-wrap {
+    position: relative;
+    background: var(--paper);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 8px 8px 8px 16px;
+    display: flex; align-items: center; gap: 10px;
+    box-shadow: 0 4px 14px -6px rgba(20,20,28,0.06);
+    transition: border-color 140ms, box-shadow 140ms;
+  }
+  .nr-url-wrap:focus-within { border-color: var(--orange-tint); box-shadow: 0 8px 22px -8px rgba(239,104,32,0.18); }
+  .nr-url-icon { color: var(--ink-3); flex-shrink: 0; }
+  .nr-url-input {
+    flex: 1; border: none; outline: none; background: transparent;
+    font-family: inherit; font-size: 15px; color: var(--ink);
+    padding: 10px 0;
+  }
+  .nr-url-input::placeholder { color: var(--ink-3); }
+  .nr-go {
+    display: inline-flex; align-items: center; gap: 7px;
+    padding: 9px 18px;
+    background: linear-gradient(135deg, #fdba74, #f97316);
+    color: white;
+    border: none; border-radius: 10px;
+    font-family: inherit; font-size: 13.5px; font-weight: 600;
+    cursor: pointer;
+    box-shadow: 0 6px 16px -4px rgba(249,115,22,0.45);
+    transition: transform 140ms, box-shadow 140ms;
+    flex-shrink: 0;
+  }
+  .nr-go:hover { transform: translateY(-1px); box-shadow: 0 10px 22px -4px rgba(249,115,22,0.55); }
+
+  .nr-meta { display:flex; justify-content:center; gap:18px; margin-top:16px; font-size:12px; color:var(--ink-3); }
+  .nr-meta span { display: inline-flex; align-items: center; gap: 5px; }
+
+  /* Recent runs */
+  .nr-recent { margin-top: 44px; }
+  .nr-recent-head { margin-bottom: 12px; }
+  .nr-recent-head h2 { margin: 0; font-size: 16px; font-weight: 600; color: var(--ink); letter-spacing: -0.015em; }
+  .nr-recent-head .sub { font-size: 12.5px; color: var(--ink-3); margin-top: 2px; }
+  .nr-recent-list { display: flex; flex-direction: column; gap: 8px; }
+  .nr-run {
+    display: flex; align-items: center; gap: 12px;
+    padding: 12px 14px;
+    background: var(--paper);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    transition: border-color 140ms, transform 140ms;
+  }
+  .nr-run:hover { border-color: var(--line-2); transform: translateY(-1px); }
+  .nr-run .badge {
+    width: 32px; height: 32px;
+    border-radius: 8px;
+    display: grid; place-items: center;
+    font-weight: 600; font-size: 13px;
+    flex-shrink: 0;
+  }
+  .nr-run .badge.o { background: var(--orange-soft); color: var(--orange-deep); }
+  .nr-run .badge.b { background: var(--blue-soft); color: var(--blue); }
+  .nr-run .badge.g { background: var(--green-soft); color: var(--green); }
+  .nr-run .info { flex: 1; min-width: 0; }
+  .nr-run .info .name { font-weight: 600; font-size: 14px; color: var(--ink); }
+  .nr-run .info .meta { font-size: 12px; color: var(--ink-3); }
+
+  .nr-chat {
+    position: fixed; right: 22px; bottom: 22px;
+    width: 48px; height: 48px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #fdba74, #f97316);
+    color: white;
+    display: grid; place-items: center;
+    cursor: pointer; border: none;
+    box-shadow: 0 8px 20px -4px rgba(249,115,22,0.5);
+    z-index: 200;
+    transition: transform 140ms;
+  }
+  .nr-chat:hover { transform: scale(1.06); }
+
+  @media (max-width: 640px) { .nr-choice { grid-template-columns: 1fr; } .nr-title { font-size: 28px; } }
+</style>
 </head>
 <body data-page="">
 <div class="app">
   <div id="shell"></div>
-  <main class="main">
 
-    <div class="topbar">
-      <div class="crumbs">Workspace <span class="sep">/</span> <strong>New run</strong> <span class="sep">/</span> URL</div>
-      <button class="btn btn-ghost">← Back to dashboard</button>
-    </div>
+  <main class="nr-stage">
+    <div class="nr-content">
 
-    <!-- Step indicator -->
-    <div class="row gap-md" style="margin-bottom:32px;max-width:760px;margin-left:auto;margin-right:auto;">
-      <div class="row gap-sm" style="flex:1;">
-        <span class="marker orange">1</span>
-        <div><div style="font-weight:500;font-size:13px;">URL</div><div class="mute2" style="font-size:11.5px;">Where to start</div></div>
-      </div>
-      <div style="flex:1;height:1px;background:var(--line-2);"></div>
-      <div class="row gap-sm" style="flex:1;">
-        <span class="marker">2</span>
-        <div><div style="font-weight:500;font-size:13px;color:var(--ink-3);">Brief</div><div class="mute2" style="font-size:11.5px;">AI summary</div></div>
-      </div>
-      <div style="flex:1;height:1px;background:var(--line-2);"></div>
-      <div class="row gap-sm" style="flex:1;">
-        <span class="marker">3</span>
-        <div><div style="font-weight:500;font-size:13px;color:var(--ink-3);">Launch</div><div class="mute2" style="font-size:11.5px;">Pick cadence</div></div>
-      </div>
-    </div>
-
-    <div style="max-width:780px;margin:0 auto;">
-      <div style="text-align:center;margin-bottom:24px;">
-        <h1 class="page-title" style="font-size:32px;">What are we launching?</h1>
-        <p class="page-sub" style="margin:8px auto 0;text-align:center;">Paste a URL — we'll read your site, draft a positioning brief, and build a sequence in about 15 seconds.</p>
-      </div>
-
-      <!-- Choice cards -->
-      <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:18px;max-width:540px;margin-left:auto;margin-right:auto;">
-        <div class="card hover" style="padding:14px;cursor:pointer;border-color:var(--orange);background:var(--orange-soft);position:relative;">
-          <div style="position:absolute;top:10px;right:10px;width:18px;height:18px;border-radius:50%;background:var(--orange);display:grid;place-items:center;">
-            <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="3.5"><path d="M20 6 9 17l-5-5"/></svg>
-          </div>
-          <div class="row gap-sm" style="margin-bottom:4px;">
-            <div style="width:32px;height:32px;border-radius:8px;background:white;display:grid;place-items:center;font-size:16px;">📦</div>
-            <div><div style="font-weight:600;font-size:14px;color:var(--orange-deep);">Product</div><div class="mute2" style="font-size:11.5px;">SaaS · tool · platform</div></div>
-          </div>
-          <div class="mute2" style="font-size:11.5px;margin-top:6px;">Most common · 87% of runs</div>
+      <!-- Steps -->
+      <div class="nr-steps">
+        <div class="nr-step active">
+          <div class="num">1</div>
+          <div class="lbl"><b>URL</b><span>Where to start</span></div>
         </div>
-        <div class="card hover" style="padding:14px;cursor:pointer;">
-          <div class="row gap-sm" style="margin-bottom:4px;">
-            <div style="width:32px;height:32px;border-radius:8px;background:var(--paper-2);display:grid;place-items:center;font-size:16px;">🛠️</div>
-            <div><div style="font-weight:600;font-size:14px;">Service</div><div class="mute2" style="font-size:11.5px;">Consulting · agency</div></div>
+        <div class="nr-step-line"></div>
+        <div class="nr-step">
+          <div class="num">2</div>
+          <div class="lbl"><b>Brief</b><span>AI summary</span></div>
+        </div>
+        <div class="nr-step-line"></div>
+        <div class="nr-step">
+          <div class="num">3</div>
+          <div class="lbl"><b>Launch</b><span>Pick cadence</span></div>
+        </div>
+      </div>
+
+      <!-- Hero -->
+      <div class="nr-hero">
+        <h1 class="nr-title">What are we launching?</h1>
+        <p class="nr-sub">Paste a URL — we'll read your site, draft a positioning brief, and build a sequence in about 15 seconds.</p>
+      </div>
+
+      <!-- Product / Service -->
+      <div class="nr-choice">
+        <div class="nr-card selected" id="choice-product" onclick="document.getElementById('choice-product').classList.add('selected');document.getElementById('choice-service').classList.remove('selected');">
+          <div class="check"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="3.5"><path d="M20 6 9 17l-5-5"/></svg></div>
+          <div class="head">
+            <div class="ico">📦</div>
+            <h3>Product</h3>
           </div>
-          <div class="mute2" style="font-size:11.5px;margin-top:6px;">Tailored agency playbook</div>
+          <div class="desc">SaaS · tool · platform</div>
+          <div class="note">Most common · 87% of runs</div>
+        </div>
+        <div class="nr-card" id="choice-service" onclick="document.getElementById('choice-service').classList.add('selected');document.getElementById('choice-product').classList.remove('selected');">
+          <div class="check"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="3.5"><path d="M20 6 9 17l-5-5"/></svg></div>
+          <div class="head">
+            <div class="ico">🛠️</div>
+            <h3>Service</h3>
+          </div>
+          <div class="desc">Consulting · agency</div>
+          <div class="note">Tailored agency playbook</div>
         </div>
       </div>
 
       <!-- URL input -->
-      <div style="position:relative;margin-bottom:10px;">
-        <div style="position:absolute;left:14px;top:50%;transform:translateY(-50%);color:var(--ink-3);">
+      <div class="nr-url-wrap">
+        <div class="nr-url-icon">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
         </div>
-        <input class="input" placeholder="https://yourproduct.com" style="padding:13px 130px 13px 44px;font-size:15px;"/>
-        <button class="btn btn-orange" style="position:absolute;right:5px;top:50%;transform:translateY(-50%);">Research →</button>
+        <input class="nr-url-input" placeholder="https://yourproduct.com"/>
+        <button class="nr-go">
+          Research
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+        </button>
       </div>
-      <div class="row gap-sm" style="justify-content:center;font-size:12px;color:var(--ink-3);">
+
+      <div class="nr-meta">
         <span>⏱ ~15 seconds</span>
         <span>·</span>
         <span>~24 pages scraped</span>
@@ -78,42 +247,47 @@
       </div>
 
       <!-- Recent runs -->
-      <div class="mt-8">
-        <div style="margin-bottom:10px;">
-          <h3 style="margin:0;font-size:14px;font-weight:600;">Recent runs</h3>
-          <div class="mute2" style="font-size:12.5px;">Pick up where you left off</div>
+      <div class="nr-recent">
+        <div class="nr-recent-head">
+          <h2>Recent runs</h2>
+          <div class="sub">Pick up where you left off</div>
         </div>
-        <div class="col" style="gap:8px;">
-          <div class="card hover row" style="padding:12px 14px;cursor:pointer;">
-            <div style="width:34px;height:34px;border-radius:8px;background:var(--orange-soft);color:var(--orange-deep);display:grid;place-items:center;font-weight:600;">p</div>
-            <div style="flex:1;">
-              <div style="font-weight:500;font-size:14px;">pipelyt.io</div>
-              <div class="mute2" style="font-size:12px;">Indexed 2d ago · 24 pages · 1,402 prospects</div>
+        <div class="nr-recent-list">
+          <a class="nr-run">
+            <div class="badge o">p</div>
+            <div class="info">
+              <div class="name">pipelyt.io</div>
+              <div class="meta">Indexed 2d ago · 24 pages · 1,402 prospects</div>
             </div>
             <span class="tag green"><span class="dot"></span> Ready</span>
             <button class="btn btn-sm">Resume →</button>
-          </div>
-          <div class="card hover row" style="padding:12px 14px;cursor:pointer;">
-            <div style="width:34px;height:34px;border-radius:8px;background:var(--blue-soft);color:var(--blue);display:grid;place-items:center;font-weight:600;">s</div>
-            <div style="flex:1;">
-              <div style="font-weight:500;font-size:14px;">spenzo.ai</div>
-              <div class="mute2" style="font-size:12px;">Indexed 5d ago · 18 pages · 894 prospects</div>
+          </a>
+          <a class="nr-run">
+            <div class="badge b">s</div>
+            <div class="info">
+              <div class="name">spenzo.ai</div>
+              <div class="meta">Indexed 5d ago · 18 pages · 894 prospects</div>
             </div>
             <span class="tag green"><span class="dot"></span> Ready</span>
             <button class="btn btn-sm">Resume →</button>
-          </div>
-          <div class="card hover row" style="padding:12px 14px;cursor:pointer;">
-            <div style="width:34px;height:34px;border-radius:8px;background:var(--green-soft);color:var(--green);display:grid;place-items:center;font-weight:600;">z</div>
-            <div style="flex:1;">
-              <div style="font-weight:500;font-size:14px;">z-ninth.com</div>
-              <div class="mute2" style="font-size:12px;">Indexed 1w ago · 12 pages · 612 prospects</div>
+          </a>
+          <a class="nr-run">
+            <div class="badge g">z</div>
+            <div class="info">
+              <div class="name">z-ninth.com</div>
+              <div class="meta">Indexed 1w ago · 12 pages · 612 prospects</div>
             </div>
             <span class="tag yellow"><span class="dot"></span> Refresh due</span>
             <button class="btn btn-sm">Re-index →</button>
-          </div>
+          </a>
         </div>
       </div>
+
     </div>
+
+    <button class="nr-chat" title="Chat support">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+    </button>
   </main>
 </div>
 <script src="_shell.js"></script>

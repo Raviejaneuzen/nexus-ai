@@ -3,16 +3,275 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Bookings · Nexus</title>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="styles.css">
 <style>
-  .mini { display:grid; grid-template-columns:repeat(7,1fr); gap:2px; }
-  .mini .mh { padding:6px 0; font-size:11px; color:var(--ink-3); text-align:center; font-weight:500; }
-  .mini .md { padding:7px 0; border-radius:6px; font-size:12.5px; font-weight:500; cursor:pointer; color:var(--ink-2); text-align:center; transition:background 120ms; }
-  .mini .md:hover { background:var(--paper-2); }
-  .mini .md.today { background:var(--orange); color:white; font-weight:600; }
-  .mini .md.off { color:var(--ink-4); }
-  .mini .md.has { background:var(--green-soft); color:var(--green); font-weight:600; }
+  /* ===== Hero — next meeting w/ countdown ===== */
+  .bk-hero {
+    background: linear-gradient(135deg, #1a1a24 0%, #2a1a14 100%);
+    color: white;
+    border-radius: 14px;
+    padding: 16px 20px;
+    position: relative;
+    overflow: hidden;
+    box-shadow: var(--shadow-md);
+  }
+  .bk-hero::before {
+    content: ''; position: absolute;
+    top: -80px; right: -80px;
+    width: 280px; height: 280px;
+    background: radial-gradient(circle, rgba(249,115,22,0.35), transparent 70%);
+    border-radius: 50%;
+    pointer-events: none;
+  }
+  .bk-hero-grid { display: grid; grid-template-columns: 1.4fr 1fr; gap: 24px; position: relative; }
+  .bk-hero .lab {
+    font-family: var(--mono); font-size: 11px;
+    color: rgba(255,255,255,0.6);
+    text-transform: uppercase; letter-spacing: 0.08em;
+    font-weight: 600; margin-bottom: 8px;
+    display: flex; align-items: center; gap: 8px;
+  }
+  .bk-hero .lab .live {
+    width: 6px; height: 6px; border-radius: 50%;
+    background: #34d399;
+    box-shadow: 0 0 8px #34d399;
+    animation: live 2s ease-in-out infinite;
+  }
+  @keyframes live { 0%,100%{opacity:1;} 50%{opacity:0.4;} }
+  .bk-hero h2 {
+    font-size: 22px; font-weight: 700;
+    letter-spacing: -0.025em; line-height: 1.15;
+    margin: 0 0 8px;
+  }
+  .bk-hero .who {
+    display: flex; align-items: center; gap: 10px;
+    margin-bottom: 10px;
+  }
+  .bk-hero .who-av {
+    width: 36px; height: 36px; border-radius: 50%;
+    background: var(--grad-orange);
+    color: white; font-weight: 700; font-size: 13px;
+    display: grid; place-items: center;
+    flex-shrink: 0;
+    box-shadow: 0 4px 14px -3px rgba(249,115,22,0.6);
+  }
+  .bk-hero .who-meta .name { font-weight: 700; font-size: 15px; }
+  .bk-hero .who-meta .sub  { font-size: 12px; color: rgba(255,255,255,0.6); font-family: var(--mono); }
+  .bk-hero .ctas { display: flex; gap: 8px; margin-top: 6px; }
+  .bk-btn {
+    padding: 6px 12px; border-radius: 7px;
+    font-family: inherit; font-size: 12.5px; font-weight: 600;
+    cursor: pointer; border: none;
+    display: inline-flex; align-items: center; gap: 5px;
+    transition: transform 140ms, box-shadow 140ms;
+  }
+  .bk-btn.primary {
+    background: var(--grad-orange); color: white;
+    box-shadow: var(--shadow-glow-orange);
+  }
+  .bk-btn.primary:hover { transform: translateY(-1px); box-shadow: 0 12px 28px -6px rgba(249,115,22,0.6); }
+  .bk-btn.ghost {
+    background: rgba(255,255,255,0.08); color: white;
+    border: 1px solid rgba(255,255,255,0.14);
+  }
+  .bk-btn.ghost:hover { background: rgba(255,255,255,0.14); }
+
+  /* Countdown */
+  .countdown {
+    display: flex; gap: 10px;
+    justify-content: flex-end;
+    align-items: flex-end;
+  }
+  .cd-unit {
+    background: rgba(255,255,255,0.06);
+    border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 10px;
+    padding: 8px 12px;
+    text-align: center;
+    min-width: 56px;
+  }
+  .cd-num { font-size: 24px; font-weight: 800; line-height: 1; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; color: white; }
+  .cd-lbl { font-size: 9.5px; color: rgba(255,255,255,0.55); font-family: var(--mono); text-transform: uppercase; letter-spacing: 0.08em; margin-top: 4px; font-weight: 600; }
+
+  /* ===== Week strip ===== */
+  .week-strip {
+    display: grid; grid-template-columns: repeat(7, 1fr);
+    gap: 8px;
+    margin-top: 14px;
+  }
+  .day-card {
+    background: var(--paper); border: 1.5px solid var(--orange-tint);
+    border-radius: 10px; padding: 8px 6px;
+    cursor: pointer; text-align: center;
+    transition: border-color 140ms, transform 140ms, box-shadow 140ms, background 140ms;
+    position: relative;
+  }
+  .day-card:hover { transform: translateY(-2px); box-shadow: 0 6px 16px -6px rgba(249,115,22,0.25); border-color: var(--orange); }
+  .day-card.today {
+    background: linear-gradient(135deg, var(--orange-soft), #fff8f1);
+    border-color: var(--orange);
+  }
+  .day-card.active {
+    background: var(--grad-orange); color: white; border-color: var(--orange);
+    box-shadow: 0 10px 24px -8px rgba(249,115,22,0.5);
+  }
+  .day-card .dow { font-size: 11px; color: var(--ink-3); font-weight: 600; text-transform: uppercase; letter-spacing: 0.06em; }
+  .day-card.today .dow { color: var(--orange-deep); }
+  .day-card.active .dow,
+  .day-card.today.active .dow { color: white !important; }
+  .day-card .dnum { font-size: 18px; font-weight: 700; letter-spacing: -0.02em; margin: 2px 0 4px; font-variant-numeric: tabular-nums; }
+  .day-card.today .dnum { color: var(--orange-deep); }
+  .day-card.active .dnum,
+  .day-card.today.active .dnum { color: white !important; }
+  .day-card .dcount {
+    font-size: 11px; color: var(--ink-3);
+    display: flex; align-items: center; justify-content: center; gap: 5px;
+  }
+  .day-card.active .dcount { color: white; font-weight: 600; }
+  .day-card .dot-strip { display: flex; gap: 3px; justify-content: center; margin-top: 4px; }
+  .day-card .dt { width: 5px; height: 5px; border-radius: 50%; background: var(--green); }
+  .day-card .dt.o { background: var(--orange); }
+  .day-card .dt.b { background: var(--blue); }
+  .day-card .dt.y { background: var(--yellow); }
+
+  /* ===== Day agenda timeline ===== */
+  .agenda-wrap { display: grid; grid-template-columns: 1fr 320px; gap: 14px; margin-top: 14px; align-items: start; }
+
+  .agenda {
+    background: var(--paper); border: 1px solid var(--line);
+    border-radius: 14px; padding: 0; overflow: hidden;
+    box-shadow: var(--shadow-xs);
+  }
+  .agenda-head {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 14px 18px;
+    border-bottom: 1px solid var(--line);
+    background: var(--paper-2);
+  }
+  .agenda-head h3 { margin: 0; font-size: 15px; font-weight: 600; letter-spacing: -0.015em; }
+  .agenda-head .sub { font-size: 12px; color: var(--ink-3); margin-top: 2px; font-family: var(--mono); }
+
+  .timeline { position: relative; padding: 14px 0; }
+  .tl-row {
+    display: grid; grid-template-columns: 60px 1fr;
+    gap: 0; padding: 0 16px;
+    min-height: 42px;
+    border-bottom: 1px dashed var(--line);
+  }
+  .tl-row:last-child { border-bottom: none; }
+  .tl-time {
+    font-family: var(--mono); font-size: 11px; color: var(--ink-3);
+    padding-top: 8px; font-weight: 600;
+    border-right: 1px solid var(--line);
+    margin-right: 14px;
+  }
+  .tl-now {
+    position: absolute; left: 96px; right: 18px;
+    height: 2px; background: var(--orange);
+    z-index: 2;
+  }
+  .tl-now::before {
+    content: ''; position: absolute;
+    left: -6px; top: -4px;
+    width: 10px; height: 10px; border-radius: 50%;
+    background: var(--orange);
+    box-shadow: 0 0 0 4px var(--orange-soft);
+  }
+  .tl-now::after {
+    content: 'now'; position: absolute;
+    right: 0; top: -18px;
+    background: var(--orange); color: white;
+    padding: 1px 7px; border-radius: 4px;
+    font-family: var(--mono); font-size: 10px; font-weight: 700;
+    text-transform: uppercase; letter-spacing: 0.04em;
+  }
+
+  .tl-slot { padding: 6px 0; position: relative; }
+  .tl-slot.empty { color: var(--ink-4); font-size: 11px; font-style: italic; padding-top: 16px; }
+
+  .meeting {
+    display: flex; align-items: center; gap: 10px;
+    background: var(--paper);
+    border: 1px solid var(--line);
+    border-left: 3px solid var(--orange);
+    border-radius: 8px;
+    padding: 8px 12px;
+    cursor: pointer;
+    transition: border-color 140ms, transform 140ms, box-shadow 140ms;
+  }
+  .meeting:hover { transform: translateX(3px); box-shadow: var(--shadow); border-color: var(--orange-tint); }
+  .meeting.now { background: linear-gradient(135deg, var(--orange-soft), #fff); border-color: var(--orange); box-shadow: 0 0 0 3px var(--orange-soft); }
+  .meeting.g { border-left-color: var(--green); }
+  .meeting.b { border-left-color: var(--blue); }
+  .meeting.p { border-left-color: var(--purple); }
+  .meeting-av {
+    width: 28px; height: 28px; border-radius: 50%;
+    color: white; font-weight: 700; font-size: 11px;
+    display: grid; place-items: center;
+    flex-shrink: 0;
+    background: var(--grad-orange);
+  }
+  .meeting.g .meeting-av { background: var(--grad-green); }
+  .meeting.b .meeting-av { background: var(--grad-blue); }
+  .meeting.p .meeting-av { background: var(--grad-purple); }
+  .meeting-info { flex: 1; min-width: 0; }
+  .meeting-name { font-weight: 700; font-size: 13.5px; }
+  .meeting-sub { font-size: 11.5px; color: var(--ink-3); margin-top: 1px; }
+  .meeting-actions { display: flex; gap: 6px; flex-shrink: 0; }
+  .meeting-actions button {
+    padding: 6px 12px; border-radius: 7px;
+    border: 1px solid var(--line-2); background: var(--paper);
+    font-family: inherit; font-size: 12px; font-weight: 600; color: var(--ink-2);
+    cursor: pointer; transition: background 120ms;
+  }
+  .meeting-actions button:hover { background: var(--paper-2); }
+  .meeting-actions button.primary { background: var(--orange); color: white; border-color: var(--orange); }
+  .meeting-actions button.primary:hover { background: var(--orange-deep); border-color: var(--orange-deep); }
+
+  /* ===== Right rail — insights ===== */
+  .insights-stack { display: flex; flex-direction: column; gap: 12px; }
+  .ins-card {
+    background: var(--paper); border: 1px solid var(--line);
+    border-radius: 10px; padding: 12px 14px;
+    box-shadow: var(--shadow-xs);
+  }
+  .ins-card.cream { background: var(--paper-2); border-color: var(--line); }
+  .ins-head {
+    font-size: 10.5px; color: var(--ink-3);
+    text-transform: uppercase; letter-spacing: 0.06em;
+    font-weight: 700; margin-bottom: 8px;
+  }
+
+  /* Sparkline-style stat */
+  .ins-stat { display: flex; align-items: flex-end; gap: 8px; flex-wrap: wrap; }
+  .ins-stat .num { font-size: 22px; font-weight: 800; letter-spacing: -0.025em; line-height: 1; font-variant-numeric: tabular-nums; }
+  .ins-stat .num .u { font-size: 12px; color: var(--ink-3); font-weight: 500; margin-left: 2px; }
+  .ins-stat .delta { font-size: 11px; font-weight: 600; padding: 2px 6px; border-radius: 4px; background: var(--green-soft); color: var(--green); }
+  .ins-spark { margin-top: 6px; }
+
+  /* No-show donut */
+  .donut-wrap { display: flex; align-items: center; gap: 14px; }
+  .donut { position: relative; width: 84px; height: 84px; flex-shrink: 0; }
+  .donut svg { width: 100%; height: 100%; transform: rotate(-90deg); display: block; }
+  .donut .center { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; line-height: 1; }
+  .donut .pct { font-size: 15px; font-weight: 800; letter-spacing: -0.02em; line-height: 1; color: var(--ink); }
+  .donut .pct .unit { font-size: 10px; color: var(--ink-3); font-weight: 600; margin-left: 1px; }
+  .donut .lbl { font-size: 9px; color: var(--ink-3); font-family: var(--mono); margin-top: 3px; line-height: 1; letter-spacing: 0.04em; text-transform: uppercase; }
+  .donut-legend { display: flex; flex-direction: column; gap: 4px; font-size: 11px; min-width: 0; flex: 1; }
+  .donut-legend .item { display: flex; align-items: center; gap: 6px; white-space: nowrap; }
+  .donut-legend .sw { width: 8px; height: 8px; border-radius: 2px; flex-shrink: 0; }
+
+  /* Top campaign list */
+  .ins-list { display: flex; flex-direction: column; gap: 8px; }
+  .ins-row {
+    display: flex; align-items: center; gap: 10px;
+    padding: 8px 10px; border-radius: 8px;
+    background: var(--paper-2);
+  }
+  .ins-row .num { width: 18px; height: 18px; border-radius: 50%; background: var(--orange); color: white; font-size: 10px; font-weight: 700; display: grid; place-items: center; flex-shrink: 0; }
+  .ins-row .name { flex: 1; font-size: 12.5px; font-weight: 600; }
+  .ins-row .val { font-family: var(--mono); font-size: 12px; font-weight: 700; color: var(--ink); }
 </style>
 </head>
 <body data-page="bookings">
@@ -25,6 +284,7 @@
       <div class="row gap-sm">
         <button class="btn btn-ghost btn-sm">Export .ics</button>
         <button class="btn btn-sm">Sync Calendly</button>
+        <button class="btn btn-orange btn-sm">+ Block time</button>
       </div>
     </div>
 
@@ -34,217 +294,213 @@
           <h1 class="page-title">Demo bookings</h1>
           <p class="page-sub">5 demos this week · scheduled via MS Bookings and Calendly</p>
         </div>
-        <div class="row gap-sm">
-          <div class="tabs" id="view-tabs">
-            <button class="tab active" data-view="cal">Calendar</button>
-            <button class="tab" data-view="list">List</button>
-          </div>
-          <button class="btn btn-orange btn-sm">+ Block time</button>
+        <div class="tabs">
+          <button class="tab active">Agenda</button>
+          <button class="tab">Week</button>
+          <button class="tab">Month</button>
+          <button class="tab">List</button>
         </div>
       </div>
     </div>
 
-    <div class="bento bento-4" style="margin-bottom:14px;">
-      <div class="card hover"><div class="stat-label">Today</div><div class="stat-num" style="color:var(--orange);">1</div><div class="mute2" style="font-size:11.5px;margin-top:4px;">demo at 11:00 AM</div></div>
-      <div class="card hover"><div class="stat-label">This week</div><div class="stat-num">5</div><div class="mute2" style="font-size:11.5px;margin-top:4px;">3 confirmed · 2 tentative</div></div>
-      <div class="card hover"><div class="stat-label">No-show rate</div><div class="stat-num">6.2<span class="unit">%</span></div><div class="mt-2"><span class="stat-delta up">↓ 1.8 vs last mo</span></div></div>
-      <div class="card hover"><div class="stat-label">Avg lead time</div><div class="stat-num">4.3d</div><div class="mute2" style="font-size:11.5px;margin-top:4px;">reply → demo</div></div>
-    </div>
-
-    <div id="view-cal" style="display:grid;grid-template-columns:280px 1fr;gap:14px;align-items:start;">
-      <div class="col">
-        <div class="card">
-          <div class="between" style="margin-bottom:12px;">
-            <div style="font-weight:600;font-size:14px;">May 2026</div>
-            <div class="row gap-sm">
-              <button class="btn btn-icon btn-sm btn-ghost" style="width:24px;height:24px;"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m15 18-6-6 6-6"/></svg></button>
-              <button class="btn btn-icon btn-sm btn-ghost" style="width:24px;height:24px;"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m9 18 6-6-6-6"/></svg></button>
+    <!-- HERO: Next meeting + countdown -->
+    <div class="bk-hero">
+      <div class="bk-hero-grid">
+        <div>
+          <div class="lab"><span class="live"></span> Up next · today</div>
+          <h2>Discovery call</h2>
+          <div class="who">
+            <div class="who-av">JS</div>
+            <div class="who-meta">
+              <div class="name">Jardee Sandall</div>
+              <div class="sub">jardee@example.com · Spenzo AI · 30 min</div>
             </div>
           </div>
-          <div class="mini">
-            <div class="mh">S</div><div class="mh">M</div><div class="mh">T</div><div class="mh">W</div><div class="mh">T</div><div class="mh">F</div><div class="mh">S</div>
-            <div class="md off">26</div><div class="md off">27</div><div class="md off">28</div><div class="md off">29</div><div class="md off">30</div><div class="md has">1</div><div class="md">2</div>
-            <div class="md">3</div><div class="md">4</div><div class="md">5</div><div class="md has">6</div><div class="md">7</div><div class="md">8</div><div class="md">9</div>
-            <div class="md">10</div><div class="md">11</div><div class="md">12</div><div class="md">13</div><div class="md">14</div><div class="md">15</div><div class="md">16</div>
-            <div class="md">17</div><div class="md">18</div><div class="md">19</div><div class="md has">20</div><div class="md">21</div><div class="md">22</div><div class="md">23</div>
-            <div class="md">24</div><div class="md today">25</div><div class="md">26</div><div class="md">27</div><div class="md has">28</div><div class="md">29</div><div class="md">30</div>
-            <div class="md">31</div>
+          <div class="ctas">
+            <button class="bk-btn primary">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polygon points="23 7 16 12 23 17 23 7"/><rect x="1" y="5" width="15" height="14" rx="2"/></svg>
+              Join meeting
+            </button>
+            <button class="bk-btn ghost">Reschedule</button>
+            <button class="bk-btn ghost">View prospect</button>
           </div>
         </div>
-
-        <div class="card" style="background:var(--orange-soft);border-color:var(--orange-tint);">
-          <div class="stat-label" style="color:var(--orange-deep);">Today · May 25</div>
-          <div style="padding:12px;background:white;border-radius:8px;border:1px solid var(--orange-tint);margin-top:8px;">
-            <div style="font-size:18px;font-weight:600;color:var(--ink);">11:00 <span class="mute2" style="font-size:13px;font-weight:400;">AM</span></div>
-            <div style="font-weight:500;font-size:13.5px;margin-top:2px;">Jardee Sandall</div>
-            <div class="mute2" style="font-size:12px;">Spenzo · 30 min · Discovery</div>
-            <div class="row gap-sm mt-4">
-              <button class="btn btn-orange btn-sm" style="flex:1;justify-content:center;">Join</button>
-              <button class="btn btn-sm" style="flex:1;justify-content:center;">Reschedule</button>
-            </div>
-          </div>
-        </div>
-
-        <div class="card">
-          <div style="margin-bottom:10px;"><div style="font-weight:600;font-size:14px;">Up next</div></div>
-          <div class="col" style="gap:8px;">
-            <div class="row" style="padding:10px;background:var(--paper-2);border-radius:8px;">
-              <div style="width:38px;text-align:center;"><div class="mute2" style="font-size:11px;font-weight:500;">Wed</div><div style="font-size:16px;font-weight:600;">28</div></div>
-              <div style="flex:1;"><div style="font-weight:500;font-size:13px;">Marcus T.</div><div class="mute2" style="font-size:11.5px;">2:00 PM · Pipelyt</div></div>
-              <span class="tag green">Conf</span>
-            </div>
-            <div class="row" style="padding:10px;background:var(--paper-2);border-radius:8px;">
-              <div style="width:38px;text-align:center;"><div class="mute2" style="font-size:11px;font-weight:500;">Fri</div><div style="font-size:16px;font-weight:600;">30</div></div>
-              <div style="flex:1;"><div style="font-weight:500;font-size:13px;">Andre P.</div><div class="mute2" style="font-size:11.5px;">10:00 AM · Spenzo</div></div>
-              <span class="tag green">Conf</span>
-            </div>
-            <div class="row" style="padding:10px;background:var(--paper-2);border-radius:8px;">
-              <div style="width:38px;text-align:center;"><div class="mute2" style="font-size:11px;font-weight:500;">Mon</div><div style="font-size:16px;font-weight:600;">01</div></div>
-              <div style="flex:1;"><div style="font-weight:500;font-size:13px;">Pri Singh</div><div class="mute2" style="font-size:11.5px;">4:30 PM · z-ninth</div></div>
-              <span class="tag yellow">Tent</span>
-            </div>
-          </div>
+        <div class="countdown">
+          <div class="cd-unit"><div class="cd-num">00</div><div class="cd-lbl">hrs</div></div>
+          <div class="cd-unit"><div class="cd-num">42</div><div class="cd-lbl">min</div></div>
+          <div class="cd-unit"><div class="cd-num">18</div><div class="cd-lbl">sec</div></div>
         </div>
       </div>
+    </div>
 
-      <div class="card section">
-        <div class="card-head">
+    <!-- WEEK STRIP -->
+    <div class="week-strip">
+      <div class="day-card"><div class="dow">Sun</div><div class="dnum">24</div><div class="dcount">no demos</div></div>
+      <div class="day-card today active"><div class="dow">Mon</div><div class="dnum">25</div><div class="dcount">1 demo</div><div class="dot-strip"><span class="dt o"></span></div></div>
+      <div class="day-card"><div class="dow">Tue</div><div class="dnum">26</div><div class="dcount">no demos</div></div>
+      <div class="day-card"><div class="dow">Wed</div><div class="dnum">27</div><div class="dcount">no demos</div></div>
+      <div class="day-card"><div class="dow">Thu</div><div class="dnum">28</div><div class="dcount">1 demo</div><div class="dot-strip"><span class="dt"></span></div></div>
+      <div class="day-card"><div class="dow">Fri</div><div class="dnum">29</div><div class="dcount">no demos</div></div>
+      <div class="day-card"><div class="dow">Sat</div><div class="dnum">30</div><div class="dcount">1 demo</div><div class="dot-strip"><span class="dt"></span></div></div>
+    </div>
+
+    <!-- AGENDA + INSIGHTS -->
+    <div class="agenda-wrap">
+
+      <!-- Day agenda timeline -->
+      <div class="agenda">
+        <div class="agenda-head">
+          <div>
+            <h3>Monday, May 25</h3>
+            <div class="sub">1 confirmed · next slot 1:00 PM</div>
+          </div>
           <div class="row gap-sm">
-            <button class="btn btn-icon btn-sm btn-ghost"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m15 18-6-6 6-6"/></svg></button>
+            <button class="btn btn-icon btn-sm btn-ghost"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="m15 18-6-6 6-6"/></svg></button>
             <button class="btn btn-sm">Today</button>
-            <button class="btn btn-icon btn-sm btn-ghost"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m9 18 6-6-6-6"/></svg></button>
-            <h3 style="margin:0 0 0 8px;font-size:16px;font-weight:600;">May 2026</h3>
-          </div>
-          <div class="tabs">
-            <button class="tab">Day</button>
-            <button class="tab">Week</button>
-            <button class="tab active">Month</button>
-            <button class="tab">Year</button>
+            <button class="btn btn-icon btn-sm btn-ghost"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="m9 18 6-6-6-6"/></svg></button>
           </div>
         </div>
 
-        <div class="card-body" style="padding:14px;">
-          <div class="cal-grid">
-            <div class="cal-head">Sun</div><div class="cal-head">Mon</div><div class="cal-head">Tue</div><div class="cal-head">Wed</div><div class="cal-head">Thu</div><div class="cal-head">Fri</div><div class="cal-head">Sat</div>
+        <div class="timeline">
+          <div class="tl-now" style="top:80px;"></div>
 
-            <div class="cal-cell off"><div class="d">26</div></div>
-            <div class="cal-cell off"><div class="d">27</div></div>
-            <div class="cal-cell off"><div class="d">28</div></div>
-            <div class="cal-cell off"><div class="d">29</div></div>
-            <div class="cal-cell off"><div class="d">30</div></div>
-            <div class="cal-cell"><div class="d">1</div><div class="cal-event">10:00 Andre P.</div></div>
-            <div class="cal-cell"><div class="d">2</div></div>
-
-            <div class="cal-cell"><div class="d">3</div></div>
-            <div class="cal-cell"><div class="d">4</div></div>
-            <div class="cal-cell"><div class="d">5</div></div>
-            <div class="cal-cell"><div class="d">6</div><div class="cal-event">11:00 Sai Sirisha</div></div>
-            <div class="cal-cell"><div class="d">7</div></div>
-            <div class="cal-cell"><div class="d">8</div></div>
-            <div class="cal-cell"><div class="d">9</div></div>
-
-            <div class="cal-cell"><div class="d">10</div></div>
-            <div class="cal-cell"><div class="d">11</div></div>
-            <div class="cal-cell"><div class="d">12</div></div>
-            <div class="cal-cell"><div class="d">13</div></div>
-            <div class="cal-cell"><div class="d">14</div></div>
-            <div class="cal-cell"><div class="d">15</div></div>
-            <div class="cal-cell"><div class="d">16</div></div>
-
-            <div class="cal-cell"><div class="d">17</div></div>
-            <div class="cal-cell"><div class="d">18</div></div>
-            <div class="cal-cell"><div class="d">19</div></div>
-            <div class="cal-cell"><div class="d">20</div><div class="cal-event">11:00 Sai S.</div><div class="cal-event">11:45 Jess L.</div></div>
-            <div class="cal-cell"><div class="d">21</div></div>
-            <div class="cal-cell"><div class="d">22</div></div>
-            <div class="cal-cell"><div class="d">23</div></div>
-
-            <div class="cal-cell"><div class="d">24</div></div>
-            <div class="cal-cell today"><div class="d">25</div><div class="cal-event orange">11:00 Jardee S.</div></div>
-            <div class="cal-cell"><div class="d">26</div></div>
-            <div class="cal-cell"><div class="d">27</div></div>
-            <div class="cal-cell"><div class="d">28</div><div class="cal-event">14:00 Marcus T.</div></div>
-            <div class="cal-cell"><div class="d">29</div></div>
-            <div class="cal-cell"><div class="d">30</div></div>
-
-            <div class="cal-cell"><div class="d">31</div></div>
-            <div class="cal-cell off"><div class="d">1</div></div>
-            <div class="cal-cell off"><div class="d">2</div></div>
-            <div class="cal-cell off"><div class="d">3</div></div>
-            <div class="cal-cell off"><div class="d">4</div></div>
-            <div class="cal-cell off"><div class="d">5</div></div>
-            <div class="cal-cell off"><div class="d">6</div></div>
+          <div class="tl-row">
+            <div class="tl-time">9 AM</div>
+            <div class="tl-slot empty">No meetings</div>
+          </div>
+          <div class="tl-row">
+            <div class="tl-time">10 AM</div>
+            <div class="tl-slot empty">No meetings</div>
+          </div>
+          <div class="tl-row">
+            <div class="tl-time">11 AM</div>
+            <div class="tl-slot">
+              <div class="meeting now">
+                <div class="meeting-av">JS</div>
+                <div class="meeting-info">
+                  <div class="meeting-name">Jardee Sandall · Discovery</div>
+                  <div class="meeting-sub">11:00 – 11:30 · Spenzo AI · Zoom</div>
+                </div>
+                <div class="meeting-actions">
+                  <button>Notes</button>
+                  <button class="primary">Join</button>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="tl-row">
+            <div class="tl-time">12 PM</div>
+            <div class="tl-slot empty">Lunch · blocked</div>
+          </div>
+          <div class="tl-row">
+            <div class="tl-time">1 PM</div>
+            <div class="tl-slot empty">Open</div>
+          </div>
+          <div class="tl-row">
+            <div class="tl-time">2 PM</div>
+            <div class="tl-slot">
+              <div class="meeting b">
+                <div class="meeting-av">MT</div>
+                <div class="meeting-info">
+                  <div class="meeting-name">Marcus T. · Follow-up</div>
+                  <div class="meeting-sub">2:00 – 2:30 · Pipelyt · Tentative</div>
+                </div>
+                <div class="meeting-actions">
+                  <button>Reschedule</button>
+                  <button class="primary">Confirm</button>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="tl-row">
+            <div class="tl-time">3 PM</div>
+            <div class="tl-slot empty">Open</div>
+          </div>
+          <div class="tl-row">
+            <div class="tl-time">4 PM</div>
+            <div class="tl-slot">
+              <div class="meeting p">
+                <div class="meeting-av">PS</div>
+                <div class="meeting-info">
+                  <div class="meeting-name">Pri Singh · Intro</div>
+                  <div class="meeting-sub">4:30 – 5:00 · z-ninth · Hold</div>
+                </div>
+                <div class="meeting-actions">
+                  <button>Decline</button>
+                  <button class="primary">Confirm</button>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="tl-row">
+            <div class="tl-time">5 PM</div>
+            <div class="tl-slot empty">End of day</div>
           </div>
         </div>
       </div>
-    </div>
 
-    <!-- LIST VIEW -->
-    <div id="view-list" style="display:none;">
-      <div class="card section">
-        <div class="card-head">
-          <div><h3>All bookings</h3><div class="sub">5 upcoming · 12 past</div></div>
-          <div class="search" style="min-width:180px;"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg><input placeholder="Find booking…"/></div>
+      <!-- Right rail insights -->
+      <div class="insights-stack">
+
+        <!-- This week stat -->
+        <div class="ins-card">
+          <div class="ins-head">This week</div>
+          <div class="ins-stat">
+            <div class="num">5<span class="u">demos</span></div>
+            <div class="delta">↑ 2 vs last wk</div>
+          </div>
+          <div class="ins-spark">
+            <svg viewBox="0 0 200 40" preserveAspectRatio="none" style="width:100%;height:40px;">
+              <defs><linearGradient id="sk" x1="0" x2="0" y1="0" y2="1"><stop offset="0%" stop-color="#f97316" stop-opacity="0.3"/><stop offset="100%" stop-color="#f97316" stop-opacity="0"/></linearGradient></defs>
+              <path d="M0,32 L30,28 L60,30 L90,22 L120,24 L150,16 L180,12 L200,10 L200,40 L0,40 Z" fill="url(#sk)"/>
+              <path d="M0,32 L30,28 L60,30 L90,22 L120,24 L150,16 L180,12 L200,10" fill="none" stroke="#f97316" stroke-width="2"/>
+              <circle cx="200" cy="10" r="3" fill="#f97316"/>
+            </svg>
+          </div>
         </div>
-        <table class="tbl">
-          <thead><tr><th>Date</th><th>Time</th><th>Lead</th><th>Campaign</th><th>Duration</th><th>Status</th><th></th></tr></thead>
-          <tbody>
-            <tr style="background:var(--orange-soft);">
-              <td><div style="font-weight:600;color:var(--orange-deep);">Today · May 25</div></td>
-              <td style="font-weight:500;">11:00 AM</td>
-              <td><div class="row gap-sm"><div class="avatar" style="width:28px;height:28px;font-size:11px;">JS</div><div><div style="font-weight:500;font-size:13px;">Jardee Sandall</div><div class="mute2" style="font-size:11.5px;">jardee@example.com</div></div></div></td>
-              <td><span class="tag orange">Spenzo</span></td>
-              <td class="mute2">30 min</td>
-              <td><span class="tag green"><span class="dot"></span> Confirmed</span></td>
-              <td style="text-align:right;"><button class="btn btn-orange btn-sm">Join →</button></td>
-            </tr>
-            <tr>
-              <td><div style="font-weight:500;">Wed · May 28</div></td>
-              <td style="font-weight:500;">2:00 PM</td>
-              <td><div class="row gap-sm"><div class="avatar blue" style="width:28px;height:28px;font-size:11px;">MT</div><div><div style="font-weight:500;font-size:13px;">Marcus T.</div><div class="mute2" style="font-size:11.5px;">marcus@voltage-x.com</div></div></div></td>
-              <td><span class="tag blue">Pipelyt</span></td>
-              <td class="mute2">30 min</td>
-              <td><span class="tag green"><span class="dot"></span> Confirmed</span></td>
-              <td style="text-align:right;"><button class="btn btn-sm">Reschedule</button></td>
-            </tr>
-            <tr>
-              <td><div style="font-weight:500;">Fri · May 30</div></td>
-              <td style="font-weight:500;">10:00 AM</td>
-              <td><div class="row gap-sm"><div class="avatar green" style="width:28px;height:28px;font-size:11px;">AP</div><div><div style="font-weight:500;font-size:13px;">Andre P.</div><div class="mute2" style="font-size:11.5px;">andre@highspring.io</div></div></div></td>
-              <td><span class="tag orange">Spenzo</span></td>
-              <td class="mute2">45 min</td>
-              <td><span class="tag green"><span class="dot"></span> Confirmed</span></td>
-              <td style="text-align:right;"><button class="btn btn-sm">Reschedule</button></td>
-            </tr>
-            <tr>
-              <td><div style="font-weight:500;">Mon · Jun 1</div></td>
-              <td style="font-weight:500;">4:30 PM</td>
-              <td><div class="row gap-sm"><div class="avatar purple" style="width:28px;height:28px;font-size:11px;">PS</div><div><div style="font-weight:500;font-size:13px;">Pri Singh</div><div class="mute2" style="font-size:11.5px;">pri@clearline.co</div></div></div></td>
-              <td><span class="tag">z-ninth</span></td>
-              <td class="mute2">30 min</td>
-              <td><span class="tag yellow"><span class="dot"></span> Tentative</span></td>
-              <td style="text-align:right;"><button class="btn btn-sm">Confirm</button></td>
-            </tr>
-            <tr>
-              <td><div style="font-weight:500;">Wed · May 20</div></td>
-              <td style="font-weight:500;">11:00 AM</td>
-              <td><div class="row gap-sm"><div class="avatar red" style="width:28px;height:28px;font-size:11px;">SS</div><div><div style="font-weight:500;font-size:13px;">Sai Sirisha</div><div class="mute2" style="font-size:11.5px;">sai@clearline.co</div></div></div></td>
-              <td><span class="tag blue">Pipelyt</span></td>
-              <td class="mute2">30 min</td>
-              <td><span class="tag"><span class="dot"></span> Completed</span></td>
-              <td style="text-align:right;"><button class="btn btn-sm btn-ghost">Notes →</button></td>
-            </tr>
-            <tr>
-              <td><div style="font-weight:500;">Fri · May 1</div></td>
-              <td style="font-weight:500;">10:00 AM</td>
-              <td><div class="row gap-sm"><div class="avatar green" style="width:28px;height:28px;font-size:11px;">AP</div><div><div style="font-weight:500;font-size:13px;">Andre P.</div><div class="mute2" style="font-size:11.5px;">andre@highspring.io</div></div></div></td>
-              <td><span class="tag orange">Spenzo</span></td>
-              <td class="mute2">30 min</td>
-              <td><span class="tag red"><span class="dot"></span> No-show</span></td>
-              <td style="text-align:right;"><button class="btn btn-sm btn-ghost">Reach out</button></td>
-            </tr>
-          </tbody>
-        </table>
+
+        <!-- No-show donut -->
+        <div class="ins-card">
+          <div class="ins-head">Show-up rate · last 30 days</div>
+          <div class="donut-wrap">
+            <div class="donut">
+              <svg viewBox="0 0 36 36">
+                <circle cx="18" cy="18" r="15.5" fill="none" stroke="var(--paper-2)" stroke-width="3"/>
+                <circle cx="18" cy="18" r="15.5" fill="none" stroke="url(#dg)" stroke-width="3" stroke-dasharray="91.4 97.4" stroke-linecap="round"/>
+                <defs><linearGradient id="dg" x1="0" x2="1"><stop offset="0%" stop-color="#34d399"/><stop offset="100%" stop-color="#10b981"/></linearGradient></defs>
+              </svg>
+              <div class="center"><div class="pct">93.8<span class="unit">%</span></div><div class="lbl">attend</div></div>
+            </div>
+            <div class="donut-legend">
+              <div class="item"><span class="sw" style="background:var(--green);"></span><b>30</b>&nbsp;attended</div>
+              <div class="item"><span class="sw" style="background:var(--paper-3);"></span><b>2</b>&nbsp;no-show</div>
+              <div class="item" style="color:var(--green);margin-top:4px;"><b>↓ 1.8 pts</b> vs last mo</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Top campaign by bookings -->
+        <div class="ins-card cream">
+          <div class="ins-head">Demos by campaign · 30d</div>
+          <div class="ins-list">
+            <div class="ins-row"><div class="num" style="background:var(--orange);">1</div><div class="name">Pipelyt cold</div><div class="val">8</div></div>
+            <div class="ins-row"><div class="num" style="background:var(--blue);">2</div><div class="name">Spenzo enrich</div><div class="val">5</div></div>
+            <div class="ins-row"><div class="num" style="background:var(--purple);">3</div><div class="name">z-ninth re-engage</div><div class="val">2</div></div>
+          </div>
+        </div>
+
+        <!-- Avg lead time -->
+        <div class="ins-card">
+          <div class="ins-head">Reply → demo</div>
+          <div class="ins-stat">
+            <div class="num">4.3<span class="u">days</span></div>
+            <div class="delta">↓ 0.6d</div>
+          </div>
+          <div style="font-size:11.5px;color:var(--ink-3);margin-top:8px;">
+            Fastest this month: <strong style="color:var(--ink);">Rajesh A.</strong> · 6h
+          </div>
+        </div>
+
       </div>
     </div>
 
@@ -252,14 +508,9 @@
 </div>
 <script src="_shell.js"></script>
 <script>
-  document.querySelectorAll('#view-tabs .tab').forEach(t => {
-    t.addEventListener('click', () => {
-      document.querySelectorAll('#view-tabs .tab').forEach(x => x.classList.remove('active'));
-      t.classList.add('active');
-      const v = t.dataset.view;
-      document.getElementById('view-cal').style.display  = v === 'cal'  ? 'grid'  : 'none';
-      document.getElementById('view-list').style.display = v === 'list' ? 'block' : 'none';
-    });
-  });
+  document.querySelectorAll('.day-card').forEach(c => c.addEventListener('click', () => {
+    document.querySelectorAll('.day-card').forEach(x => x.classList.remove('active'));
+    c.classList.add('active');
+  }));
 </script>
 </body></html>

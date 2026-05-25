@@ -3,8 +3,193 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Inbox · Nexus</title>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="styles.css">
+<style>
+  /* ===== Intent triage hero ===== */
+  .triage {
+    background: var(--paper);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 18px 20px;
+    box-shadow: var(--shadow-xs);
+  }
+  .triage-row { display:flex; gap:14px; align-items:center; margin-bottom:14px; }
+  .triage-num { font-size:38px; font-weight:800; letter-spacing:-0.03em; line-height:1; font-variant-numeric:tabular-nums; }
+  .triage-num .unit { font-size:14px; color:var(--ink-3); font-weight:500; margin-left:4px; }
+  .triage-meta { display:flex; flex-direction:column; gap:2px; }
+  .triage-meta .a { font-weight:700; font-size:14.5px; }
+  .triage-meta .b { font-size:12px; color:var(--ink-3); }
+  .triage-bar { display:flex; height:10px; border-radius:999px; overflow:hidden; background:var(--paper-2); box-shadow:inset 0 1px 2px rgba(20,20,28,0.05); }
+  .triage-seg { height:100%; cursor:pointer; transition:opacity 120ms; }
+  .triage-seg:hover { opacity:0.85; }
+  .triage-seg.hot { background:var(--grad-green); }
+  .triage-seg.q   { background:var(--grad-blue); }
+  .triage-seg.ooo { background: linear-gradient(135deg, #d1d5db, #9ca3af); }
+  .triage-seg.out { background: linear-gradient(135deg, #fca5a5, #ef4444); }
+  .triage-legend { display:flex; gap:18px; margin-top:12px; flex-wrap:wrap; }
+  .triage-leg { display:flex; align-items:center; gap:7px; font-size:12px; color:var(--ink-2); }
+  .triage-leg .sw { width:10px; height:10px; border-radius:3px; flex-shrink:0; }
+  .triage-leg .sw.hot { background:var(--grad-green); }
+  .triage-leg .sw.q   { background:var(--grad-blue); }
+  .triage-leg .sw.ooo { background:linear-gradient(135deg, #d1d5db, #9ca3af); }
+  .triage-leg .sw.out { background:linear-gradient(135deg, #fca5a5, #ef4444); }
+  .triage-leg b { color:var(--ink); font-weight:700; font-variant-numeric:tabular-nums; }
+
+  /* ===== Layout: convo (main) + queue (right rail) ===== */
+  .ib-grid {
+    display: grid; grid-template-columns: 1fr 380px;
+    gap: 14px; margin-top: 14px;
+    align-items: start;
+  }
+
+  /* ===== Conversation card ===== */
+  .conv-card { background: var(--paper); border:1px solid var(--line); border-radius:14px; box-shadow:var(--shadow-xs); overflow:hidden; }
+  .conv-head { padding:14px 18px; border-bottom:1px solid var(--line); display:flex; align-items:center; justify-content:space-between; gap:14px; }
+  .conv-head .who { display:flex; align-items:center; gap:11px; min-width:0; }
+  .conv-av {
+    width:42px; height:42px; border-radius:50%;
+    background: var(--grad-orange);
+    color:white; font-weight:700; font-size:14px;
+    display:grid; place-items:center; flex-shrink:0;
+  }
+  .conv-name { font-weight:700; font-size:15.5px; letter-spacing:-0.015em; }
+  .conv-sub  { font-size:12px; color:var(--ink-3); margin-top:2px; }
+
+  /* Key insights pill row — extracted facts */
+  .insights {
+    display:flex; flex-wrap:wrap; gap:6px;
+    padding: 12px 18px; background: var(--paper-2);
+    border-bottom: 1px solid var(--line);
+  }
+  .insights .lbl {
+    font-size: 10.5px; color: var(--ink-3); font-weight:600;
+    text-transform: uppercase; letter-spacing:0.06em;
+    margin-right:6px; align-self:center;
+  }
+  .insight {
+    display:inline-flex; align-items:center; gap:5px;
+    padding:3px 9px; border-radius:999px;
+    background:var(--paper); border:1px solid var(--line);
+    font-size:11.5px; font-weight:500; color:var(--ink-2);
+  }
+  .insight svg { color: var(--orange); }
+
+  /* Message bubble */
+  .conv-body { padding: 18px; }
+  .msg-meta { display:flex; gap:8px; align-items:center; margin-bottom:8px; font-size:11.5px; color:var(--ink-3); }
+  .msg-bubble {
+    background: var(--paper-2);
+    border: 1px solid var(--line);
+    border-left: 3px solid var(--green);
+    border-radius: 12px;
+    padding: 16px 18px;
+  }
+  .msg-bubble p { margin: 0 0 10px; font-size: 13.5px; line-height: 1.65; color: var(--ink); }
+  .msg-bubble p:last-child { margin: 0; }
+  .msg-bubble mark { background: linear-gradient(180deg, transparent 60%, rgba(16,185,129,0.28) 60%); color: inherit; padding: 0 2px; }
+
+  /* AI suggestion carousel */
+  .ai-strip {
+    margin-top: 16px;
+    padding: 14px 16px;
+    background: linear-gradient(135deg, rgba(249,115,22,0.06), rgba(139,92,246,0.04));
+    border: 1px solid var(--orange-tint);
+    border-radius: 12px;
+  }
+  .ai-strip-head { display:flex; align-items:center; justify-content:space-between; margin-bottom:10px; }
+  .ai-strip-title { display:flex; align-items:center; gap:8px; font-weight:700; font-size:13px; }
+  .ai-spark {
+    width:22px; height:22px; border-radius:6px;
+    background:var(--grad-orange); color:white;
+    display:grid; place-items:center;
+    box-shadow: var(--shadow-glow-orange);
+  }
+  .ai-options { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; }
+  .ai-opt {
+    background:var(--paper); border:1px solid var(--line);
+    border-radius:10px; padding:11px 12px; cursor:pointer;
+    transition: border-color 140ms, transform 140ms, box-shadow 140ms;
+  }
+  .ai-opt:hover { border-color:var(--orange-tint); transform:translateY(-2px); box-shadow: var(--shadow-sm); }
+  .ai-opt .ot { display:flex; align-items:center; gap:6px; font-size:11px; font-weight:700; color:var(--orange-deep); margin-bottom:4px; text-transform:uppercase; letter-spacing:0.04em; }
+  .ai-opt .op { font-size:12.5px; color:var(--ink-2); line-height:1.5; }
+
+  /* Composer */
+  .composer { padding: 16px 18px; border-top: 1px solid var(--line); background: var(--paper-2); }
+  .composer-foot { display:flex; align-items:center; justify-content:space-between; margin-top:10px; }
+
+  /* ===== Right rail — message queue ===== */
+  .queue { background: var(--paper); border:1px solid var(--line); border-radius:14px; box-shadow:var(--shadow-xs); overflow:hidden; display:flex; flex-direction:column; max-height: calc(100vh - 240px); }
+  .queue-head { padding: 12px 14px; border-bottom: 1px solid var(--line); }
+  .queue-tabs { display:flex; gap:4px; margin-top:10px; overflow-x:auto; }
+  .qtab {
+    padding: 5px 10px; border-radius: 999px;
+    background:var(--paper-2); border:1px solid var(--line);
+    font-size:11.5px; font-weight:600; color:var(--ink-3);
+    cursor:pointer; white-space:nowrap;
+    transition: background 120ms, color 120ms, border-color 120ms;
+  }
+  .qtab:hover { color:var(--ink); }
+  .qtab.active { background:var(--ink); color:white; border-color:var(--ink); }
+  .qtab .ct { margin-left:5px; opacity:0.7; font-weight:500; }
+  .qtab.active .ct { opacity:1; }
+  .queue-list { padding: 8px; overflow:auto; flex:1; }
+  .qrow {
+    display:flex; gap:10px; padding:10px;
+    border-radius:10px; cursor:pointer;
+    border:1px solid transparent;
+    border-left:3px solid transparent;
+    transition: background 120ms, border-color 120ms;
+    position: relative;
+  }
+  .qrow:hover { background:var(--paper-2); }
+  .qrow.active { background:var(--orange-soft); border-color:var(--orange-tint); border-left-color:var(--orange); }
+  .qrow.unread::after {
+    content:''; position:absolute; left:-3px; top:14px; bottom:14px; width:3px; background:var(--orange); border-radius:0 2px 2px 0;
+  }
+  .qrow.unread .qsubj { color:var(--ink); font-weight:700; }
+  .qav {
+    width: 30px; height: 30px; border-radius: 8px;
+    color:white; font-weight:700; font-size:11px;
+    display:grid; place-items:center; flex-shrink:0;
+  }
+  .qav.o { background: var(--grad-orange); }
+  .qav.b { background: var(--grad-blue); }
+  .qav.g { background: var(--grad-green); }
+  .qav.p { background: var(--grad-purple); }
+  .qav.y { background: linear-gradient(135deg, #fcd34d, #f59e0b); }
+  .qav.r { background: linear-gradient(135deg, #fca5a5, #ef4444); }
+  .qrow .qinfo { flex:1; min-width:0; }
+  .qrow .qhead { display:flex; justify-content:space-between; align-items:center; }
+  .qrow .qname { font-weight:600; font-size:12.5px; color:var(--ink); }
+  .qrow .qtime { font-family:var(--mono); font-size:10px; color:var(--ink-3); font-weight:600; }
+  .qrow .qsubj { font-size:12px; color:var(--ink-2); font-weight:500; margin-top:1px; }
+  .qrow .qprev { font-size:11.5px; color:var(--ink-3); line-height:1.4; margin-top:4px; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; }
+  .qrow .qtags { display:flex; gap:5px; margin-top:6px; align-items:center; }
+  .qrow .qspark {
+    margin-left:auto; font-family:var(--mono); font-size:10.5px; font-weight:700;
+    padding:1px 6px; border-radius:4px;
+  }
+  .qspark.hot { color:var(--green); background:var(--green-soft); }
+  .qspark.q   { color:var(--blue); background:var(--blue-soft); }
+
+  /* Lead profile floating chip — inline */
+  .lp-chip {
+    display:inline-flex; align-items:center; gap:8px;
+    padding:5px 10px 5px 5px;
+    background:var(--paper-2); border:1px solid var(--line);
+    border-radius:999px; font-size:12px;
+  }
+  .lp-chip .av-mini {
+    width:22px; height:22px; border-radius:50%;
+    background:var(--grad-orange); color:white;
+    font-weight:700; font-size:10px;
+    display:grid; place-items:center;
+  }
+  .lp-chip b { font-weight:600; color:var(--ink); }
+  .lp-chip span { color:var(--ink-3); }
+</style>
 </head>
 <body data-page="inbox">
 <div class="app">
@@ -15,7 +200,8 @@
       <div class="crumbs">Workspace <span class="sep">/</span> <strong>Inbox</strong></div>
       <div class="row gap-sm">
         <button class="btn btn-ghost btn-sm">Unmatched</button>
-        <button class="btn btn-sm">Refresh</button>
+        <button class="btn btn-sm">↻ Refresh</button>
+        <button class="btn btn-orange btn-sm">Mark all read</button>
       </div>
     </div>
 
@@ -23,151 +209,115 @@
       <div class="page-head-row">
         <div>
           <h1 class="page-title">Inbox</h1>
-          <p class="page-sub">8 messages · <strong style="color:var(--green);">4 hot leads</strong> · 2 unread</p>
-        </div>
-        <div class="tabs">
-          <button class="tab active">All · 8</button>
-          <button class="tab">Hot · 4</button>
-          <button class="tab">Question · 2</button>
-          <button class="tab">OOO · 1</button>
-          <button class="tab">Opt-out · 1</button>
+          <p class="page-sub">Replies triaged by intent · <strong style="color:var(--green);">4 hot leads</strong> · 2 unread</p>
         </div>
       </div>
     </div>
 
-    <div style="display:grid;grid-template-columns:340px 1fr 320px;gap:14px;height:calc(100vh - 220px);align-items:start;">
-
-      <div class="card section" style="display:flex;flex-direction:column;height:100%;">
-        <div class="card-head">
-          <h3>Messages</h3>
-          <span class="tag">Sort: Intent</span>
+    <!-- ===== Triage hero ===== -->
+    <div class="triage">
+      <div class="triage-row">
+        <div class="triage-num">8<span class="unit">replies</span></div>
+        <div class="triage-meta">
+          <div class="a">Today's inbox</div>
+          <div class="b">Sorted by intent confidence · auto-refresh on</div>
         </div>
-        <div class="card-body" style="padding:10px;display:flex;flex-direction:column;flex:1;overflow:hidden;">
-          <div class="search" style="min-width:0;margin-bottom:8px;">
-            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
-            <input placeholder="Search messages…"/>
-          </div>
-          <label class="row gap-sm" style="font-size:12.5px;cursor:pointer;margin-bottom:8px;"><input type="checkbox" checked style="accent-color:var(--orange);"/> Unread only</label>
-
-          <div class="col" style="gap:6px;overflow:auto;flex:1;">
-            <div style="padding:11px;border-radius:8px;background:var(--orange-soft);border:1px solid var(--orange-tint);border-left-width:3px;cursor:pointer;">
-              <div class="row" style="margin-bottom:6px;">
-                <div class="avatar" style="width:30px;height:30px;font-size:11px;">RA</div>
-                <div style="flex:1;min-width:0;">
-                  <div class="between"><div style="font-weight:600;font-size:13px;">Rajesh Anandan</div><div class="mute2" style="font-size:11px;">2m</div></div>
-                  <div style="font-size:12.5px;font-weight:500;">Re: Automating growth</div>
-                </div>
-              </div>
-              <div class="mute2" style="font-size:11.5px;line-height:1.4;margin-bottom:6px;">"Book a slot next week — Thursday works?"</div>
-              <span class="tag green">Hot · 92%</span>
-            </div>
-
-            <div style="padding:11px;border-radius:8px;border:1px solid var(--line);border-left:3px solid var(--orange);cursor:pointer;background:white;">
-              <div class="row" style="margin-bottom:6px;">
-                <div class="avatar blue" style="width:30px;height:30px;font-size:11px;">TC</div>
-                <div style="flex:1;min-width:0;">
-                  <div class="between"><div style="font-weight:600;font-size:13px;">Terence Cheung</div><div class="mute2" style="font-size:11px;">18m</div></div>
-                  <div style="font-size:12.5px;font-weight:500;">Pricing question</div>
-                </div>
-              </div>
-              <div class="mute2" style="font-size:11.5px;line-height:1.4;margin-bottom:6px;">"Enterprise tier breakdown?"</div>
-              <span class="tag blue">Question · 74%</span>
-            </div>
-
-            <div style="padding:11px;border-radius:8px;border:1px solid var(--line);cursor:pointer;">
-              <div class="row" style="margin-bottom:6px;">
-                <div class="avatar green" style="width:30px;height:30px;font-size:11px;">DM</div>
-                <div style="flex:1;min-width:0;">
-                  <div class="between"><div style="font-weight:500;font-size:13px;">Danielle Mason</div><div class="mute2" style="font-size:11px;">1h</div></div>
-                  <div style="font-size:12.5px;font-weight:500;">Re: Demo invite</div>
-                </div>
-              </div>
-              <div class="mute2" style="font-size:11.5px;line-height:1.4;margin-bottom:6px;">"Sounds great, calendar link please."</div>
-              <span class="tag green">Hot · 88%</span>
-            </div>
-
-            <div style="padding:11px;border-radius:8px;border:1px solid var(--line);cursor:pointer;">
-              <div class="row" style="margin-bottom:6px;">
-                <div class="avatar red" style="width:30px;height:30px;font-size:11px;">SS</div>
-                <div style="flex:1;min-width:0;">
-                  <div class="between"><div style="font-weight:500;font-size:13px;">Sai Sirisha</div><div class="mute2" style="font-size:11px;">3h</div></div>
-                  <div style="font-size:12.5px;font-weight:500;">Out of office</div>
-                </div>
-              </div>
-              <div class="mute2" style="font-size:11.5px;line-height:1.4;margin-bottom:6px;">"Back May 28th…"</div>
-              <span class="tag">OOO</span>
-            </div>
-
-            <div style="padding:11px;border-radius:8px;border:1px solid var(--line);cursor:pointer;">
-              <div class="row" style="margin-bottom:6px;">
-                <div class="avatar yellow" style="width:30px;height:30px;font-size:11px;">BP</div>
-                <div style="flex:1;min-width:0;">
-                  <div class="between"><div style="font-weight:500;font-size:13px;">Bobby Purnama</div><div class="mute2" style="font-size:11px;">5h</div></div>
-                  <div style="font-size:12.5px;font-weight:500;">Re: Suzuki × Spenzo</div>
-                </div>
-              </div>
-              <div class="mute2" style="font-size:11.5px;line-height:1.4;margin-bottom:6px;">"Looping in procurement."</div>
-              <span class="tag green">Hot · 80%</span>
-            </div>
-
-            <div style="padding:11px;border-radius:8px;border:1px solid var(--line);cursor:pointer;opacity:0.7;">
-              <div class="row" style="margin-bottom:6px;">
-                <div class="avatar purple" style="width:30px;height:30px;font-size:11px;">RG</div>
-                <div style="flex:1;min-width:0;">
-                  <div class="between"><div style="font-weight:500;font-size:13px;">Ruben Gamboa</div><div class="mute2" style="font-size:11px;">1d</div></div>
-                  <div style="font-size:12.5px;font-weight:500;">Unsubscribe</div>
-                </div>
-              </div>
-              <div class="mute2" style="font-size:11.5px;line-height:1.4;margin-bottom:6px;">"Remove me from list."</div>
-              <span class="tag red">Opt-out</span>
-            </div>
-          </div>
+        <div style="margin-left:auto;display:flex;gap:8px;align-items:center;">
+          <span class="tag green"><span class="dot"></span> 4 hot</span>
+          <span class="tag blue">2 questions</span>
+          <span class="tag">1 OOO</span>
+          <span class="tag red">1 opt-out</span>
         </div>
       </div>
+      <div class="triage-bar">
+        <div class="triage-seg hot" style="width:50%" title="Hot · 4"></div>
+        <div class="triage-seg q"   style="width:25%" title="Question · 2"></div>
+        <div class="triage-seg ooo" style="width:12.5%" title="OOO · 1"></div>
+        <div class="triage-seg out" style="width:12.5%" title="Opt-out · 1"></div>
+      </div>
+      <div class="triage-legend">
+        <div class="triage-leg"><span class="sw hot"></span>Hot <b>· 4</b></div>
+        <div class="triage-leg"><span class="sw q"></span>Question <b>· 2</b></div>
+        <div class="triage-leg"><span class="sw ooo"></span>OOO <b>· 1</b></div>
+        <div class="triage-leg"><span class="sw out"></span>Opt-out <b>· 1</b></div>
+      </div>
+    </div>
 
-      <div class="card section" style="display:flex;flex-direction:column;height:100%;">
-        <div class="card-head">
-          <div class="row">
-            <div class="avatar" style="width:36px;height:36px;font-size:13px;">RA</div>
+    <!-- ===== Conversation + Queue ===== -->
+    <div class="ib-grid">
+
+      <!-- CONVERSATION main pane -->
+      <div class="conv-card">
+        <div class="conv-head">
+          <div class="who">
+            <div class="conv-av">RA</div>
             <div>
-              <h3>Rajesh Anandan</h3>
-              <div class="sub">rajesh@ultranauts.co · Re: Automating growth</div>
+              <div class="conv-name">Rajesh Anandan</div>
+              <div class="conv-sub">rajesh@ultranauts.co · Re: Automating growth</div>
             </div>
           </div>
           <div class="row gap-sm">
             <span class="tag green"><span class="dot"></span> Hot · 92%</span>
-            <button class="btn btn-icon btn-ghost"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg></button>
+            <button class="btn btn-icon btn-ghost"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26"/></svg></button>
+            <button class="btn btn-icon btn-ghost"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="5" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="12" cy="19" r="1"/></svg></button>
           </div>
         </div>
 
-        <div class="card-body" style="flex:1;overflow:auto;">
-          <div class="col" style="gap:14px;">
-            <div>
-              <div class="row gap-sm" style="margin-bottom:6px;">
-                <div class="mute2" style="font-size:12px;">Rajesh · 2 min ago</div>
-                <span class="tag">via Pipelyt cadence</span>
+        <!-- Extracted insights row -->
+        <div class="insights">
+          <span class="lbl">Key info</span>
+          <span class="insight"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M8 3v4M16 3v4"/></svg> Thursday or Friday</span>
+          <span class="insight"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg> Afternoon IST</span>
+          <span class="insight"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg> Bengaluru, GMT+5:30</span>
+          <span class="insight"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg> Calendar link requested</span>
+          <span style="margin-left:auto;" class="lp-chip">
+            <span class="av-mini">RA</span>
+            <b>Team-X AI</b><span>· 24 emp · Seed</span>
+          </span>
+        </div>
+
+        <div class="conv-body">
+          <div class="msg-meta">
+            <strong style="color:var(--ink);">Rajesh</strong>
+            <span>· 2 min ago</span>
+            <span class="tag">via Pipelyt cadence</span>
+          </div>
+          <div class="msg-bubble">
+            <p>Hey — really enjoyed reading your note. The angle on AI-startup-specific outreach is spot on; we've been hacking together something similar with a few scripts.</p>
+            <p>Let me <mark>book a slot next week</mark> — <mark>Thursday or Friday afternoon IST</mark> works best. Could you <mark>send a calendar link</mark>?</p>
+            <p>Looking forward to seeing the demo.</p>
+          </div>
+
+          <!-- AI suggestion carousel -->
+          <div class="ai-strip">
+            <div class="ai-strip-head">
+              <div class="ai-strip-title">
+                <div class="ai-spark"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.4"><path d="M13 2L3 14h7l-1 8 10-12h-7l1-8z"/></svg></div>
+                AI suggested replies · pick one to load into composer
               </div>
-              <div class="card" style="background:var(--paper-2);border-left:3px solid var(--green);">
-                <p style="margin:0 0 10px;line-height:1.6;font-size:13.5px;">Hey — really enjoyed reading your note. The angle on AI-startup-specific outreach is spot on; we've been hacking together something similar with a few scripts.</p>
-                <p style="margin:0 0 10px;line-height:1.6;font-size:13.5px;">Let me book a slot next week — Thursday or Friday afternoon IST works best. Could you send a calendar link?</p>
-                <p style="margin:0;line-height:1.6;font-size:13.5px;">Looking forward to seeing the demo.</p>
+              <button class="btn btn-sm btn-ghost">↻ Regenerate</button>
+            </div>
+            <div class="ai-options">
+              <div class="ai-opt">
+                <div class="ot">⚡ Quick yes</div>
+                <div class="op">"Thursday 3 PM IST works. Calendar: cal.com/nexus/demo"</div>
+              </div>
+              <div class="ai-opt">
+                <div class="ot">📋 Detailed</div>
+                <div class="op">Confirms slot, attaches 2-min demo video, includes brief agenda…</div>
+              </div>
+              <div class="ai-opt">
+                <div class="ot">📅 Propose 3 times</div>
+                <div class="op">Offers Thu 3 PM, Thu 5 PM, Fri 2 PM via calendar widget</div>
               </div>
             </div>
           </div>
         </div>
 
-        <div style="border-top:1px solid var(--line);padding:14px 18px;background:var(--paper-2);">
-          <div class="between" style="margin-bottom:8px;">
-            <div class="row gap-sm">
-              <div style="width:22px;height:22px;border-radius:5px;background:var(--orange);display:grid;place-items:center;">
-                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.5"><path d="M13 2L3 14h7l-1 8 10-12h-7l1-8z"/></svg>
-              </div>
-              <div style="font-size:12.5px;">AI-drafted reply · <strong>88% confidence</strong></div>
-            </div>
-            <button class="btn btn-sm btn-ghost">↻ Regenerate</button>
-          </div>
-          <textarea class="input" rows="3" style="resize:none;">Hi Rajesh — Thursday 3 PM IST works perfectly. Here's the calendar link: cal.com/nexus/demo. Looking forward to walking you through it.</textarea>
-          <div class="between mt-4">
+        <!-- Composer -->
+        <div class="composer">
+          <textarea class="input" rows="3" placeholder="Write or pick a suggestion above…">Hi Rajesh — Thursday 3 PM IST works perfectly. Here's the calendar link: cal.com/nexus/demo. Looking forward to walking you through it.</textarea>
+          <div class="composer-foot">
             <div class="row gap-sm">
               <button class="btn btn-sm btn-ghost">📎</button>
               <button class="btn btn-sm btn-ghost">😊</button>
@@ -175,45 +325,111 @@
             </div>
             <div class="row gap-sm">
               <button class="btn btn-sm">Save draft</button>
-              <button class="btn btn-orange btn-sm">Send reply →</button>
+              <button class="btn btn-sm btn-orange">Send reply →</button>
             </div>
           </div>
         </div>
       </div>
 
-      <div class="card section" style="overflow:auto;height:100%;">
-        <div class="card-head">
-          <h3>Lead profile</h3>
+      <!-- RIGHT RAIL — message queue with tabbed intent filters -->
+      <div class="queue">
+        <div class="queue-head">
+          <div class="search" style="min-width:0;">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
+            <input placeholder="Search messages…"/>
+          </div>
+          <div class="queue-tabs">
+            <button class="qtab active">All <span class="ct">8</span></button>
+            <button class="qtab">🔥 Hot <span class="ct">4</span></button>
+            <button class="qtab">❓ Q&A <span class="ct">2</span></button>
+            <button class="qtab">💤 OOO <span class="ct">1</span></button>
+            <button class="qtab">✕ Opt-out <span class="ct">1</span></button>
+          </div>
         </div>
-        <div class="card-body">
-          <div style="text-align:center;padding:10px 0 14px;border-bottom:1px solid var(--line);margin-bottom:14px;">
-            <div class="avatar" style="width:64px;height:64px;font-size:20px;margin:0 auto 10px;">RA</div>
-            <div style="font-weight:600;font-size:15px;">Rajesh Anandan</div>
-            <div class="mute2" style="font-size:12px;">Co-Founder · Team-X AI</div>
-            <div class="row gap-sm" style="justify-content:center;margin-top:10px;">
-              <span class="tag orange">Pipelyt</span>
-              <span class="tag green"><span class="dot"></span> Engaged</span>
+
+        <div class="queue-list">
+          <div class="qrow active unread">
+            <div class="qav o">RA</div>
+            <div class="qinfo">
+              <div class="qhead"><div class="qname">Rajesh Anandan</div><div class="qtime">2m</div></div>
+              <div class="qsubj">Re: Automating growth</div>
+              <div class="qprev">"Book a slot next week — Thursday works?"</div>
+              <div class="qtags"><span class="tag green"><span class="dot"></span> Hot</span><span class="qspark hot">92°</span></div>
             </div>
           </div>
 
-          <div class="col" style="font-size:13px;gap:12px;">
-            <div><div class="stat-label" style="margin:0 0 3px;">Company</div>Team-X AI · 24 emp · Seed</div>
-            <div><div class="stat-label" style="margin:0 0 3px;">Website</div>ultranauts.co</div>
-            <div><div class="stat-label" style="margin:0 0 3px;">Email</div>rajesh@ultranauts.co</div>
-            <div><div class="stat-label" style="margin:0 0 3px;">Location</div>Bengaluru, IN · GMT+5:30</div>
+          <div class="qrow unread">
+            <div class="qav b">TC</div>
+            <div class="qinfo">
+              <div class="qhead"><div class="qname">Terence Cheung</div><div class="qtime">18m</div></div>
+              <div class="qsubj">Pricing question</div>
+              <div class="qprev">"Could you share the enterprise tier breakdown?"</div>
+              <div class="qtags"><span class="tag blue">Question</span><span class="qspark q">74°</span></div>
+            </div>
+          </div>
 
-            <div>
-              <div class="stat-label" style="margin:0 0 8px;">Engagement</div>
-              <div class="col" style="font-size:12.5px;gap:8px;">
-                <div class="row gap-sm"><span class="marker" style="width:22px;height:22px;font-size:10.5px;">1</span><div style="flex:1;">Initial email</div><span class="mute2" style="font-size:11px;">1d ago</span></div>
-                <div class="row gap-sm"><span class="marker" style="width:22px;height:22px;font-size:10.5px;">2</span><div style="flex:1;">Opened</div><span class="mute2" style="font-size:11px;">22h ago</span></div>
-                <div class="row gap-sm"><span class="marker" style="width:22px;height:22px;font-size:10.5px;">3</span><div style="flex:1;">Opened (2nd)</div><span class="mute2" style="font-size:11px;">14h ago</span></div>
-                <div class="row gap-sm"><span class="marker green" style="width:22px;height:22px;font-size:10.5px;">✓</span><div style="flex:1;font-weight:500;color:var(--green);">Replied</div><span class="mute2" style="font-size:11px;">2m ago</span></div>
-              </div>
+          <div class="qrow">
+            <div class="qav g">DM</div>
+            <div class="qinfo">
+              <div class="qhead"><div class="qname">Danielle Mason</div><div class="qtime">1h</div></div>
+              <div class="qsubj">Re: Demo invite</div>
+              <div class="qprev">"Sounds great, calendar link please."</div>
+              <div class="qtags"><span class="tag green">Hot</span><span class="qspark hot">88°</span></div>
+            </div>
+          </div>
+
+          <div class="qrow">
+            <div class="qav r">SS</div>
+            <div class="qinfo">
+              <div class="qhead"><div class="qname">Sai Sirisha</div><div class="qtime">3h</div></div>
+              <div class="qsubj">Out of office</div>
+              <div class="qprev">"Will be back May 28th. For urgent matters reach…"</div>
+              <div class="qtags"><span class="tag">OOO</span></div>
+            </div>
+          </div>
+
+          <div class="qrow">
+            <div class="qav y">BP</div>
+            <div class="qinfo">
+              <div class="qhead"><div class="qname">Bobby Purnama</div><div class="qtime">5h</div></div>
+              <div class="qsubj">Re: Suzuki × Spenzo</div>
+              <div class="qprev">"Looping in our procurement team."</div>
+              <div class="qtags"><span class="tag green">Hot</span><span class="qspark hot">80°</span></div>
+            </div>
+          </div>
+
+          <div class="qrow">
+            <div class="qav p">KH</div>
+            <div class="qinfo">
+              <div class="qhead"><div class="qname">Kenji Harada</div><div class="qtime">7h</div></div>
+              <div class="qsubj">Question on integrations</div>
+              <div class="qprev">"Does this work with Salesforce + HubSpot?"</div>
+              <div class="qtags"><span class="tag blue">Question</span><span class="qspark q">68°</span></div>
+            </div>
+          </div>
+
+          <div class="qrow">
+            <div class="qav b">MN</div>
+            <div class="qinfo">
+              <div class="qhead"><div class="qname">Mei Nguyen</div><div class="qtime">10h</div></div>
+              <div class="qsubj">Re: Loop × Spenzo</div>
+              <div class="qprev">"Let's set up a discovery call next week."</div>
+              <div class="qtags"><span class="tag green">Hot</span><span class="qspark hot">85°</span></div>
+            </div>
+          </div>
+
+          <div class="qrow" style="opacity:0.65;">
+            <div class="qav p">RG</div>
+            <div class="qinfo">
+              <div class="qhead"><div class="qname">Ruben Gamboa</div><div class="qtime">1d</div></div>
+              <div class="qsubj">Unsubscribe</div>
+              <div class="qprev">"Please remove me from your list."</div>
+              <div class="qtags"><span class="tag red">Opt-out</span></div>
             </div>
           </div>
         </div>
       </div>
+
     </div>
 
   </main>

@@ -3,8 +3,192 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Analytics · Nexus</title>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="styles.css">
+<style>
+  /* ===== KPI strip with sparklines ===== */
+  .kpi-strip { display:grid; grid-template-columns:repeat(6,1fr); gap:10px; }
+  .kpi-card {
+    background:var(--paper); border:1px solid var(--line); border-radius:12px;
+    padding:14px 16px; box-shadow:var(--shadow-xs);
+    position:relative; overflow:hidden;
+    transition: border-color 140ms, transform 140ms, box-shadow 140ms;
+  }
+  .kpi-card:hover { transform:translateY(-2px); border-color:var(--line-2); box-shadow:var(--shadow); }
+  .kpi-card .lab { font-size:11px; color:var(--ink-3); font-weight:700; text-transform:uppercase; letter-spacing:0.06em; margin-bottom:6px; }
+  .kpi-card .num { font-size:24px; font-weight:800; letter-spacing:-0.03em; line-height:1; font-variant-numeric:tabular-nums; }
+  .kpi-card .num .u { font-size:12px; color:var(--ink-3); font-weight:500; margin-left:1px; }
+  .kpi-card .spark { margin-top:8px; height:24px; }
+  .kpi-card .dlt { font-size:10.5px; font-weight:700; padding:1px 6px; border-radius:4px; display:inline-block; margin-top:6px; font-family:var(--mono); }
+  .kpi-card .dlt.up { background:var(--green-soft); color:var(--green); }
+  .kpi-card .dlt.dn { background:var(--red-soft); color:var(--red); }
+
+  /* ===== Leaderboard — per-product ranked ===== */
+  .lb-card {
+    background:var(--paper); border:1px solid var(--line);
+    border-radius:14px; padding:0; overflow:hidden;
+    box-shadow:var(--shadow-xs); margin-top:14px;
+  }
+  .lb-head {
+    padding:14px 18px; border-bottom:1px solid var(--line);
+    background:var(--paper-2);
+    display:flex; align-items:center; justify-content:space-between;
+  }
+  .lb-head h3 { margin:0; font-size:15px; font-weight:700; letter-spacing:-0.015em; }
+  .lb-head .sub { font-size:12px; color:var(--ink-3); margin-top:2px; }
+
+  .lb-rows { padding:8px; }
+  .lb-row {
+    display:grid;
+    grid-template-columns: 32px 200px 1fr 100px 100px 100px;
+    gap:14px; align-items:center;
+    padding:14px 14px;
+    border-radius:10px;
+    transition: background 120ms;
+    cursor:pointer;
+  }
+  .lb-row:hover { background:var(--paper-2); }
+  .lb-rank {
+    width:28px; height:28px; border-radius:8px;
+    display:grid; place-items:center;
+    font-family:var(--mono); font-weight:800; font-size:13px;
+    color:white;
+  }
+  .lb-row:nth-child(1) .lb-rank { background:linear-gradient(135deg, #fbbf24, #f59e0b); }
+  .lb-row:nth-child(2) .lb-rank { background:linear-gradient(135deg, #94a3b8, #64748b); }
+  .lb-row:nth-child(3) .lb-rank { background:linear-gradient(135deg, #f97316, #c2410c); }
+
+  .lb-prod { display:flex; align-items:center; gap:10px; min-width:0; }
+  .lb-logo {
+    width:34px; height:34px; border-radius:9px;
+    color:white; font-weight:800; font-size:14px;
+    display:grid; place-items:center; flex-shrink:0;
+  }
+  .lb-logo.o { background:var(--grad-orange); box-shadow:0 4px 12px -3px rgba(249,115,22,0.4); }
+  .lb-logo.b { background:linear-gradient(135deg,#fbbf24,#f59e0b); box-shadow:0 4px 12px -3px rgba(245,158,11,0.35); }
+  .lb-logo.g { background:var(--grad-green);  box-shadow:0 4px 12px -3px rgba(16,185,129,0.35); }
+  .lb-name { font-weight:700; font-size:14px; letter-spacing:-0.015em; }
+  .lb-type { font-size:11px; color:var(--ink-3); margin-top:1px; display:flex; gap:6px; align-items:center; }
+
+  .lb-bar-wrap { position:relative; }
+  .lb-bar-track { height:32px; background:var(--paper-2); border-radius:8px; overflow:hidden; position:relative; }
+  .lb-bar-fill {
+    height:100%; border-radius:8px;
+    display:flex; align-items:center; padding:0 10px;
+    color:white; font-weight:700; font-size:12px;
+    font-variant-numeric:tabular-nums;
+    box-shadow: 0 0 12px rgba(249,115,22,0.25);
+  }
+  .lb-bar-fill.o { background:var(--grad-orange); box-shadow:0 0 12px rgba(249,115,22,0.25); }
+  .lb-bar-fill.b { background:linear-gradient(135deg,#fbbf24,#f59e0b); box-shadow:0 0 12px rgba(245,158,11,0.22); }
+  .lb-bar-fill.g { background:var(--grad-green); box-shadow:0 0 12px rgba(16,185,129,0.22); }
+  .lb-bar-cap { font-size:10.5px; color:var(--ink-3); margin-top:4px; font-family:var(--mono); }
+
+  .lb-stat { text-align:center; }
+  .lb-stat .v { font-size:18px; font-weight:800; letter-spacing:-0.02em; font-variant-numeric:tabular-nums; }
+  .lb-stat .l { font-size:10.5px; color:var(--ink-3); font-weight:600; text-transform:uppercase; letter-spacing:0.04em; margin-top:2px; }
+  .lb-stat.demo .v { color:var(--green); }
+
+  /* Header row */
+  .lb-row.header { padding:8px 14px; cursor:default; background:transparent; }
+  .lb-row.header:hover { background:transparent; }
+  .lb-row.header > div {
+    font-size:10.5px; color:var(--ink-3); font-weight:700;
+    text-transform:uppercase; letter-spacing:0.06em; text-align:center;
+  }
+  .lb-row.header > div:nth-child(2),
+  .lb-row.header > div:nth-child(3) { text-align:left; }
+
+  /* ===== Funnel — vertical stages with conversion lines ===== */
+  .fnl-wrap { display:grid; grid-template-columns: 1.4fr 1fr; gap:14px; margin-top:14px; }
+  .fnl-card { background:var(--paper); border:1px solid var(--line); border-radius:14px; box-shadow:var(--shadow-xs); overflow:hidden; }
+  .fnl-body { padding:18px; }
+  .fnl-stage { display:grid; grid-template-columns: 80px 1fr 70px; gap:14px; align-items:center; padding:10px 0; }
+  .fnl-stage .name { font-weight:600; font-size:13.5px; }
+  .fnl-stage .bar { height:36px; border-radius:8px; display:flex; align-items:center; padding:0 12px; color:white; font-weight:700; font-size:12px; font-variant-numeric:tabular-nums; }
+  .fnl-stage .bar.s1 { background:var(--grad-orange); box-shadow:0 4px 12px -3px rgba(249,115,22,0.3); }
+  .fnl-stage .bar.s2 { background:linear-gradient(135deg, #fdba74, #fb923c); }
+  .fnl-stage .bar.s3 { background:linear-gradient(135deg, #fcd34d, #f59e0b); }
+  .fnl-stage .bar.s4 { background:var(--grad-green); }
+  .fnl-stage .bar.s5 { background:linear-gradient(135deg, #34d399, #10b981); }
+  .fnl-stage .val { font-size:16px; font-weight:800; text-align:right; font-variant-numeric:tabular-nums; }
+  .fnl-conv {
+    font-size:11px; color:var(--ink-3); font-family:var(--mono);
+    margin-left:80px; padding:2px 14px;
+    border-left:1px dashed var(--line-2);
+  }
+  .fnl-conv b { color:var(--orange-deep); font-weight:700; }
+
+  .fnl-insight {
+    margin-top:14px; padding:12px 14px;
+    background:var(--ink); color:white;
+    border-radius:10px;
+    display:flex; align-items:center; gap:10px;
+  }
+  .fnl-insight .ico {
+    width:26px; height:26px; border-radius:7px;
+    background:var(--grad-orange); display:grid; place-items:center;
+    flex-shrink:0; box-shadow:var(--shadow-glow-orange);
+  }
+  .fnl-insight .txt { font-size:12.5px; line-height:1.5; }
+  .fnl-insight .txt b { font-weight:700; }
+
+  /* ===== Intent — treemap rectangles ===== */
+  .tree {
+    display:grid; gap:6px;
+    grid-template-columns: 2fr 1fr 1fr;
+    grid-template-rows: 1fr 1fr;
+    height:230px;
+    padding:14px;
+  }
+  .tree-cell {
+    border-radius:10px;
+    padding:10px 12px;
+    color:white;
+    cursor:pointer;
+    transition:transform 140ms, box-shadow 140ms;
+    position:relative; overflow:hidden;
+    display:flex; flex-direction:column; justify-content:space-between;
+    min-height:0; min-width:0;
+  }
+  .tree-cell:hover { transform:scale(1.02); box-shadow:var(--shadow-md); }
+  .tree-cell .n { font-size:10.5px; opacity:0.9; font-weight:700; text-transform:uppercase; letter-spacing:0.06em; line-height:1.1; }
+  .tree-cell .v { font-size:22px; font-weight:800; letter-spacing:-0.025em; font-variant-numeric:tabular-nums; line-height:1; margin:4px 0; }
+  .tree-cell .p { font-size:10px; opacity:0.9; font-family:var(--mono); line-height:1.2; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  /* Bigger cells get bigger numbers */
+  .tree-cell.demo .v { font-size:32px; }
+  .tree-cell.ques .v { font-size:28px; }
+  .tree-cell.demo  { grid-row: span 2; background:var(--grad-green); }
+  .tree-cell.ques  { background:var(--grad-orange); }
+  .tree-cell.intr  { background:linear-gradient(135deg,#fbbf24,#f59e0b); }
+  .tree-cell.ooo   { background:linear-gradient(135deg, #d1d5db, #9ca3af); }
+  .tree-cell.opt   { background:linear-gradient(135deg, #fca5a5, #ef4444); }
+
+  /* ===== Per-step bars (kept but restyled) ===== */
+  .step-bars {
+    display:flex; align-items:flex-end; gap:18px;
+    height:200px; padding:14px 0 0;
+  }
+  .sb-col {
+    flex:1; display:flex; flex-direction:column;
+    align-items:center; gap:8px; height:100%;
+  }
+  .sb-val { font-size:14px; font-weight:800; font-variant-numeric:tabular-nums; }
+  .sb-val .u { font-size:11px; color:var(--ink-3); font-weight:500; margin-left:1px; }
+  .sb-bar {
+    width:100%; border-radius:8px 8px 4px 4px;
+    background:var(--grad-orange);
+    box-shadow:0 0 10px rgba(249,115,22,0.25);
+    transition:transform 140ms;
+    cursor:pointer;
+  }
+  .sb-bar:hover { transform:translateY(-2px); }
+  .sb-bar.win { background:var(--grad-green); box-shadow:0 0 12px rgba(16,185,129,0.3); }
+  .sb-lbl { text-align:center; }
+  .sb-lbl .step { font-size:10.5px; color:var(--ink-3); font-weight:600; text-transform:uppercase; letter-spacing:0.06em; }
+  .sb-lbl .name { font-size:12px; font-weight:700; margin-top:2px; }
+  .sb-lbl .win { color:var(--green); }
+</style>
 </head>
 <body data-page="analytics">
 <div class="app">
@@ -33,207 +217,253 @@
       </div>
     </div>
 
-    <!-- Per-product -->
-    <div class="card section">
-      <div class="card-head">
-        <div><h3>Per-product analytics</h3><div class="sub">Each card rolls up sends, opens, replies, and demos</div></div>
+    <!-- KPI strip with sparklines -->
+    <div class="kpi-strip">
+      <div class="kpi-card">
+        <div class="lab">Sent</div>
+        <div class="num">314</div>
+        <svg class="spark" viewBox="0 0 100 24" preserveAspectRatio="none" style="width:100%;">
+          <path d="M0,18 L20,16 L40,14 L60,10 L80,8 L100,4" fill="none" stroke="var(--ink-3)" stroke-width="1.5"/>
+        </svg>
+        <span class="dlt up">↑ 22%</span>
       </div>
-      <div class="card-body" style="padding:16px;">
-        <div class="bento bento-3">
-          <div class="card hover product-card" data-type="product" style="position:relative;overflow:hidden;">
-            <div style="position:absolute;top:0;left:0;right:0;height:3px;background:var(--orange);"></div>
-            <div style="padding-top:4px;">
-              <div class="between" style="margin-bottom:4px;">
-                <div style="font-weight:600;font-size:15px;">Spenzo AI</div>
-                <span class="tag orange">Product</span>
-              </div>
-              <div class="mute2" style="font-size:12px;margin-bottom:12px;">AI Marketing Platform</div>
-              <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
-                <div style="padding:10px;background:var(--paper-2);border-radius:7px;"><div class="stat-label" style="margin-bottom:2px;">Sent</div><div style="font-size:18px;font-weight:600;">264</div></div>
-                <div style="padding:10px;background:var(--paper-2);border-radius:7px;"><div class="stat-label" style="margin-bottom:2px;">Enrolled</div><div style="font-size:18px;font-weight:600;">77</div></div>
-                <div style="padding:10px;background:var(--paper-2);border-radius:7px;"><div class="stat-label" style="margin-bottom:2px;">Opens</div><div style="font-size:18px;font-weight:600;">0 <span class="mute2" style="font-size:11px;font-weight:400;">0%</span></div></div>
-                <div style="padding:10px;background:var(--paper-2);border-radius:7px;"><div class="stat-label" style="margin-bottom:2px;">Replies</div><div style="font-size:18px;font-weight:600;">1 <span class="mute2" style="font-size:11px;font-weight:400;">0.4%</span></div></div>
-              </div>
-              <div style="margin-top:8px;padding:10px;background:var(--orange-soft);border-radius:7px;border:1px solid var(--orange-tint);">
-                <div class="between"><div class="stat-label" style="margin:0;color:var(--orange-deep);">Demos booked</div><div style="font-size:20px;font-weight:600;color:var(--orange-deep);">1</div></div>
-              </div>
-            </div>
-          </div>
+      <div class="kpi-card">
+        <div class="lab">Open rate</div>
+        <div class="num" style="color:var(--ink);">38.2<span class="u">%</span></div>
+        <svg class="spark" viewBox="0 0 100 24" preserveAspectRatio="none" style="width:100%;">
+          <path d="M0,16 L20,18 L40,12 L60,14 L80,8 L100,6" fill="none" stroke="var(--ink-3)" stroke-width="1.5"/>
+        </svg>
+        <span class="dlt up">↑ 4 pts</span>
+      </div>
+      <div class="kpi-card">
+        <div class="lab">Reply rate</div>
+        <div class="num" style="color:var(--green);">9.1<span class="u">%</span></div>
+        <svg class="spark" viewBox="0 0 100 24" preserveAspectRatio="none" style="width:100%;">
+          <path d="M0,20 L20,16 L40,18 L60,12 L80,10 L100,6" fill="none" stroke="var(--green)" stroke-width="1.5"/>
+        </svg>
+        <span class="dlt up">↑ 0.4 pts</span>
+      </div>
+      <div class="kpi-card">
+        <div class="lab">Intent</div>
+        <div class="num" style="color:var(--orange);">12.4<span class="u">%</span></div>
+        <svg class="spark" viewBox="0 0 100 24" preserveAspectRatio="none" style="width:100%;">
+          <path d="M0,20 L20,18 L40,12 L60,14 L80,8 L100,4" fill="none" stroke="var(--orange)" stroke-width="1.5"/>
+        </svg>
+        <span class="dlt up">↑ 3.2 pts</span>
+      </div>
+      <div class="kpi-card">
+        <div class="lab">Demo rate</div>
+        <div class="num">4.8<span class="u">%</span></div>
+        <svg class="spark" viewBox="0 0 100 24" preserveAspectRatio="none" style="width:100%;">
+          <path d="M0,18 L20,16 L40,14 L60,10 L80,12 L100,8" fill="none" stroke="var(--ink-3)" stroke-width="1.5"/>
+        </svg>
+        <span class="dlt up">↑ 0.6 pts</span>
+      </div>
+      <div class="kpi-card">
+        <div class="lab">Unsub</div>
+        <div class="num">0.6<span class="u">%</span></div>
+        <svg class="spark" viewBox="0 0 100 24" preserveAspectRatio="none" style="width:100%;">
+          <path d="M0,4 L20,6 L40,8 L60,10 L80,14 L100,18" fill="none" stroke="var(--green)" stroke-width="1.5"/>
+        </svg>
+        <span class="dlt up">↓ healthy</span>
+      </div>
+    </div>
 
-          <div class="card hover product-card" data-type="product" style="position:relative;overflow:hidden;">
-            <div style="position:absolute;top:0;left:0;right:0;height:3px;background:var(--blue);"></div>
-            <div style="padding-top:4px;">
-              <div class="between" style="margin-bottom:4px;">
-                <div style="font-weight:600;font-size:15px;">Pipelyt</div>
-                <span class="tag blue">Product</span>
-              </div>
-              <div class="mute2" style="font-size:12px;margin-bottom:12px;">AI Growth Platform</div>
-              <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
-                <div style="padding:10px;background:var(--paper-2);border-radius:7px;"><div class="stat-label" style="margin-bottom:2px;">Sent</div><div style="font-size:18px;font-weight:600;">27</div></div>
-                <div style="padding:10px;background:var(--paper-2);border-radius:7px;"><div class="stat-label" style="margin-bottom:2px;">Enrolled</div><div style="font-size:18px;font-weight:600;">28</div></div>
-                <div style="padding:10px;background:var(--paper-2);border-radius:7px;"><div class="stat-label" style="margin-bottom:2px;">Opens</div><div style="font-size:18px;font-weight:600;">0 <span class="mute2" style="font-size:11px;font-weight:400;">0%</span></div></div>
-                <div style="padding:10px;background:var(--paper-2);border-radius:7px;"><div class="stat-label" style="margin-bottom:2px;">Replies</div><div style="font-size:18px;font-weight:600;">0 <span class="mute2" style="font-size:11px;font-weight:400;">0%</span></div></div>
-              </div>
-              <div style="margin-top:8px;padding:10px;background:var(--orange-soft);border-radius:7px;border:1px solid var(--orange-tint);">
-                <div class="between"><div class="stat-label" style="margin:0;color:var(--orange-deep);">Demos booked</div><div style="font-size:20px;font-weight:600;color:var(--orange-deep);">1</div></div>
-              </div>
-            </div>
-          </div>
+    <!-- PER-PRODUCT LEADERBOARD -->
+    <div class="lb-card">
+      <div class="lb-head">
+        <div><h3>Per-product leaderboard</h3><div class="sub">Ranked by send volume · last 30 days</div></div>
+        <button class="btn btn-sm">Compare</button>
+      </div>
 
-          <div class="card hover product-card" data-type="service" style="position:relative;overflow:hidden;">
-            <div style="position:absolute;top:0;left:0;right:0;height:3px;background:var(--green);"></div>
-            <div style="padding-top:4px;">
-              <div class="between" style="margin-bottom:4px;">
-                <div style="font-weight:600;font-size:15px;">z-ninth</div>
-                <span class="tag green">Service</span>
-              </div>
-              <div class="mute2" style="font-size:12px;margin-bottom:12px;">AI Integration Services</div>
-              <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
-                <div style="padding:10px;background:var(--paper-2);border-radius:7px;"><div class="stat-label" style="margin-bottom:2px;">Sent</div><div style="font-size:18px;font-weight:600;">23</div></div>
-                <div style="padding:10px;background:var(--paper-2);border-radius:7px;"><div class="stat-label" style="margin-bottom:2px;">Enrolled</div><div style="font-size:18px;font-weight:600;">17</div></div>
-                <div style="padding:10px;background:var(--paper-2);border-radius:7px;"><div class="stat-label" style="margin-bottom:2px;">Opens</div><div style="font-size:18px;font-weight:600;">0 <span class="mute2" style="font-size:11px;font-weight:400;">0%</span></div></div>
-                <div style="padding:10px;background:var(--paper-2);border-radius:7px;"><div class="stat-label" style="margin-bottom:2px;">Replies</div><div style="font-size:18px;font-weight:600;">0 <span class="mute2" style="font-size:11px;font-weight:400;">0%</span></div></div>
-              </div>
-              <div style="margin-top:8px;padding:10px;background:var(--paper-2);border-radius:7px;border:1px dashed var(--line-2);">
-                <div class="between"><div class="stat-label" style="margin:0;">Demos booked</div><div style="font-size:20px;font-weight:600;color:var(--ink-3);">0</div></div>
-              </div>
+      <div class="lb-rows">
+        <div class="lb-row header">
+          <div>#</div>
+          <div>Product</div>
+          <div>Send volume</div>
+          <div>Open</div>
+          <div>Reply</div>
+          <div>Demos</div>
+        </div>
+
+        <div class="lb-row product-card" data-type="product">
+          <div class="lb-rank">1</div>
+          <div class="lb-prod">
+            <div class="lb-logo o">S</div>
+            <div>
+              <div class="lb-name">Spenzo AI</div>
+              <div class="lb-type"><span class="tag orange" style="padding:1px 7px;">Product</span> AI Marketing Platform</div>
             </div>
           </div>
+          <div class="lb-bar-wrap">
+            <div class="lb-bar-track">
+              <div class="lb-bar-fill o" style="width:100%;">264 sent</div>
+            </div>
+            <div class="lb-bar-cap">77 enrolled · 84% capacity</div>
+          </div>
+          <div class="lb-stat"><div class="v">0<span style="font-size:11px;color:var(--ink-3);">%</span></div><div class="l">opens</div></div>
+          <div class="lb-stat"><div class="v">0.4<span style="font-size:11px;color:var(--ink-3);">%</span></div><div class="l">replies</div></div>
+          <div class="lb-stat demo"><div class="v">1</div><div class="l">demos</div></div>
+        </div>
+
+        <div class="lb-row product-card" data-type="product">
+          <div class="lb-rank">2</div>
+          <div class="lb-prod">
+            <div class="lb-logo b">P</div>
+            <div>
+              <div class="lb-name">Pipelyt</div>
+              <div class="lb-type"><span class="tag orange" style="padding:1px 7px;">Product</span> AI Growth Platform</div>
+            </div>
+          </div>
+          <div class="lb-bar-wrap">
+            <div class="lb-bar-track">
+              <div class="lb-bar-fill b" style="width:10.2%;">27</div>
+            </div>
+            <div class="lb-bar-cap">28 enrolled · 96% capacity</div>
+          </div>
+          <div class="lb-stat"><div class="v">0<span style="font-size:11px;color:var(--ink-3);">%</span></div><div class="l">opens</div></div>
+          <div class="lb-stat"><div class="v">0<span style="font-size:11px;color:var(--ink-3);">%</span></div><div class="l">replies</div></div>
+          <div class="lb-stat demo"><div class="v">1</div><div class="l">demos</div></div>
+        </div>
+
+        <div class="lb-row product-card" data-type="service">
+          <div class="lb-rank">3</div>
+          <div class="lb-prod">
+            <div class="lb-logo g">Z</div>
+            <div>
+              <div class="lb-name">z-ninth</div>
+              <div class="lb-type"><span class="tag green" style="padding:1px 7px;">Service</span> AI Integration Services</div>
+            </div>
+          </div>
+          <div class="lb-bar-wrap">
+            <div class="lb-bar-track">
+              <div class="lb-bar-fill g" style="width:8.7%;">25</div>
+            </div>
+            <div class="lb-bar-cap">17 enrolled · 68% capacity</div>
+          </div>
+          <div class="lb-stat"><div class="v">0<span style="font-size:11px;color:var(--ink-3);">%</span></div><div class="l">opens</div></div>
+          <div class="lb-stat"><div class="v">0<span style="font-size:11px;color:var(--ink-3);">%</span></div><div class="l">replies</div></div>
+          <div class="lb-stat" style="color:var(--ink-4);"><div class="v">0</div><div class="l">demos</div></div>
         </div>
       </div>
     </div>
 
-    <!-- KPI strip -->
-    <div class="bento mt-4" style="grid-template-columns:repeat(6,1fr);gap:12px;">
-      <div class="card hover"><div class="stat-label">Sent</div><div class="stat-num">314</div></div>
-      <div class="card hover"><div class="stat-label">Open rate</div><div class="stat-num" style="color:var(--blue);">38.2<span class="unit">%</span></div></div>
-      <div class="card hover"><div class="stat-label">Reply rate</div><div class="stat-num" style="color:var(--green);">9.1<span class="unit">%</span></div></div>
-      <div class="card hover"><div class="stat-label">Intent</div><div class="stat-num" style="color:var(--orange);">12.4<span class="unit">%</span></div></div>
-      <div class="card hover"><div class="stat-label">Demo rate</div><div class="stat-num">4.8<span class="unit">%</span></div></div>
-      <div class="card hover"><div class="stat-label">Unsub</div><div class="stat-num">0.6<span class="unit">%</span></div></div>
-    </div>
-
-    <!-- Funnel + Intent -->
-    <div class="bento mt-4" style="grid-template-columns:1.4fr 1fr;">
-      <div class="card section">
-        <div class="card-head">
+    <!-- FUNNEL + INTENT TREEMAP -->
+    <div class="fnl-wrap">
+      <div class="fnl-card">
+        <div class="lb-head">
           <div><h3>Conversion funnel</h3><div class="sub">Sent → demo booked</div></div>
         </div>
-        <div class="card-body">
-          <div style="display:grid;grid-template-columns:110px 1fr 70px;gap:12px;align-items:center;padding:6px 0;">
-            <div style="font-weight:500;font-size:13px;">Sent</div>
-            <div style="height:28px;background:var(--orange);border-radius:5px;display:flex;align-items:center;justify-content:flex-end;padding-right:10px;color:white;font-weight:600;font-size:12px;">100%</div>
-            <div style="font-size:14px;font-weight:600;text-align:right;">314</div>
+        <div class="fnl-body">
+          <div class="fnl-stage">
+            <div class="name">Sent</div>
+            <div class="bar s1" style="width:100%;">100%</div>
+            <div class="val">314</div>
           </div>
-          <div style="display:grid;grid-template-columns:110px 1fr 70px;gap:12px;align-items:center;padding:6px 0;">
-            <div style="font-weight:500;font-size:13px;">Opened</div>
-            <div style="height:28px;width:38%;background:var(--orange);opacity:0.85;border-radius:5px;display:flex;align-items:center;justify-content:flex-end;padding-right:10px;color:white;font-weight:600;font-size:12px;">38%</div>
-            <div style="font-size:14px;font-weight:600;text-align:right;">120</div>
+          <div class="fnl-conv">↓ <b>38%</b> opened</div>
+          <div class="fnl-stage">
+            <div class="name">Opened</div>
+            <div class="bar s2" style="width:38%;">38%</div>
+            <div class="val">120</div>
           </div>
-          <div style="display:grid;grid-template-columns:110px 1fr 70px;gap:12px;align-items:center;padding:6px 0;">
-            <div style="font-weight:500;font-size:13px;">Clicked</div>
-            <div style="height:28px;width:18%;background:var(--orange);opacity:0.7;border-radius:5px;display:flex;align-items:center;justify-content:flex-end;padding-right:10px;color:white;font-weight:600;font-size:12px;">18%</div>
-            <div style="font-size:14px;font-weight:600;text-align:right;">56</div>
+          <div class="fnl-conv">↓ <b>47%</b> clicked</div>
+          <div class="fnl-stage">
+            <div class="name">Clicked</div>
+            <div class="bar s3" style="width:18%;">18%</div>
+            <div class="val">56</div>
           </div>
-          <div style="display:grid;grid-template-columns:110px 1fr 70px;gap:12px;align-items:center;padding:6px 0;">
-            <div style="font-weight:500;font-size:13px;">Replied</div>
-            <div style="height:28px;width:9%;background:var(--green);border-radius:5px;display:flex;align-items:center;justify-content:flex-end;padding-right:10px;color:white;font-weight:600;font-size:12px;">9%</div>
-            <div style="font-size:14px;font-weight:600;text-align:right;color:var(--green);">28</div>
+          <div class="fnl-conv">↓ <b>50%</b> replied</div>
+          <div class="fnl-stage">
+            <div class="name">Replied</div>
+            <div class="bar s4" style="width:9%;">9%</div>
+            <div class="val" style="color:var(--green);">28</div>
           </div>
-          <div style="display:grid;grid-template-columns:110px 1fr 70px;gap:12px;align-items:center;padding:6px 0;">
-            <div style="font-weight:500;font-size:13px;">Booked</div>
-            <div style="height:28px;width:5%;background:var(--green);opacity:0.8;border-radius:5px;display:flex;align-items:center;justify-content:flex-end;padding-right:10px;color:white;font-weight:600;font-size:12px;">5%</div>
-            <div style="font-size:14px;font-weight:600;text-align:right;color:var(--green);">15</div>
+          <div class="fnl-conv">↓ <b>54%</b> booked</div>
+          <div class="fnl-stage">
+            <div class="name">Booked</div>
+            <div class="bar s5" style="width:5%;">5%</div>
+            <div class="val" style="color:var(--green);">15</div>
           </div>
-          <div class="mt-4" style="padding:10px 12px;background:var(--orange-soft);border:1px solid var(--orange-tint);border-radius:7px;color:var(--orange-deep);font-size:12.5px;">
-            <strong>Insight:</strong> Bottleneck at opens → clicks. Try a stronger CTA in the Pipelyt cadence.
+
+          <div class="fnl-insight">
+            <div class="ico"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.4"><path d="M13 2L3 14h7l-1 8 10-12h-7l1-8z"/></svg></div>
+            <div class="txt"><b>Bottleneck:</b> only 47% of opens turn into clicks. Try a stronger CTA in the Pipelyt cadence.</div>
           </div>
         </div>
       </div>
 
-      <div class="card section">
-        <div class="card-head">
-          <h3>Intent breakdown</h3>
+      <!-- Intent treemap -->
+      <div class="fnl-card">
+        <div class="lb-head">
+          <div><h3>Intent breakdown</h3><div class="sub">18 replies · 30 days</div></div>
         </div>
-        <div class="card-body">
-          <div class="row gap-md">
-            <div style="flex:0 0 auto;position:relative;width:140px;height:140px;">
-              <svg viewBox="0 0 42 42" style="width:100%;height:100%;transform:rotate(-90deg);">
-                <circle cx="21" cy="21" r="15.915" fill="transparent" stroke="var(--paper-2)" stroke-width="5"></circle>
-                <circle cx="21" cy="21" r="15.915" fill="transparent" stroke="#f97316" stroke-width="5" stroke-dasharray="72.2 27.8" stroke-dashoffset="0"></circle>
-                <circle cx="21" cy="21" r="15.915" fill="transparent" stroke="#15a572" stroke-width="5" stroke-dasharray="16.7 83.3" stroke-dashoffset="-72.2"></circle>
-                <circle cx="21" cy="21" r="15.915" fill="transparent" stroke="#4f6df5" stroke-width="5" stroke-dasharray="11.1 88.9" stroke-dashoffset="-88.9"></circle>
-              </svg>
-              <div style="position:absolute;inset:0;display:grid;place-items:center;text-align:center;">
-                <div>
-                  <div style="font-size:22px;font-weight:600;line-height:1;">18</div>
-                  <div class="mute2" style="font-size:11px;margin-top:2px;">replies</div>
-                </div>
-              </div>
-            </div>
-
-            <div class="col" style="flex:1;gap:6px;">
-              <div class="row" style="padding:7px 9px;background:var(--paper-2);border-radius:7px;">
-                <span style="width:9px;height:9px;border-radius:2px;background:var(--green);flex-shrink:0;"></span>
-                <div style="flex:1;font-size:12.5px;font-weight:500;">Demo scheduled</div>
-                <div style="font-size:14px;font-weight:600;">3</div>
-              </div>
-              <div class="row" style="padding:7px 9px;background:var(--paper-2);border-radius:7px;">
-                <span style="width:9px;height:9px;border-radius:2px;background:var(--blue);flex-shrink:0;"></span>
-                <div style="flex:1;font-size:12.5px;font-weight:500;">Interested</div>
-                <div style="font-size:14px;font-weight:600;">2</div>
-              </div>
-              <div class="row" style="padding:7px 9px;background:var(--paper-2);border-radius:7px;">
-                <span style="width:9px;height:9px;border-radius:2px;background:var(--orange);flex-shrink:0;"></span>
-                <div style="flex:1;font-size:12.5px;font-weight:500;">Question</div>
-                <div style="font-size:14px;font-weight:600;">13</div>
-              </div>
-            </div>
+        <div class="tree">
+          <div class="tree-cell ques">
+            <div class="n">Question</div>
+            <div class="v">13</div>
+            <div class="p">72% of replies</div>
           </div>
-
-          <div class="mt-4" style="padding:10px 12px;background:var(--ink);color:white;border-radius:7px;">
-            <div class="row gap-sm">
-              <div style="width:22px;height:22px;border-radius:5px;background:var(--orange);display:grid;place-items:center;flex-shrink:0;">
-                <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.5"><path d="M13 2L3 14h7l-1 8 10-12h-7l1-8z"/></svg>
-              </div>
-              <div style="font-size:12.5px;line-height:1.5;"><strong>AI insight:</strong> 72% of replies are questions. Automate FAQ replies to free up time.</div>
-            </div>
+          <div class="tree-cell demo">
+            <div class="n">Demo scheduled</div>
+            <div class="v">3</div>
+            <div class="p">17% · highest value</div>
+          </div>
+          <div class="tree-cell intr">
+            <div class="n">Interested</div>
+            <div class="v">2</div>
+            <div class="p">11%</div>
+          </div>
+          <div class="tree-cell ooo">
+            <div class="n">OOO</div>
+            <div class="v">1</div>
+            <div class="p">5%</div>
+          </div>
+          <div class="tree-cell opt">
+            <div class="n">Opt-out</div>
+            <div class="v">1</div>
+            <div class="p">5%</div>
+          </div>
+        </div>
+        <div style="padding:0 18px 18px;">
+          <div class="fnl-insight">
+            <div class="ico"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.4"><path d="M13 2L3 14h7l-1 8 10-12h-7l1-8z"/></svg></div>
+            <div class="txt"><b>72% are questions</b> — automate FAQ replies to free up your team's time.</div>
           </div>
         </div>
       </div>
     </div>
 
     <!-- Per-step bars -->
-    <div class="card section mt-4">
-      <div class="card-head">
-        <div><h3>Per-step reply rate</h3><div class="sub">Step 4 ("Breakup") is your best performer — by far</div></div>
+    <div class="lb-card">
+      <div class="lb-head">
+        <div><h3>Per-step reply rate</h3><div class="sub">Step 4 "Breakup" is your best performer — by far</div></div>
       </div>
-      <div class="card-body">
-        <div style="display:flex;align-items:flex-end;gap:20px;height:200px;padding:14px 0 0;">
-          <div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:10px;height:100%;">
-            <div style="font-size:15px;font-weight:600;">11.2<span class="mute2" style="font-size:12px;font-weight:400;">%</span></div>
-            <div style="width:100%;height:60%;background:var(--orange);border-radius:7px 7px 2px 2px;"></div>
-            <div style="text-align:center;"><div class="mute2" style="font-size:11px;">Step 1</div><div style="font-weight:500;font-size:12px;">Initial</div></div>
+      <div style="padding:18px;">
+        <div class="step-bars">
+          <div class="sb-col">
+            <div class="sb-val">11.2<span class="u">%</span></div>
+            <div class="sb-bar" style="height:60%;"></div>
+            <div class="sb-lbl"><div class="step">Step 1</div><div class="name">Initial</div></div>
           </div>
-          <div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:10px;height:100%;">
-            <div style="font-size:15px;font-weight:600;">14.8<span class="mute2" style="font-size:12px;font-weight:400;">%</span></div>
-            <div style="width:100%;height:78%;background:var(--orange);border-radius:7px 7px 2px 2px;"></div>
-            <div style="text-align:center;"><div class="mute2" style="font-size:11px;">Step 2</div><div style="font-weight:500;font-size:12px;">Bump</div></div>
+          <div class="sb-col">
+            <div class="sb-val">14.8<span class="u">%</span></div>
+            <div class="sb-bar" style="height:78%;"></div>
+            <div class="sb-lbl"><div class="step">Step 2</div><div class="name">Bump</div></div>
           </div>
-          <div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:10px;height:100%;">
-            <div style="font-size:15px;font-weight:600;">8.6<span class="mute2" style="font-size:12px;font-weight:400;">%</span></div>
-            <div style="width:100%;height:48%;background:var(--orange);border-radius:7px 7px 2px 2px;"></div>
-            <div style="text-align:center;"><div class="mute2" style="font-size:11px;">Step 3</div><div style="font-weight:500;font-size:12px;">Value</div></div>
+          <div class="sb-col">
+            <div class="sb-val">8.6<span class="u">%</span></div>
+            <div class="sb-bar" style="height:48%;"></div>
+            <div class="sb-lbl"><div class="step">Step 3</div><div class="name">Value</div></div>
           </div>
-          <div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:10px;height:100%;">
-            <div style="font-size:15px;font-weight:600;color:var(--green);">18.4<span class="mute2" style="font-size:12px;font-weight:400;">%</span></div>
-            <div style="width:100%;height:88%;background:var(--green);border-radius:7px 7px 2px 2px;"></div>
-            <div style="text-align:center;"><div class="mute2" style="font-size:11px;">Step 4</div><div style="font-weight:600;font-size:12px;color:var(--green);">Breakup ★</div></div>
+          <div class="sb-col">
+            <div class="sb-val" style="color:var(--green);">18.4<span class="u">%</span></div>
+            <div class="sb-bar win" style="height:88%;"></div>
+            <div class="sb-lbl"><div class="step">Step 4</div><div class="name win">Breakup ★</div></div>
           </div>
-          <div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:10px;height:100%;">
-            <div style="font-size:15px;font-weight:600;">5.1<span class="mute2" style="font-size:12px;font-weight:400;">%</span></div>
-            <div style="width:100%;height:32%;background:var(--orange);border-radius:7px 7px 2px 2px;"></div>
-            <div style="text-align:center;"><div class="mute2" style="font-size:11px;">Step 5</div><div style="font-weight:500;font-size:12px;">Re-engage</div></div>
+          <div class="sb-col">
+            <div class="sb-val">5.1<span class="u">%</span></div>
+            <div class="sb-bar" style="height:32%;"></div>
+            <div class="sb-lbl"><div class="step">Step 5</div><div class="name">Re-engage</div></div>
           </div>
         </div>
       </div>

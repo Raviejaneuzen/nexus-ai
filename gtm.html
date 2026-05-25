@@ -3,8 +3,458 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Lead journey · Nexus</title>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="styles.css">
+<style>
+  /* ===== Distribution bar — single horizontal hero ===== */
+  .dist {
+    background: var(--paper);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 18px 20px;
+    box-shadow: var(--shadow-xs);
+  }
+  .dist-row { display:flex; gap:14px; align-items:center; margin-bottom:14px; }
+  .dist-num { font-size: 38px; font-weight: 800; letter-spacing:-0.03em; line-height:1; font-variant-numeric:tabular-nums; }
+  .dist-num .unit { font-size:14px; color:var(--ink-3); font-weight:500; margin-left:4px; }
+  .dist-meta { display:flex; flex-direction:column; gap:2px; }
+  .dist-meta .a { font-weight:700; font-size:14.5px; }
+  .dist-meta .b { font-size:12px; color:var(--ink-3); }
+  .dist-bar { display:flex; height:10px; border-radius:999px; overflow:hidden; background:var(--paper-2); box-shadow:inset 0 1px 2px rgba(20,20,28,0.05); }
+  .dist-seg { height:100%; transition:opacity 120ms; cursor:pointer; }
+  .dist-seg:hover { opacity:0.85; }
+  .dist-seg.s-new      { background: var(--grad-blue); }
+  .dist-seg.s-contact  { background: var(--grad-orange); }
+  .dist-seg.s-engaged  { background: var(--grad-purple); }
+  .dist-seg.s-replied  { background: var(--grad-green); }
+  .dist-seg.s-demo     { background: linear-gradient(135deg, #fbbf24, #ec4899); }
+  .dist-legend { display:flex; gap:18px; margin-top:12px; flex-wrap:wrap; }
+  .dist-leg { display:flex; align-items:center; gap:7px; font-size:12px; color:var(--ink-2); }
+  .dist-leg .sw { width:10px; height:10px; border-radius:3px; flex-shrink:0; }
+  .dist-leg .sw.s-new      { background: var(--grad-blue); }
+  .dist-leg .sw.s-contact  { background: var(--grad-orange); }
+  .dist-leg .sw.s-engaged  { background: var(--grad-purple); }
+  .dist-leg .sw.s-replied  { background: var(--grad-green); }
+  .dist-leg .sw.s-demo     { background: linear-gradient(135deg, #fbbf24, #ec4899); }
+  .dist-leg b { color:var(--ink); font-weight:700; font-variant-numeric:tabular-nums; }
+
+  /* ===== Kanban ===== */
+  .kanban {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 12px;
+    margin-top: 16px;
+  }
+  .kcol {
+    background: var(--paper-2);
+    border-radius: 14px;
+    padding: 12px;
+    display: flex; flex-direction: column; gap: 10px;
+    min-height: 480px;
+  }
+  .kcol-head {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 0 4px 8px;
+    border-bottom: 1px dashed var(--line-2);
+  }
+  .kcol-title { display:flex; align-items:center; gap:8px; }
+  .kcol-dot {
+    width: 8px; height: 8px; border-radius: 50%;
+  }
+  .kcol-dot.s-new      { background: var(--blue); }
+  .kcol-dot.s-contact  { background: var(--orange); }
+  .kcol-dot.s-engaged  { background: var(--purple); }
+  .kcol-dot.s-replied  { background: var(--green); }
+  .kcol-dot.s-demo     { background: var(--pink); }
+  .kcol h4 { margin:0; font-size:12.5px; font-weight:700; color:var(--ink); letter-spacing:-0.01em; }
+  .kcol-count {
+    font-family: var(--mono); font-size:11px; font-weight:700;
+    padding: 2px 7px;
+    background: var(--paper); border-radius: 999px;
+    color: var(--ink-2); border: 1px solid var(--line);
+  }
+  .kcol-add {
+    width: 22px; height: 22px;
+    border-radius: 6px;
+    background: var(--paper); border: 1px solid var(--line);
+    display: grid; place-items: center;
+    color: var(--ink-3); cursor: pointer;
+    transition: background 120ms, color 120ms;
+  }
+  .kcol-add:hover { background: var(--paper); color: var(--ink); }
+
+  .kcard {
+    background: var(--paper);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 10px 11px;
+    cursor: pointer;
+    transition: transform 140ms, box-shadow 140ms, border-color 140ms;
+    position: relative;
+  }
+  .kcard:hover { transform: translateY(-2px); box-shadow: var(--shadow); border-color: var(--line-2); }
+  .kcard .stripe {
+    position: absolute; left: 0; top: 10px; bottom: 10px;
+    width: 3px; border-radius: 0 3px 3px 0;
+  }
+  .kcard.s-new     .stripe { background: var(--grad-blue); }
+  .kcard.s-contact .stripe { background: var(--grad-orange); }
+  .kcard.s-engaged .stripe { background: var(--grad-purple); }
+  .kcard.s-replied .stripe { background: var(--grad-green); }
+  .kcard.s-demo    .stripe { background: linear-gradient(135deg, #fbbf24, #ec4899); }
+  .kcard-row { display:flex; align-items:center; gap:9px; margin-left:6px; }
+  .kav {
+    width: 28px; height: 28px; border-radius: 8px;
+    color: white; font-weight: 700; font-size: 11px;
+    display: grid; place-items: center; flex-shrink: 0;
+  }
+  .kav.o { background: var(--grad-orange); }
+  .kav.b { background: var(--grad-blue); }
+  .kav.g { background: var(--grad-green); }
+  .kav.p { background: var(--grad-purple); }
+  .kav.y { background: linear-gradient(135deg, #fcd34d, #f59e0b); }
+  .kav.r { background: linear-gradient(135deg, #fca5a5, #ef4444); }
+  .kav.k { background: linear-gradient(135deg, #14b8a6, #06b6d4); }
+  .kav.m { background: linear-gradient(135deg, #ec4899, #f97316); }
+  .kcard-info { min-width: 0; flex: 1; }
+  .kcard-name { font-weight: 600; font-size: 12.5px; color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .kcard-role { font-size: 11px; color: var(--ink-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .kcard-foot { display:flex; align-items:center; justify-content:space-between; margin-left:6px; margin-top:8px; }
+  .kcard-channels { display:flex; gap:4px; }
+  .kcard-ch {
+    width: 14px; height: 14px; border-radius: 4px;
+    display: grid; place-items: center;
+    background: var(--paper-2); color: var(--ink-3);
+    font-size: 8px;
+  }
+  .kcard-ch.done { background: var(--green-soft); color: var(--green); }
+  .kcard-when {
+    font-family: var(--mono); font-size: 10px; color: var(--ink-3); font-weight: 600;
+  }
+  .kcard-score {
+    position: absolute; top: 8px; right: 8px;
+    font-family: var(--mono); font-size: 10px; font-weight: 700;
+    color: var(--ink-3);
+  }
+  .kcard-score.hot { color: var(--green); }
+  .kcard-score.cold { color: var(--ink-4); }
+
+  /* ===== Detail drawer overlay ===== */
+  .drawer-back {
+    position: fixed; inset: 0;
+    background: rgba(14,14,26,0.45);
+    backdrop-filter: blur(4px);
+    -webkit-backdrop-filter: blur(4px);
+    z-index: 200;
+    opacity: 0; pointer-events: none;
+    transition: opacity 200ms ease;
+  }
+  .drawer-back.open { opacity: 1; pointer-events: auto; }
+  .drawer {
+    position: fixed; top: 0; right: 0; bottom: 0;
+    width: min(1100px, 92vw);
+    background: var(--paper);
+    border-left: 1px solid var(--line);
+    box-shadow: -20px 0 60px -10px rgba(14,14,26,0.25);
+    z-index: 201;
+    transform: translateX(100%);
+    transition: transform 240ms cubic-bezier(.4,0,.2,1);
+    overflow: hidden;
+    display: flex; flex-direction: column;
+  }
+  .drawer.open { transform: translateX(0); }
+  .drawer-head {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 14px 22px;
+    border-bottom: 1px solid var(--line);
+    background: linear-gradient(180deg, var(--paper), var(--paper-2));
+    flex-shrink: 0;
+  }
+  .drawer-body {
+    flex: 1; overflow: auto;
+    display: grid; grid-template-columns: 1fr 0px;
+    gap: 0;
+    transition: grid-template-columns 220ms cubic-bezier(.4,0,.2,1);
+  }
+  .drawer-body.with-flow { grid-template-columns: 1fr 360px; }
+  .drawer-conv { padding: 20px 24px; overflow:auto; }
+  .drawer-body.with-flow .drawer-conv { border-right: 1px solid var(--line); }
+  .drawer-flow {
+    padding: 18px 20px;
+    background: var(--paper-2);
+    overflow: hidden;
+    opacity: 0; pointer-events: none;
+    transition: opacity 200ms ease;
+  }
+  .drawer-body.with-flow .drawer-flow { opacity: 1; pointer-events: auto; overflow: auto; }
+  .drawer-close {
+    width: 32px; height: 32px;
+    border-radius: 8px;
+    border: 1px solid var(--line);
+    background: var(--paper);
+    color: var(--ink-2);
+    display: grid; place-items: center;
+    cursor: pointer;
+    transition: background 120ms;
+  }
+  .drawer-close:hover { background: var(--paper-2); color: var(--ink); }
+
+  /* Conversation event blocks (sequential reveal) */
+  .ev {
+    margin-bottom: 16px;
+    opacity: 0; transform: translateY(12px);
+    transition: opacity 320ms ease, transform 320ms ease;
+  }
+  .ev.show { opacity: 1; transform: translateY(0); }
+  /* typing indicator */
+  .typing {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 8px 14px; border-radius: 14px;
+    background: var(--paper-2); border: 1px solid var(--line);
+    margin-bottom: 16px;
+    opacity: 0; transition: opacity 200ms ease;
+  }
+  .typing.show { opacity: 1; }
+  .typing .dot {
+    width: 6px; height: 6px; border-radius: 50%;
+    background: var(--ink-3);
+    animation: t-bounce 1.2s ease-in-out infinite;
+  }
+  .typing .dot:nth-child(2) { animation-delay: 0.15s; }
+  .typing .dot:nth-child(3) { animation-delay: 0.3s; }
+  @keyframes t-bounce { 0%,80%,100%{transform:translateY(0);opacity:0.4;} 40%{transform:translateY(-4px);opacity:1;} }
+  /* composer hidden until all events shown */
+  .composer { opacity:0; transform:translateY(8px); transition: opacity 280ms ease, transform 280ms ease; pointer-events:none; }
+  .composer.show { opacity: 1; transform: translateY(0); pointer-events:auto; }
+  .ev-head { display: flex; align-items: center; gap: 9px; margin-bottom: 8px; font-size: 12.5px; color: var(--ink-3); }
+  .ev-ico {
+    width: 28px; height: 28px; border-radius: 8px;
+    display: grid; place-items: center; color: white; flex-shrink: 0;
+  }
+  .ev-ico.email { background: var(--grad-orange); }
+  .ev-ico.linked { background: var(--grad-blue); }
+  .ev-body {
+    background: var(--paper-2); border: 1px solid var(--line); border-left: 3px solid var(--orange);
+    border-radius: 10px; padding: 14px 16px;
+  }
+  .ev-body.b { border-left-color: var(--blue); }
+  .ev-body .t { font-weight: 700; font-size: 14.5px; margin-bottom: 6px; }
+  .ev-body p { margin: 0 0 8px; font-size: 13.5px; line-height: 1.6; color: var(--ink-2); }
+  .ev-body p:last-child { margin: 0; }
+  .ev-expand { color: var(--orange); font-size: 12.5px; text-decoration: none; font-weight: 600; margin-top: 6px; display: inline-block; }
+
+  /* Outreach pipe */
+  .pipe-step { display:flex; align-items:center; gap:12px; padding:8px 0; position:relative; }
+  .pipe-step .gem {
+    width:22px; height:22px; border-radius:7px;
+    display:grid; place-items:center;
+    font-size:11px; font-weight:700;
+    flex-shrink:0;
+    background:var(--paper); color:var(--ink-3);
+    border:1px solid var(--line);
+  }
+  .pipe-step.done .gem { background: var(--grad-orange); color:white; border-color:transparent; box-shadow: var(--shadow-glow-orange); }
+  .pipe-step.now .gem { background:var(--paper); color:var(--orange); border-color:var(--orange); animation: pulse 2s ease-in-out infinite; }
+  @keyframes pulse { 0%,100%{box-shadow:0 0 0 0 rgba(249,115,22,0.5);} 50%{box-shadow:0 0 0 6px rgba(249,115,22,0);} }
+  .pipe-step .lab { flex:1; font-weight:500; font-size:13px; color:var(--ink); }
+  .pipe-step:not(.done):not(.now) .lab { color:var(--ink-3); }
+  .pipe-step .when { font-family:var(--mono); font-size:10.5px; color:var(--ink-3); }
+  .pipe-step .check { color:var(--green); }
+  .pipe-step::before { content:''; position:absolute; left:18px; top:30px; bottom:-8px; width:2px; background:var(--line); }
+  .pipe-step.done::before { background:var(--grad-orange); }
+  .pipe-step:last-child::before { display:none; }
+
+  .stat-trio { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin-top:14px; }
+  .stat-trio .mini { background:var(--paper); border-radius:10px; padding:12px 8px; text-align:center; border:1px solid var(--line); }
+  .stat-trio .mini .v { font-size:22px; font-weight:800; letter-spacing:-0.025em; font-variant-numeric:tabular-nums; }
+  .stat-trio .mini .l { font-size:10.5px; color:var(--ink-3); font-weight:600; text-transform:uppercase; letter-spacing:0.04em; margin-top:2px; }
+  .stat-trio .mini.s { background:var(--orange-soft); border-color:var(--orange-tint); }
+  .stat-trio .mini.s .v { color:var(--orange-deep); }
+  .stat-trio .mini.r .v { color:var(--green); }
+
+  /* ===== Prospect Search (List view) ===== */
+  .ps-layout { display: grid; grid-template-columns: 260px 1fr; gap: 14px; align-items: start; margin-top: 0; }
+  .ps-filters {
+    background: var(--paper); border: 1px solid var(--line); border-radius: 12px;
+    padding: 12px; box-shadow: var(--shadow-xs);
+    position: sticky; top: 76px;
+    max-height: calc(100vh - 90px); overflow-y: auto;
+  }
+  .ps-saved { display:flex; gap:6px; align-items:center; margin-bottom:10px; }
+  .ps-saved-btn {
+    flex:1; display:flex; align-items:center; gap:8px;
+    padding: 7px 10px; border-radius: 7px;
+    background: var(--paper-2); border: 1px solid var(--line);
+    font-family: inherit; font-size: 12.5px; font-weight: 500; color: var(--ink);
+    cursor: pointer;
+  }
+  .ps-saved-btn:hover { background: var(--paper-3); }
+  .ps-collapse {
+    width: 28px; height: 28px; border-radius: 6px;
+    background: var(--paper-2); border: 1px solid var(--line);
+    color: var(--ink-3); cursor: pointer; display: grid; place-items: center;
+  }
+  .ps-applied { display: flex; align-items: center; gap: 6px; margin-bottom: 14px; }
+  .ps-applied .tag { padding: 3px 10px; border-radius: 999px; font-weight: 600; display: inline-flex; align-items: center; gap: 5px; }
+  .ps-applied .ps-x {
+    width: 14px; height: 14px; border-radius: 50%;
+    background: transparent; border: none; color: var(--orange-deep);
+    cursor: pointer; font-size: 13px; line-height: 1; padding: 0;
+    display: grid; place-items: center;
+  }
+  .ps-group { margin-bottom: 14px; padding-top: 12px; border-top: 1px solid var(--line); }
+  .ps-group:first-of-type { border-top: none; padding-top: 0; }
+  .ps-group-title {
+    font-size: 11px; color: var(--ink-3); font-weight: 700;
+    text-transform: uppercase; letter-spacing: 0.06em;
+    margin-bottom: 8px; padding: 0 4px;
+    display: flex; align-items: center; gap: 6px;
+  }
+  .ps-group-title .ps-info {
+    width: 14px; height: 14px; border-radius: 50%;
+    background: var(--paper-2); color: var(--ink-3);
+    display: grid; place-items: center;
+    font-size: 9px; font-weight: 700;
+  }
+  .ps-row {
+    display: flex; align-items: center; gap: 8px;
+    padding: 6px 8px; border-radius: 6px;
+    cursor: pointer; transition: background 100ms;
+    font-size: 12.5px; color: var(--ink);
+  }
+  .ps-row:hover { background: var(--paper-2); }
+  .ps-row-ico { display: grid; place-items: center; color: var(--ink-3); flex-shrink: 0; }
+  .ps-row-lbl { flex: 1; font-weight: 500; }
+  .ps-applied-count {
+    font-family: var(--mono); font-size: 10px; font-weight: 600;
+    padding: 1px 6px; border-radius: 4px;
+    background: var(--orange-soft); color: var(--orange-deep);
+    border: 1px solid var(--orange-tint);
+  }
+  .ps-more { background: var(--paper-2); color: var(--ink-2); font-weight: 600; margin-top: 6px; }
+
+  /* Main */
+  .ps-main {
+    background: var(--paper); border: 1px solid var(--line); border-radius: 12px;
+    box-shadow: var(--shadow-xs); overflow: hidden;
+  }
+  .ps-toolbar {
+    display: flex; align-items: center; gap: 8px;
+    padding: 12px 14px;
+    border-bottom: 1px solid var(--line);
+    background: var(--paper-2);
+  }
+  .ps-search-go {
+    width: 28px; height: 28px; border-radius: 6px;
+    background: var(--orange); color: white;
+    border: none; cursor: pointer;
+    display: grid; place-items: center;
+    margin-left: auto;
+  }
+  .ps-search-go:hover { background: var(--orange-deep); }
+
+  /* Table */
+  .ps-table-wrap { max-height: calc(100vh - 240px); overflow: auto; }
+  .ps-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  .ps-table th {
+    text-align: left; padding: 10px 14px;
+    font-weight: 600; font-size: 11.5px; color: var(--ink-3);
+    background: var(--paper-2);
+    border-bottom: 1px solid var(--line);
+    position: sticky; top: 0; z-index: 1;
+    text-transform: capitalize;
+  }
+  .ps-table td {
+    padding: 10px 14px;
+    border-bottom: 1px solid var(--line);
+    vertical-align: middle;
+    white-space: nowrap;
+  }
+  .ps-table tr:hover td { background: var(--paper-2); }
+  .ps-table tr:last-child td { border-bottom: none; }
+  .ps-check { accent-color: var(--orange); cursor: pointer; }
+  .ps-name { display: inline-flex; align-items: center; gap: 7px; font-weight: 500; color: var(--ink); }
+  .ps-li {
+    display: inline-grid; place-items: center;
+    width: 16px; height: 16px; border-radius: 3px;
+    background: #0a66c2; color: white;
+    font-size: 9px; font-weight: 800;
+    font-family: var(--sans);
+  }
+  .ps-li.ph { background: var(--green); font-size: 9px; }
+
+  .lead-pill {
+    display: inline-block;
+    padding: 3px 12px; border-radius: 5px;
+    font-size: 11.5px; font-weight: 600;
+    min-width: 56px; text-align: center;
+  }
+  .lead-pill.warm { background: var(--yellow-soft); color: #a16207; border: 1px solid #f0d976; }
+  .lead-pill.hot  { background: var(--green-soft); color: var(--green); border: 1px solid var(--green-tint); }
+  .lead-pill.cold { background: var(--paper-2); color: var(--ink-3); border: 1px solid var(--line); }
+
+  .ps-email {
+    display: inline-flex; align-items: center; gap: 6px;
+    font-size: 12.5px;
+  }
+  .ps-email.verified { color: var(--ink); }
+  .ps-email.verified::before { content: ''; }
+  .ps-email.enriching { color: var(--ink-3); font-style: italic; }
+  .ps-plus {
+    display: inline-grid; place-items: center;
+    min-width: 22px; height: 18px; padding: 0 5px;
+    border-radius: 4px; background: var(--paper-2);
+    border: 1px solid var(--line);
+    font-size: 10.5px; font-weight: 700; color: var(--ink-2);
+    font-family: var(--mono);
+  }
+  .ps-spin {
+    width: 11px; height: 11px;
+    border: 1.5px solid var(--line); border-top-color: var(--orange);
+    border-radius: 50%;
+    animation: ps-spin 0.9s linear infinite;
+  }
+  @keyframes ps-spin { to { transform: rotate(360deg); } }
+  .ps-locked { color: var(--ink-4); font-size: 12px; }
+
+  /* Pager */
+  .ps-pager {
+    display: flex; align-items: center; justify-content: center;
+    gap: 4px; padding: 12px;
+    border-top: 1px solid var(--line);
+    background: var(--paper-2);
+  }
+  .ps-pg-btn {
+    display: inline-flex; align-items: center; gap: 5px;
+    padding: 5px 10px; border-radius: 6px;
+    background: transparent; border: 1px solid transparent;
+    color: var(--ink-2); cursor: pointer;
+    font-family: inherit; font-size: 12.5px; font-weight: 500;
+  }
+  .ps-pg-btn:hover { background: var(--paper); border-color: var(--line); }
+  .ps-pg-num {
+    min-width: 28px; height: 28px;
+    border-radius: 6px;
+    background: transparent; border: 1px solid transparent;
+    color: var(--ink-2); cursor: pointer;
+    font-family: inherit; font-size: 12.5px; font-weight: 500;
+  }
+  .ps-pg-num:hover { background: var(--paper); border-color: var(--line); }
+  .ps-pg-num.active { background: var(--ink); color: white; border-color: var(--ink); font-weight: 600; }
+  .ps-pg-dots { color: var(--ink-3); padding: 0 4px; }
+
+  /* Filter strip */
+  .gtm-filters {
+    display: flex; align-items: center; gap: 10px;
+    padding: 10px 14px;
+    background: var(--paper);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    margin-top: 14px;
+    flex-wrap: wrap;
+  }
+  .gtm-filters .fl-label { font-size: 11.5px; color: var(--ink-3); font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em; }
+</style>
 </head>
 <body data-page="gtm">
 <div class="app">
@@ -24,221 +474,825 @@
       <div class="page-head-row">
         <div>
           <h1 class="page-title">Lead journey</h1>
-          <p class="page-sub">112 total · <strong style="color:var(--orange-deep);">42 active</strong> · 70 hidden · 5 stale (≥3 attempts)</p>
+          <p class="page-sub">Drag leads across stages · 112 total · <strong style="color:var(--orange-deep);">42 active</strong> in sequence</p>
         </div>
-        <div class="tabs">
-          <button class="tab active">All · 112</button>
-          <button class="tab">Pipelyt · 41</button>
-          <button class="tab">Spenzo · 53</button>
-          <button class="tab">z-ninth · 18</button>
+        <div class="row gap-sm">
+          <div class="tabs" id="gtm-view-tabs">
+            <button class="tab active" data-view="board">Board</button>
+            <button class="tab" data-view="list">List</button>
+            <button class="tab" data-view="timeline">Timeline</button>
+          </div>
         </div>
       </div>
     </div>
 
-    <div class="bento bento-4" style="margin-bottom:14px;">
-      <div class="card hover"><div class="stat-label">Total</div><div class="stat-num">112</div></div>
-      <div class="card hover" style="border-color:var(--orange-tint);background:var(--orange-soft);"><div class="stat-label" style="color:var(--orange-deep);">Active</div><div class="stat-num" style="color:var(--orange-deep);">42</div></div>
-      <div class="card hover"><div class="stat-label">Hidden</div><div class="stat-num">70</div></div>
-      <div class="card hover"><div class="stat-label">Stale</div><div class="stat-num">5</div></div>
+    <!-- ===== BOARD VIEW ===== -->
+    <div id="view-board">
+
+    <!-- ===== Distribution hero ===== -->
+    <div class="dist">
+      <div class="dist-row">
+        <div class="dist-num">42<span class="unit">/ 112</span></div>
+        <div class="dist-meta">
+          <div class="a">Active pipeline</div>
+          <div class="b">Distribution across 5 stages · refreshed 30s ago</div>
+        </div>
+        <div style="margin-left:auto;display:flex;gap:8px;">
+          <button class="btn btn-sm btn-ghost">Filter by campaign</button>
+          <button class="btn btn-sm">Export CSV</button>
+        </div>
+      </div>
+      <div class="dist-bar">
+        <div class="dist-seg s-new"     style="width:32%" title="New · 36"></div>
+        <div class="dist-seg s-contact" style="width:24%" title="Contacted · 27"></div>
+        <div class="dist-seg s-engaged" style="width:18%" title="Engaged · 20"></div>
+        <div class="dist-seg s-replied" style="width:16%" title="Replied · 18"></div>
+        <div class="dist-seg s-demo"    style="width:10%" title="Demo booked · 11"></div>
+      </div>
+      <div class="dist-legend">
+        <div class="dist-leg"><span class="sw s-new"></span>New <b>· 36</b></div>
+        <div class="dist-leg"><span class="sw s-contact"></span>Contacted <b>· 27</b></div>
+        <div class="dist-leg"><span class="sw s-engaged"></span>Engaged <b>· 20</b></div>
+        <div class="dist-leg"><span class="sw s-replied"></span>Replied <b>· 18</b></div>
+        <div class="dist-leg"><span class="sw s-demo"></span>Demo booked <b>· 11</b></div>
+      </div>
     </div>
 
-    <div style="display:grid;grid-template-columns:340px 1fr 320px;gap:14px;align-items:start;">
-      <!-- Leads list -->
-      <div class="card section">
-        <div class="card-head">
-          <h3>Leads</h3>
-          <button class="btn btn-sm btn-ghost">Sort: Recent</button>
+    <!-- ===== Filter strip ===== -->
+    <div class="gtm-filters">
+      <span class="fl-label">Filter</span>
+      <div class="search" style="min-width:200px;">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
+        <input placeholder="Search by name, company…"/>
+      </div>
+      <span class="tag orange">Pipelyt · 41</span>
+      <span class="tag blue">Spenzo · 53</span>
+      <span class="tag green">z-ninth · 18</span>
+      <span style="margin-left:auto;font-size:12px;color:var(--ink-3);">Sort: <strong style="color:var(--ink);font-weight:600;">Most recent</strong></span>
+    </div>
+
+    <!-- ===== Kanban board ===== -->
+    <div class="kanban">
+
+      <!-- NEW -->
+      <div class="kcol">
+        <div class="kcol-head">
+          <div class="kcol-title">
+            <span class="kcol-dot s-new"></span>
+            <h4>New</h4>
+            <span class="kcol-count">36</span>
+          </div>
+          <button class="kcol-add"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>
         </div>
-        <div class="card-body" style="padding:10px;">
+
+        <div class="kcard s-new">
+          <div class="stripe"></div>
+          <span class="kcard-score cold">12°</span>
+          <div class="kcard-row">
+            <div class="kav b">JL</div>
+            <div class="kcard-info"><div class="kcard-name">Jessica Lee</div><div class="kcard-role">Marketing Mgr · Acme</div></div>
+          </div>
+          <div class="kcard-foot">
+            <div class="kcard-channels"><span class="kcard-ch">✉</span><span class="kcard-ch">in</span></div>
+            <span class="kcard-when">just added</span>
+          </div>
+        </div>
+
+        <div class="kcard s-new">
+          <div class="stripe"></div>
+          <span class="kcard-score cold">8°</span>
+          <div class="kcard-row">
+            <div class="kav k">MN</div>
+            <div class="kcard-info"><div class="kcard-name">Mei Nguyen</div><div class="kcard-role">Head of Growth · Loop</div></div>
+          </div>
+          <div class="kcard-foot">
+            <div class="kcard-channels"><span class="kcard-ch">✉</span></div>
+            <span class="kcard-when">2h</span>
+          </div>
+        </div>
+
+        <div class="kcard s-new">
+          <div class="stripe"></div>
+          <span class="kcard-score cold">15°</span>
+          <div class="kcard-row">
+            <div class="kav m">PS</div>
+            <div class="kcard-info"><div class="kcard-name">Priya S.</div><div class="kcard-role">VP Sales · Nimbus</div></div>
+          </div>
+          <div class="kcard-foot">
+            <div class="kcard-channels"><span class="kcard-ch">✉</span><span class="kcard-ch">in</span></div>
+            <span class="kcard-when">4h</span>
+          </div>
+        </div>
+
+        <button class="btn btn-sm btn-ghost" style="justify-content:center;width:100%;background:transparent;color:var(--ink-3);">+ 33 more</button>
+      </div>
+
+      <!-- CONTACTED -->
+      <div class="kcol">
+        <div class="kcol-head">
+          <div class="kcol-title">
+            <span class="kcol-dot s-contact"></span>
+            <h4>Contacted</h4>
+            <span class="kcol-count">27</span>
+          </div>
+          <button class="kcol-add"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>
+        </div>
+
+        <div class="kcard s-contact">
+          <div class="stripe"></div>
+          <span class="kcard-score">28°</span>
+          <div class="kcard-row">
+            <div class="kav o">RA</div>
+            <div class="kcard-info"><div class="kcard-name">Rajesh Anandan</div><div class="kcard-role">Co-Founder · Team-X AI</div></div>
+          </div>
+          <div class="kcard-foot">
+            <div class="kcard-channels"><span class="kcard-ch done">✓</span><span class="kcard-ch">in</span></div>
+            <span class="kcard-when">1d</span>
+          </div>
+        </div>
+
+        <div class="kcard s-contact">
+          <div class="stripe"></div>
+          <span class="kcard-score">22°</span>
+          <div class="kcard-row">
+            <div class="kav b">TC</div>
+            <div class="kcard-info"><div class="kcard-name">Terence Cheung</div><div class="kcard-role">Founder · Voltage X</div></div>
+          </div>
+          <div class="kcard-foot">
+            <div class="kcard-channels"><span class="kcard-ch done">✓</span><span class="kcard-ch">in</span></div>
+            <span class="kcard-when">1d</span>
+          </div>
+        </div>
+
+        <div class="kcard s-contact">
+          <div class="stripe"></div>
+          <span class="kcard-score">19°</span>
+          <div class="kcard-row">
+            <div class="kav p">RG</div>
+            <div class="kcard-info"><div class="kcard-name">Ruben Gamboa</div><div class="kcard-role">Asst. Supt · MEP</div></div>
+          </div>
+          <div class="kcard-foot">
+            <div class="kcard-channels"><span class="kcard-ch done">✓</span></div>
+            <span class="kcard-when">1d</span>
+          </div>
+        </div>
+
+        <div class="kcard s-contact">
+          <div class="stripe"></div>
+          <span class="kcard-score">17°</span>
+          <div class="kcard-row">
+            <div class="kav y">BP</div>
+            <div class="kcard-info"><div class="kcard-name">Bobby Purnama</div><div class="kcard-role">Care · Suzuki</div></div>
+          </div>
+          <div class="kcard-foot">
+            <div class="kcard-channels"><span class="kcard-ch done">✓</span></div>
+            <span class="kcard-when">1d</span>
+          </div>
+        </div>
+
+        <button class="btn btn-sm btn-ghost" style="justify-content:center;width:100%;background:transparent;color:var(--ink-3);">+ 23 more</button>
+      </div>
+
+      <!-- ENGAGED -->
+      <div class="kcol">
+        <div class="kcol-head">
+          <div class="kcol-title">
+            <span class="kcol-dot s-engaged"></span>
+            <h4>Engaged</h4>
+            <span class="kcol-count">20</span>
+          </div>
+          <button class="kcol-add"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>
+        </div>
+
+        <div class="kcard s-engaged">
+          <div class="stripe"></div>
+          <span class="kcard-score hot">62°</span>
+          <div class="kcard-row">
+            <div class="kav g">DM</div>
+            <div class="kcard-info"><div class="kcard-name">Danielle Mason</div><div class="kcard-role">Partner · Highspring</div></div>
+          </div>
+          <div class="kcard-foot">
+            <div class="kcard-channels"><span class="kcard-ch done">✓</span><span class="kcard-ch done">👁</span></div>
+            <span class="kcard-when">19h</span>
+          </div>
+        </div>
+
+        <div class="kcard s-engaged">
+          <div class="stripe"></div>
+          <span class="kcard-score hot">58°</span>
+          <div class="kcard-row">
+            <div class="kav r">SS</div>
+            <div class="kcard-info"><div class="kcard-name">Sai Sirisha</div><div class="kcard-role">VP Growth · ClearLine</div></div>
+          </div>
+          <div class="kcard-foot">
+            <div class="kcard-channels"><span class="kcard-ch done">✓</span><span class="kcard-ch done">👁</span></div>
+            <span class="kcard-when">2d</span>
+          </div>
+        </div>
+
+        <div class="kcard s-engaged">
+          <div class="stripe"></div>
+          <span class="kcard-score hot">71°</span>
+          <div class="kcard-row">
+            <div class="kav k">KH</div>
+            <div class="kcard-info"><div class="kcard-name">Kenji Harada</div><div class="kcard-role">CRO · Beacon</div></div>
+          </div>
+          <div class="kcard-foot">
+            <div class="kcard-channels"><span class="kcard-ch done">✓</span><span class="kcard-ch done">👁</span><span class="kcard-ch done">↗</span></div>
+            <span class="kcard-when">1d</span>
+          </div>
+        </div>
+
+        <button class="btn btn-sm btn-ghost" style="justify-content:center;width:100%;background:transparent;color:var(--ink-3);">+ 17 more</button>
+      </div>
+
+      <!-- REPLIED -->
+      <div class="kcol">
+        <div class="kcol-head">
+          <div class="kcol-title">
+            <span class="kcol-dot s-replied"></span>
+            <h4>Replied</h4>
+            <span class="kcol-count">18</span>
+          </div>
+          <button class="kcol-add"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>
+        </div>
+
+        <div class="kcard s-replied">
+          <div class="stripe"></div>
+          <span class="kcard-score hot">92°</span>
+          <div class="kcard-row">
+            <div class="kav o">RA</div>
+            <div class="kcard-info"><div class="kcard-name">Rajesh A. (hot)</div><div class="kcard-role">"Thursday works?"</div></div>
+          </div>
+          <div class="kcard-foot">
+            <div class="kcard-channels"><span class="kcard-ch done">↩</span></div>
+            <span class="kcard-when">2m</span>
+          </div>
+        </div>
+
+        <div class="kcard s-replied">
+          <div class="stripe"></div>
+          <span class="kcard-score hot">74°</span>
+          <div class="kcard-row">
+            <div class="kav b">TC</div>
+            <div class="kcard-info"><div class="kcard-name">Terence C.</div><div class="kcard-role">"Pricing tier?"</div></div>
+          </div>
+          <div class="kcard-foot">
+            <div class="kcard-channels"><span class="kcard-ch done">↩</span></div>
+            <span class="kcard-when">18m</span>
+          </div>
+        </div>
+
+        <div class="kcard s-replied">
+          <div class="stripe"></div>
+          <span class="kcard-score hot">80°</span>
+          <div class="kcard-row">
+            <div class="kav y">BP</div>
+            <div class="kcard-info"><div class="kcard-name">Bobby P.</div><div class="kcard-role">"Looping in procurement"</div></div>
+          </div>
+          <div class="kcard-foot">
+            <div class="kcard-channels"><span class="kcard-ch done">↩</span></div>
+            <span class="kcard-when">5h</span>
+          </div>
+        </div>
+
+        <button class="btn btn-sm btn-ghost" style="justify-content:center;width:100%;background:transparent;color:var(--ink-3);">+ 15 more</button>
+      </div>
+
+      <!-- DEMO BOOKED -->
+      <div class="kcol">
+        <div class="kcol-head">
+          <div class="kcol-title">
+            <span class="kcol-dot s-demo"></span>
+            <h4>Demo booked</h4>
+            <span class="kcol-count">11</span>
+          </div>
+          <button class="kcol-add"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>
+        </div>
+
+        <div class="kcard s-demo">
+          <div class="stripe"></div>
+          <span class="kcard-score hot">100°</span>
+          <div class="kcard-row">
+            <div class="kav m">JS</div>
+            <div class="kcard-info"><div class="kcard-name">Jardee Sandall</div><div class="kcard-role">Today · 11:00 AM</div></div>
+          </div>
+          <div class="kcard-foot">
+            <div class="kcard-channels"><span class="kcard-ch done">📅</span></div>
+            <span class="kcard-when">today</span>
+          </div>
+        </div>
+
+        <div class="kcard s-demo">
+          <div class="stripe"></div>
+          <span class="kcard-score hot">88°</span>
+          <div class="kcard-row">
+            <div class="kav b">MT</div>
+            <div class="kcard-info"><div class="kcard-name">Marcus T.</div><div class="kcard-role">Wed · 2:00 PM</div></div>
+          </div>
+          <div class="kcard-foot">
+            <div class="kcard-channels"><span class="kcard-ch done">📅</span></div>
+            <span class="kcard-when">in 3d</span>
+          </div>
+        </div>
+
+        <div class="kcard s-demo">
+          <div class="stripe"></div>
+          <span class="kcard-score hot">85°</span>
+          <div class="kcard-row">
+            <div class="kav g">AP</div>
+            <div class="kcard-info"><div class="kcard-name">Andre P.</div><div class="kcard-role">Fri · 10:00 AM</div></div>
+          </div>
+          <div class="kcard-foot">
+            <div class="kcard-channels"><span class="kcard-ch done">📅</span></div>
+            <span class="kcard-when">in 5d</span>
+          </div>
+        </div>
+
+        <button class="btn btn-sm btn-ghost" style="justify-content:center;width:100%;background:transparent;color:var(--ink-3);">+ 8 more</button>
+      </div>
+
+    </div>
+    </div><!-- /view-board -->
+
+    <!-- ===== LIST VIEW — prospect search ===== -->
+    <div id="view-list" style="display:none;">
+      <div class="ps-layout">
+
+        <!-- Filter sidebar -->
+        <aside class="ps-filters">
+          <div class="ps-saved">
+            <button class="ps-saved-btn">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>
+              Saved searches
+              <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" style="margin-left:auto;"><path d="m6 9 6 6 6-6"/></svg>
+            </button>
+            <button class="ps-collapse" title="Collapse"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M11 17l-5-5 5-5M18 17l-5-5 5-5"/></svg></button>
+          </div>
+
           <div class="search" style="min-width:0;margin-bottom:10px;">
             <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
-            <input placeholder="Search leads…"/>
+            <input placeholder="Search filters…"/>
           </div>
-          <div class="col" style="gap:6px;">
-            <div class="row" style="padding:10px;border-radius:8px;background:var(--orange-soft);border:1px solid var(--orange-tint);cursor:pointer;">
-              <div class="avatar" style="width:32px;height:32px;font-size:11px;">RA</div>
-              <div style="flex:1;min-width:0;">
-                <div class="between"><div style="font-weight:600;font-size:13px;">Rajesh Anandan</div><span class="mute2" style="font-size:11px;">1d</span></div>
-                <div class="mute2" style="font-size:11.5px;">Co-Founder · Team-X AI</div>
-                <div class="row gap-sm mt-2"><span class="tag orange">Contacted</span><span class="tag">Pipelyt</span></div>
-              </div>
-            </div>
 
-            <div class="row" style="padding:10px;border-radius:8px;cursor:pointer;" onmouseover="this.style.background='var(--paper-2)'" onmouseout="this.style.background='transparent'">
-              <div class="avatar blue" style="width:32px;height:32px;font-size:11px;">TC</div>
-              <div style="flex:1;min-width:0;">
-                <div class="between"><div style="font-weight:500;font-size:13px;">Terence Cheung</div><span class="mute2" style="font-size:11px;">1d</span></div>
-                <div class="mute2" style="font-size:11.5px;">Founder · Voltage X</div>
-                <div class="row gap-sm mt-2"><span class="tag">Contacted</span><span class="tag">Pipelyt</span></div>
-              </div>
-            </div>
+          <div class="ps-applied">
+            <span class="tag orange">7 filters applied <button class="ps-x">×</button></span>
+            <button class="btn btn-sm">
+              <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
+              Save
+            </button>
+          </div>
 
-            <div class="row" style="padding:10px;border-radius:8px;cursor:pointer;" onmouseover="this.style.background='var(--paper-2)'" onmouseout="this.style.background='transparent'">
-              <div class="avatar green" style="width:32px;height:32px;font-size:11px;">DM</div>
-              <div style="flex:1;min-width:0;">
-                <div class="between"><div style="font-weight:500;font-size:13px;">Danielle Mason</div><span class="mute2" style="font-size:11px;">1d</span></div>
-                <div class="mute2" style="font-size:11.5px;">Partner · Highspring</div>
-                <div class="row gap-sm mt-2"><span class="tag">Contacted</span><span class="tag">Spenzo</span></div>
-              </div>
-            </div>
-
-            <div class="row" style="padding:10px;border-radius:8px;cursor:pointer;" onmouseover="this.style.background='var(--paper-2)'" onmouseout="this.style.background='transparent'">
-              <div class="avatar purple" style="width:32px;height:32px;font-size:11px;">RG</div>
-              <div style="flex:1;min-width:0;">
-                <div class="between"><div style="font-weight:500;font-size:13px;">Ruben Gamboa</div><span class="mute2" style="font-size:11px;">1d</span></div>
-                <div class="mute2" style="font-size:11.5px;">Asst. Supt · MEP</div>
-                <div class="row gap-sm mt-2"><span class="tag">Contacted</span><span class="tag">Spenzo</span></div>
-              </div>
-            </div>
-
-            <div class="row" style="padding:10px;border-radius:8px;cursor:pointer;" onmouseover="this.style.background='var(--paper-2)'" onmouseout="this.style.background='transparent'">
-              <div class="avatar yellow" style="width:32px;height:32px;font-size:11px;">BP</div>
-              <div style="flex:1;min-width:0;">
-                <div class="between"><div style="font-weight:500;font-size:13px;">Bobby Purnama</div><span class="mute2" style="font-size:11px;">1d</span></div>
-                <div class="mute2" style="font-size:11.5px;">Care · Suzuki</div>
-                <div class="row gap-sm mt-2"><span class="tag">Contacted</span><span class="tag">Spenzo</span></div>
-              </div>
-            </div>
-
-            <div class="row" style="padding:10px;border-radius:8px;cursor:pointer;" onmouseover="this.style.background='var(--paper-2)'" onmouseout="this.style.background='transparent'">
-              <div class="avatar red" style="width:32px;height:32px;font-size:11px;">SS</div>
-              <div style="flex:1;min-width:0;">
-                <div class="between"><div style="font-weight:500;font-size:13px;">Sai Sirisha</div><span class="mute2" style="font-size:11px;">2d</span></div>
-                <div class="mute2" style="font-size:11.5px;">VP Growth · ClearLine</div>
-                <div class="row gap-sm mt-2"><span class="tag">Contacted</span><span class="tag">Pipelyt</span></div>
-              </div>
+          <div class="ps-group">
+            <div class="ps-group-title">Audience <span class="ps-info">?</span></div>
+            <div class="ps-row">
+              <span class="ps-row-ico"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2" fill="currentColor"/></svg></span>
+              <span class="ps-row-lbl">Target ICP</span>
+              <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" style="margin-left:auto;color:var(--ink-3);"><path d="m6 9 6 6 6-6"/></svg>
             </div>
           </div>
+
+          <div class="ps-group">
+            <div class="ps-group-title">People</div>
+            <div class="ps-row">
+              <span class="ps-row-ico"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></span>
+              <span class="ps-row-lbl">Full name</span>
+              <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" style="margin-left:auto;color:var(--ink-3);"><path d="m6 9 6 6 6-6"/></svg>
+            </div>
+            <div class="ps-row">
+              <span class="ps-row-ico"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg></span>
+              <span class="ps-row-lbl">People location</span>
+              <span class="ps-applied-count">2 applied</span>
+              <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" style="color:var(--ink-3);"><path d="m6 9 6 6 6-6"/></svg>
+            </div>
+            <div class="ps-row">
+              <span class="ps-row-ico"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg></span>
+              <span class="ps-row-lbl">Key words</span>
+              <span class="ps-applied-count">2 applied</span>
+              <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" style="color:var(--ink-3);"><path d="m6 9 6 6 6-6"/></svg>
+            </div>
+            <div class="ps-row">
+              <span class="ps-row-ico"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M20 7h-9M14 17H5M20 12H4"/></svg></span>
+              <span class="ps-row-lbl">Job titles</span>
+              <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" style="margin-left:auto;color:var(--ink-3);"><path d="m6 9 6 6 6-6"/></svg>
+            </div>
+            <div class="ps-row">
+              <span class="ps-row-ico"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 3h18v18H3zM3 9h18M9 21V9"/></svg></span>
+              <span class="ps-row-lbl">Job level</span>
+              <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" style="margin-left:auto;color:var(--ink-3);"><path d="m6 9 6 6 6-6"/></svg>
+            </div>
+            <div class="ps-row">
+              <span class="ps-row-ico" style="color:#0a66c2;"><svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><path d="M19 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V5a2 2 0 0 0-2-2zM8.5 18H6V10h2.5v8zM7.25 9a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3zM18 18h-2.5v-4.5c0-1-.5-1.5-1.25-1.5s-1.25.5-1.25 1.5V18H10.5v-8H13v1c.5-.75 1.5-1.25 2.5-1.25 1.75 0 2.5 1.25 2.5 3V18z"/></svg></span>
+              <span class="ps-row-lbl">LinkedIn</span>
+              <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" style="margin-left:auto;color:var(--ink-3);"><path d="m6 9 6 6 6-6"/></svg>
+            </div>
+            <div class="ps-row ps-more">
+              More filters
+              <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" style="margin-left:auto;"><path d="m6 9 6 6 6-6"/></svg>
+            </div>
+          </div>
+
+          <div class="ps-group">
+            <div class="ps-group-title">Company</div>
+            <div class="ps-row">
+              <span class="ps-row-ico"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 21h18M5 21V7l8-4v18M19 21V11l-6-4"/><path d="M9 9v.01M9 12v.01M9 15v.01M9 18v.01"/></svg></span>
+              <span class="ps-row-lbl">Company name</span>
+              <span class="ps-applied-count">2 applied</span>
+              <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" style="color:var(--ink-3);"><path d="m6 9 6 6 6-6"/></svg>
+            </div>
+            <div class="ps-row">
+              <span class="ps-row-ico"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg></span>
+              <span class="ps-row-lbl">Department</span>
+              <span class="ps-applied-count">2 applied</span>
+              <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" style="color:var(--ink-3);"><path d="m6 9 6 6 6-6"/></svg>
+            </div>
+          </div>
+        </aside>
+
+        <!-- Main table -->
+        <section class="ps-main">
+          <div class="ps-toolbar">
+            <div class="search" style="flex:1;">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
+              <input placeholder="Search for a region or industry…"/>
+              <button class="ps-search-go"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+            </div>
+            <button class="btn btn-sm"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg> Export</button>
+            <button class="btn btn-sm"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M13 2L3 14h7l-1 8 10-12h-7l1-8z"/></svg> Bulk enrich</button>
+            <button class="btn btn-sm"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg> CRM push</button>
+            <button class="btn btn-orange btn-sm"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg> Save list</button>
+          </div>
+
+          <div class="ps-table-wrap">
+            <table class="ps-table">
+              <thead>
+                <tr>
+                  <th style="width:32px;"><input type="checkbox" class="ps-check"/></th>
+                  <th>Name</th>
+                  <th>Job title</th>
+                  <th>Lead score</th>
+                  <th>Company</th>
+                  <th>Email</th>
+                  <th>Phone</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><input type="checkbox" class="ps-check"/></td>
+                  <td><div class="ps-name">Lucas Thompson <span class="ps-li">in</span></div></td>
+                  <td>Co-Founder & CEO</td>
+                  <td><span class="lead-pill warm">Warm</span></td>
+                  <td>GreenTech Solutions</td>
+                  <td><span class="ps-email verified">✓ lucas.thompson@innovatecorp.com <span class="ps-plus">+2</span></span></td>
+                  <td><span class="ps-locked">🔒</span></td>
+                </tr>
+                <tr>
+                  <td><input type="checkbox" class="ps-check"/></td>
+                  <td><div class="ps-name">Michael Smith <span class="ps-li">in</span></div></td>
+                  <td>Co-Founder & CEO</td>
+                  <td><span class="lead-pill warm">Warm</span></td>
+                  <td>MarketMakers</td>
+                  <td><span class="ps-email enriching">Enriching… <span class="ps-spin"></span></span></td>
+                  <td><span class="ps-locked">🔒</span></td>
+                </tr>
+                <tr>
+                  <td><input type="checkbox" class="ps-check"/></td>
+                  <td><div class="ps-name">Mason Lewis <span class="ps-li">in</span></div></td>
+                  <td>Co-Founder & CEO</td>
+                  <td><span class="lead-pill warm">Warm</span></td>
+                  <td>BuildRight</td>
+                  <td><span class="ps-email verified">✓ mason.lewis@samplemail.com <span class="ps-plus">+2</span></span></td>
+                  <td><span class="ps-locked">🔒</span></td>
+                </tr>
+                <tr>
+                  <td><input type="checkbox" class="ps-check"/></td>
+                  <td><div class="ps-name">Alexander King <span class="ps-li">in</span></div></td>
+                  <td>Co-Founder & CEO</td>
+                  <td><span class="lead-pill warm">Warm</span></td>
+                  <td>QSpace</td>
+                  <td><span class="ps-email verified">✓ alex.king@website.org <span class="ps-plus">+1</span></span></td>
+                  <td><span class="ps-locked">🔒</span></td>
+                </tr>
+                <tr>
+                  <td><input type="checkbox" class="ps-check"/></td>
+                  <td><div class="ps-name">Jacob Walker <span class="ps-li">in</span></div></td>
+                  <td>Co-Founder & CEO</td>
+                  <td><span class="lead-pill hot">Hot</span></td>
+                  <td>PharmaPlus</td>
+                  <td><span class="ps-email enriching">Enriching… <span class="ps-spin"></span></span></td>
+                  <td><span class="ps-locked">🔒</span></td>
+                </tr>
+                <tr>
+                  <td><input type="checkbox" class="ps-check"/></td>
+                  <td><div class="ps-name">Daniel Scott <span class="ps-li">in</span></div></td>
+                  <td>Co-Founder & CEO</td>
+                  <td><span class="lead-pill hot">Hot</span></td>
+                  <td>Electronix Inc</td>
+                  <td><span class="ps-email enriching">Enriching… <span class="ps-spin"></span></span></td>
+                  <td><span class="ps-locked">🔒</span></td>
+                </tr>
+                <tr>
+                  <td><input type="checkbox" class="ps-check"/></td>
+                  <td><div class="ps-name">Emma Rodriguez <span class="ps-li">in</span></div></td>
+                  <td>Co-Founder & CEO</td>
+                  <td><span class="lead-pill hot">Hot</span></td>
+                  <td>ConsumerCo</td>
+                  <td><span class="ps-email verified">✓ emma.r@business.org <span class="ps-plus">+1</span></span></td>
+                  <td><span class="ps-locked">🔒</span></td>
+                </tr>
+                <tr>
+                  <td><input type="checkbox" class="ps-check"/></td>
+                  <td><div class="ps-name">Aiden Lee <span class="ps-li">in</span></div></td>
+                  <td>Co-Founder & CEO</td>
+                  <td><span class="lead-pill hot">Hot</span></td>
+                  <td>TextiPro</td>
+                  <td><span class="ps-email verified">✓ aiden.lee@domain.com <span class="ps-plus">+5</span></span></td>
+                  <td><span class="ps-locked">🔒</span></td>
+                </tr>
+                <tr>
+                  <td><input type="checkbox" class="ps-check"/></td>
+                  <td><div class="ps-name">Olivia Martinez <span class="ps-li">in</span></div></td>
+                  <td>Co-Founder & CEO</td>
+                  <td><span class="lead-pill hot">Hot</span></td>
+                  <td>Food & Sip</td>
+                  <td><span class="ps-email enriching">Enriching… <span class="ps-spin"></span></span></td>
+                  <td><span class="ps-locked">🔒</span></td>
+                </tr>
+                <tr>
+                  <td><input type="checkbox" class="ps-check"/></td>
+                  <td><div class="ps-name">Noah Garcia <span class="ps-li">in</span> <span class="ps-li ph">☎</span></div></td>
+                  <td>Co-Founder & CEO</td>
+                  <td><span class="lead-pill hot">Hot</span></td>
+                  <td>AutoDrive</td>
+                  <td><span class="ps-email verified">✓ noah.g@mail.com <span class="ps-plus">+1</span></span></td>
+                  <td><span class="ps-locked">🔒</span></td>
+                </tr>
+                <tr>
+                  <td><input type="checkbox" class="ps-check"/></td>
+                  <td><div class="ps-name">Daniel Scott <span class="ps-li">in</span></div></td>
+                  <td>Co-Founder & CEO</td>
+                  <td><span class="lead-pill cold">Cold</span></td>
+                  <td>ManuWorks</td>
+                  <td><span class="ps-email enriching">Enriching… <span class="ps-spin"></span></span></td>
+                  <td><span class="ps-locked">🔒</span></td>
+                </tr>
+                <tr>
+                  <td><input type="checkbox" class="ps-check"/></td>
+                  <td><div class="ps-name">Liam Johnson <span class="ps-li">in</span></div></td>
+                  <td>Co-Founder & CEO</td>
+                  <td><span class="lead-pill cold">Cold</span></td>
+                  <td>Hospitality Hub</td>
+                  <td><span class="ps-email enriching">Enriching… <span class="ps-spin"></span></span></td>
+                  <td><span class="ps-locked">🔒</span></td>
+                </tr>
+                <tr>
+                  <td><input type="checkbox" class="ps-check"/></td>
+                  <td><div class="ps-name">Jackson Gonzalez <span class="ps-li">in</span></div></td>
+                  <td>Co-Founder & CEO</td>
+                  <td><span class="lead-pill cold">Cold</span></td>
+                  <td>RetailX</td>
+                  <td><span class="ps-email verified">✓ jackson.g@company.com <span class="ps-plus">+2</span></span></td>
+                  <td><span class="ps-locked">🔒</span></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="ps-pager">
+            <button class="ps-pg-btn"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="m15 18-6-6 6-6"/></svg> Previous</button>
+            <button class="ps-pg-num">1</button>
+            <button class="ps-pg-num active">2</button>
+            <button class="ps-pg-num">3</button>
+            <span class="ps-pg-dots">…</span>
+            <button class="ps-pg-btn">Next <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="m9 18 6-6-6-6"/></svg></button>
+          </div>
+        </section>
+
+      </div>
+    </div><!-- /view-list -->
+
+    <!-- ===== TIMELINE VIEW ===== -->
+    <div id="view-timeline" style="display:none;padding:60px 20px;text-align:center;color:var(--ink-3);">
+      <div style="font-size:48px;margin-bottom:8px;opacity:0.5;">📅</div>
+      <div style="font-weight:600;color:var(--ink);margin-bottom:6px;">Timeline view</div>
+      <div style="font-size:13px;">Coming soon — chronological view of every lead touchpoint.</div>
+    </div>
+
+  </main>
+
+  <!-- ===== Lead detail drawer ===== -->
+  <div class="drawer-back" id="dbg" onclick="closeDrawer()"></div>
+  <aside class="drawer" id="dwr">
+    <div class="drawer-head">
+      <div class="row">
+        <div class="kav o" id="dwr-av" style="width:38px;height:38px;font-size:13px;border-radius:10px;">RA</div>
+        <div>
+          <div style="font-weight:700;font-size:16px;letter-spacing:-0.02em;" id="dwr-name">Rajesh Anandan</div>
+          <div style="font-size:12.5px;color:var(--ink-3);" id="dwr-role">Co-Founder · Team-X AI · ultranauts.co</div>
         </div>
       </div>
+      <div class="row gap-sm">
+        <span class="tag orange" id="dwr-stage"><span class="dot"></span> Contacted</span>
+        <button class="btn btn-sm" id="dwr-flow-btn" onclick="toggleFlow()">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>
+          Outreach flow
+        </button>
+        <button class="btn btn-sm btn-ghost"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="5" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="12" cy="19" r="1"/></svg></button>
+        <button class="drawer-close" onclick="closeDrawer()" aria-label="Close">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+    </div>
 
-      <!-- Conversation -->
-      <div class="card section">
-        <div class="card-head">
-          <div class="row">
-            <div class="avatar" style="width:36px;height:36px;font-size:13px;">RA</div>
-            <div>
-              <h3>Rajesh Anandan</h3>
-              <div class="sub">Co-Founder · Team-X AI · ultranauts.co</div>
-            </div>
+    <div class="drawer-body">
+      <!-- Conversation thread -->
+      <div class="drawer-conv">
+        <div class="typing" id="typing-1"><span class="dot"></span><span class="dot"></span><span class="dot"></span></div>
+        <div class="ev">
+          <div class="ev-head">
+            <div class="ev-ico email"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2"><path d="M4 4h16v16H4zM4 8l8 5 8-5"/></svg></div>
+            <strong style="color:var(--ink);font-size:13px;">Email sent</strong>
+            <span class="tag green">Sent</span>
+            <span class="tag orange">Pipelyt</span>
+            <span style="margin-left:auto;">Yesterday · 14:32</span>
           </div>
-          <div class="row gap-sm">
-            <span class="tag orange"><span class="dot"></span> Contacted</span>
-            <button class="btn btn-icon btn-ghost"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="5" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="12" cy="19" r="1"/></svg></button>
+          <div class="ev-body">
+            <div class="t">Automating growth for Team-X AI</div>
+            <p>As Co-Founder at Team-X AI, you're likely focused on scaling efficiently and driving growth without getting bogged down in manual processes. Many leaders find that creating consistent social content, discovering qualified leads, and crafting personalized outreach…</p>
+            <a class="ev-expand">Expand thread →</a>
           </div>
         </div>
 
-        <div class="card-body">
-          <div class="col" style="gap:16px;">
-            <div>
-              <div class="row gap-sm" style="margin-bottom:8px;">
-                <span class="marker orange">✉</span>
-                <div style="flex:1;">
-                  <div class="row gap-sm"><strong style="font-size:13px;">Email sent</strong><span class="tag green">Sent</span><span class="tag">Pipelyt</span></div>
-                  <div class="mute2" style="font-size:11.5px;">Yesterday · 14:32</div>
-                </div>
-              </div>
-              <div class="card" style="background:var(--paper-2);border-left:3px solid var(--orange);">
-                <div style="font-weight:600;font-size:14px;margin-bottom:8px;">Automating growth for Team-X AI</div>
-                <p class="muted" style="font-size:13.5px;line-height:1.6;margin:0;">As Co-Founder at Team-X AI, you're likely focused on scaling efficiently and driving growth without getting bogged down in manual processes. Many leaders find that creating consistent social content, discovering qualified leads, and crafting personalized outreach…</p>
-                <a style="font-size:12.5px;color:var(--orange);text-decoration:none;display:inline-block;margin-top:8px;font-weight:500;">Expand thread →</a>
-              </div>
-            </div>
+        <div class="typing" id="typing-2"><span class="dot"></span><span class="dot"></span><span class="dot"></span></div>
+        <div class="ev">
+          <div class="ev-head">
+            <div class="ev-ico linked"><svg width="13" height="13" viewBox="0 0 24 24" fill="white"><path d="M19 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V5a2 2 0 0 0-2-2zM8.5 18H6V10h2.5v8zM7.25 9a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3zM18 18h-2.5v-4.5c0-1-.5-1.5-1.25-1.5s-1.25.5-1.25 1.5V18H10.5v-8H13v1c.5-.75 1.5-1.25 2.5-1.25 1.75 0 2.5 1.25 2.5 3V18z"/></svg></div>
+            <strong style="color:var(--ink);font-size:13px;">LinkedIn message</strong>
+            <span class="tag">Generated</span>
+            <span style="margin-left:auto;">19h ago</span>
+          </div>
+          <div class="ev-body b">
+            <p>Rajesh, impressive growth at Team-X AI.</p>
+            <p>Curious how you're currently handling social content and lead outreach. Pipelyt helps automate that for AI startups.</p>
+            <p>Mind if I send over a quick 2-min demo video?</p>
+          </div>
+        </div>
 
-            <div>
-              <div class="row gap-sm" style="margin-bottom:8px;">
-                <span class="marker blue">in</span>
-                <div style="flex:1;">
-                  <div class="row gap-sm"><strong style="font-size:13px;">LinkedIn message</strong><span class="tag">Generated</span></div>
-                  <div class="mute2" style="font-size:11.5px;">19h ago</div>
-                </div>
-              </div>
-              <div class="card" style="background:var(--paper-2);border-left:3px solid var(--blue);">
-                <p class="muted" style="font-size:13.5px;line-height:1.7;margin:0;">
-                  Rajesh, impressive growth at Team-X AI.<br><br>
-                  Curious how you're currently handling social content and lead outreach. Pipelyt helps automate that for AI startups.<br><br>
-                  Mind if I send over a quick 2-min demo video?
-                </p>
-              </div>
+        <!-- Reply composer -->
+        <div class="composer" id="dwr-composer" style="border-top:1px solid var(--line);padding-top:14px;margin-top:8px;">
+          <textarea class="input" rows="3" placeholder="Write a follow-up…"></textarea>
+          <div class="between mt-4">
+            <div class="row gap-sm">
+              <button class="btn btn-sm">✨ AI draft</button>
+              <button class="btn btn-sm btn-ghost">📎 Attach</button>
             </div>
-
-            <div style="border-top:1px solid var(--line);padding-top:14px;">
-              <textarea class="input" rows="3" placeholder="Write a follow-up…"></textarea>
-              <div class="between mt-4">
-                <div class="row gap-sm">
-                  <button class="btn btn-sm">✨ AI draft</button>
-                  <button class="btn btn-sm btn-ghost">📎 Attach</button>
-                </div>
-                <div class="row gap-sm">
-                  <button class="btn btn-sm">Save draft</button>
-                  <button class="btn btn-sm btn-orange">Send →</button>
-                </div>
-              </div>
+            <div class="row gap-sm">
+              <button class="btn btn-sm">Save draft</button>
+              <button class="btn btn-sm btn-orange">Send →</button>
             </div>
           </div>
         </div>
       </div>
 
       <!-- Outreach flow -->
-      <div class="card section">
-        <div class="card-head">
-          <h3>Outreach flow</h3>
+      <div class="drawer-flow">
+        <h3 style="margin:0 0 14px;font-size:14.5px;font-weight:600;">Outreach flow</h3>
+
+        <div class="tabs" style="width:100%;margin-bottom:14px;display:flex;">
+          <button class="tab active" style="flex:1;">✉ Email</button>
+          <button class="tab" style="flex:1;">in LinkedIn</button>
         </div>
-        <div class="card-body">
-          <div class="tabs" style="width:100%;margin-bottom:16px;">
-            <button class="tab active" style="flex:1;">✉ Email</button>
-            <button class="tab" style="flex:1;">in LinkedIn</button>
-          </div>
 
-          <div class="col" style="position:relative;gap:0;">
-            <div class="row" style="padding:10px 0;position:relative;">
-              <div style="position:absolute;left:13px;top:36px;bottom:0;width:1.5px;background:var(--orange);"></div>
-              <span class="marker orange">1</span>
-              <div style="flex:1;"><div style="font-weight:500;font-size:13px;">Lead discovered</div><div class="mute2" style="font-size:11.5px;">1d ago</div></div>
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--green)" stroke-width="2.5"><circle cx="12" cy="12" r="10" fill="var(--green-soft)"/><path d="m9 12 2 2 4-4"/></svg>
-            </div>
-            <div class="row" style="padding:10px 0;position:relative;">
-              <div style="position:absolute;left:13px;top:36px;bottom:0;width:1.5px;background:var(--orange);"></div>
-              <span class="marker orange">2</span>
-              <div style="flex:1;"><div style="font-weight:500;font-size:13px;">Initial email</div><div class="mute2" style="font-size:11.5px;">1d ago</div></div>
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--green)" stroke-width="2.5"><circle cx="12" cy="12" r="10" fill="var(--green-soft)"/><path d="m9 12 2 2 4-4"/></svg>
-            </div>
-            <div class="row" style="padding:10px 0;position:relative;">
-              <div style="position:absolute;left:13px;top:36px;bottom:0;width:0;border-left:1.5px dashed var(--line-2);"></div>
-              <span class="marker">3</span>
-              <div style="flex:1;"><div style="font-weight:500;font-size:13px;color:var(--ink-3);">Follow-up #1</div><div class="mute2" style="font-size:11.5px;">in 2 days</div></div>
-            </div>
-            <div class="row" style="padding:10px 0;position:relative;">
-              <div style="position:absolute;left:13px;top:36px;bottom:0;width:0;border-left:1.5px dashed var(--line-2);"></div>
-              <span class="marker">4</span>
-              <div style="flex:1;"><div style="font-weight:500;font-size:13px;color:var(--ink-3);">Follow-up #2</div><div class="mute2" style="font-size:11.5px;">queued</div></div>
-            </div>
-            <div class="row" style="padding:10px 0;position:relative;">
-              <div style="position:absolute;left:13px;top:36px;bottom:0;width:0;border-left:1.5px dashed var(--line-2);"></div>
-              <span class="marker">5</span>
-              <div style="flex:1;"><div style="font-weight:500;font-size:13px;color:var(--ink-3);">Voice call</div><div class="mute2" style="font-size:11.5px;">if no reply</div></div>
-            </div>
-            <div class="row" style="padding:10px 0;position:relative;">
-              <div style="position:absolute;left:13px;top:36px;bottom:0;width:0;border-left:1.5px dashed var(--line-2);"></div>
-              <span class="marker">6</span>
-              <div style="flex:1;"><div style="font-weight:500;font-size:13px;color:var(--ink-3);">Reply</div><div class="mute2" style="font-size:11.5px;">awaiting</div></div>
-            </div>
-            <div class="row" style="padding:10px 0;">
-              <span class="marker">7</span>
-              <div style="flex:1;"><div style="font-weight:500;font-size:13px;color:var(--ink-3);">Demo booked</div><div class="mute2" style="font-size:11.5px;">goal</div></div>
-            </div>
+        <div class="pipe">
+          <div class="pipe-step done">
+            <div class="gem">1</div>
+            <div class="lab">Lead discovered</div>
+            <span class="when">1d ago</span>
+            <svg class="check" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M20 6 9 17l-5-5"/></svg>
           </div>
+          <div class="pipe-step done">
+            <div class="gem">2</div>
+            <div class="lab">Initial email</div>
+            <span class="when">1d ago</span>
+            <svg class="check" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M20 6 9 17l-5-5"/></svg>
+          </div>
+          <div class="pipe-step now">
+            <div class="gem">3</div>
+            <div class="lab">Follow-up #1</div>
+            <span class="when">in 2 days</span>
+          </div>
+          <div class="pipe-step">
+            <div class="gem">4</div>
+            <div class="lab">Follow-up #2</div>
+            <span class="when">queued</span>
+          </div>
+          <div class="pipe-step">
+            <div class="gem">5</div>
+            <div class="lab">Voice call</div>
+            <span class="when">if no reply</span>
+          </div>
+          <div class="pipe-step">
+            <div class="gem">6</div>
+            <div class="lab">Reply</div>
+            <span class="when">awaiting</span>
+          </div>
+          <div class="pipe-step">
+            <div class="gem">7</div>
+            <div class="lab">Demo booked</div>
+            <span class="when">goal</span>
+          </div>
+        </div>
 
-          <div class="row mt-4" style="justify-content:space-around;padding-top:14px;border-top:1px solid var(--line);">
-            <div style="text-align:center;"><div style="font-size:20px;font-weight:600;color:var(--orange);">1</div><div class="mute2" style="font-size:11px;">Sent</div></div>
-            <div style="text-align:center;"><div style="font-size:20px;font-weight:600;color:var(--green);">0</div><div class="mute2" style="font-size:11px;">Replied</div></div>
-            <div style="text-align:center;"><div style="font-size:20px;font-weight:600;color:var(--ink-3);">0</div><div class="mute2" style="font-size:11px;">Booked</div></div>
-          </div>
+        <div class="stat-trio">
+          <div class="mini s"><div class="v">1</div><div class="l">Sent</div></div>
+          <div class="mini r"><div class="v">0</div><div class="l">Replied</div></div>
+          <div class="mini"><div class="v">0</div><div class="l">Booked</div></div>
         </div>
       </div>
     </div>
+  </aside>
 
-  </main>
 </div>
 <script src="_shell.js"></script>
+<script>
+  function toggleFlow() {
+    const body = document.querySelector('.drawer-body');
+    const btn  = document.getElementById('dwr-flow-btn');
+    const on = body.classList.toggle('with-flow');
+    btn.classList.toggle('btn-orange', on);
+  }
+  function openDrawer(card) {
+    const dwr = document.getElementById('dwr');
+    const bg  = document.getElementById('dbg');
+    // start with outreach flow hidden every time the drawer opens
+    document.querySelector('.drawer-body').classList.remove('with-flow');
+    document.getElementById('dwr-flow-btn').classList.remove('btn-orange');
+    if (card) {
+      const name = card.querySelector('.kcard-name')?.textContent || 'Lead';
+      const role = card.querySelector('.kcard-role')?.textContent || '';
+      const av   = card.querySelector('.kav');
+      document.getElementById('dwr-name').textContent = name;
+      document.getElementById('dwr-role').textContent = role;
+      const target = document.getElementById('dwr-av');
+      target.textContent = av?.textContent.trim() || 'RA';
+      target.className = (av?.className || 'kav o') + ' ';
+      target.style.cssText = 'width:38px;height:38px;font-size:13px;border-radius:10px;';
+      // Stage tag
+      const stage = card.closest('.kcol')?.querySelector('h4')?.textContent || 'Contacted';
+      const stageEl = document.getElementById('dwr-stage');
+      const stageClass = card.classList.contains('s-new') ? '' :
+                        card.classList.contains('s-engaged') ? 'purple' :
+                        card.classList.contains('s-replied') ? 'green' :
+                        card.classList.contains('s-demo') ? 'pink' : 'orange';
+      stageEl.className = 'tag ' + stageClass;
+      stageEl.innerHTML = '<span class="dot"></span> ' + stage;
+    }
+    bg.classList.add('open');
+    dwr.classList.add('open');
+    document.body.style.overflow = 'hidden';
+    sequentialReveal();
+  }
+
+  let revealTimers = [];
+  function sequentialReveal() {
+    // reset everything
+    revealTimers.forEach(t => clearTimeout(t));
+    revealTimers = [];
+    const evs = document.querySelectorAll('.drawer-conv .ev');
+    const typings = document.querySelectorAll('.drawer-conv .typing');
+    const composer = document.getElementById('dwr-composer');
+    evs.forEach(e => e.classList.remove('show'));
+    typings.forEach(t => t.classList.remove('show'));
+    composer.classList.remove('show');
+
+    // sequence: typing-1 → ev-1 → typing-2 → ev-2 → composer
+    const steps = [
+      { t: 300,  fn: () => typings[0]?.classList.add('show') },
+      { t: 950,  fn: () => { typings[0]?.classList.remove('show'); evs[0]?.classList.add('show'); } },
+      { t: 1500, fn: () => typings[1]?.classList.add('show') },
+      { t: 2150, fn: () => { typings[1]?.classList.remove('show'); evs[1]?.classList.add('show'); } },
+      { t: 2700, fn: () => composer.classList.add('show') },
+    ];
+    steps.forEach(s => revealTimers.push(setTimeout(s.fn, s.t)));
+  }
+  function closeDrawer() {
+    document.getElementById('dbg').classList.remove('open');
+    document.getElementById('dwr').classList.remove('open');
+    document.body.style.overflow = '';
+  }
+  document.querySelectorAll('.kcard').forEach(c => c.addEventListener('click', () => openDrawer(c)));
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') closeDrawer(); });
+
+  // View tab switcher: Board / List / Timeline
+  document.querySelectorAll('#gtm-view-tabs .tab').forEach(t => {
+    t.addEventListener('click', () => {
+      document.querySelectorAll('#gtm-view-tabs .tab').forEach(x => x.classList.remove('active'));
+      t.classList.add('active');
+      const v = t.dataset.view;
+      document.getElementById('view-board').style.display    = v === 'board'    ? 'block' : 'none';
+      document.getElementById('view-list').style.display     = v === 'list'     ? 'block' : 'none';
+      document.getElementById('view-timeline').style.display = v === 'timeline' ? 'block' : 'none';
+    });
+  });
+</script>
 </body></html>
