@@ -3,181 +3,325 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Reports · Nexus</title>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;500;600;700;800&family=Geist+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="styles.css">
 <style>
-  /* ===== Hero — next digest banner ===== */
-  .rep-hero {
-    background: linear-gradient(135deg, #fef0e6 0%, #fff8f1 50%, #f4f6fb 100%);
-    border: 1px solid var(--orange-tint);
-    border-radius: 14px;
-    padding: 16px 22px;
-    display: grid; grid-template-columns: 1fr auto auto; gap: 18px;
-    align-items: center;
-    position: relative; overflow: hidden;
+  /* ===== Editorial dateline header ===== */
+  .dateline {
+    display: flex; align-items: center; gap: 14px;
+    padding: 8px 0;
+    border-top: 2px solid var(--ink);
+    border-bottom: 1px solid var(--ink);
+    margin-bottom: 24px;
+    font-family: var(--mono); font-size: 11px;
+    text-transform: uppercase; letter-spacing: 0.08em;
+    color: var(--ink-2); font-weight: 600;
   }
-  .rep-hero::before {
-    content:''; position:absolute; right:-30px; top:-30px;
-    width:140px; height:140px; border-radius:50%;
-    background: radial-gradient(circle, rgba(249,115,22,0.18), transparent 70%);
+  .dateline span { display: inline-flex; align-items: center; gap: 6px; }
+  .dateline .dot {
+    width: 5px; height: 5px; border-radius: 50%;
+    background: var(--orange);
+    animation: dt-pulse 2s ease-in-out infinite;
   }
-  .rep-hero .lab { font-family: var(--mono); font-size: 11px; font-weight: 700; color: var(--orange-deep); text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 6px; }
-  .rep-hero h2 { margin: 0; font-size: 22px; font-weight: 700; letter-spacing: -0.025em; }
-  .rep-hero .sub { font-size: 12.5px; color: var(--ink-2); margin-top: 3px; }
-  .rep-hero .countdown {
-    background: white; border: 1px solid var(--orange-tint);
-    border-radius: 10px; padding: 8px 14px;
-    text-align: center; font-variant-numeric: tabular-nums;
-  }
-  .rep-hero .countdown .ts { font-size: 22px; font-weight: 800; color: var(--orange-deep); line-height: 1; }
-  .rep-hero .countdown .tl { font-size: 10px; color: var(--ink-3); font-family: var(--mono); margin-top: 3px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.06em; }
+  @keyframes dt-pulse { 0%,100%{opacity:1;} 50%{opacity:0.4;} }
+  .dateline .vol { color: var(--ink-3); }
+  .dateline .stat { margin-left: auto; display: inline-flex; gap: 18px; }
+  .dateline .stat b { color: var(--ink); font-weight: 700; font-family: var(--mono); }
 
-  /* ===== Subscriptions inbox-style cards ===== */
-  .sub-grid {
-    display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px;
-    margin-top: 14px;
+  /* ===== Issue preview (the hero) ===== */
+  .issue-grid { display: grid; grid-template-columns: 1fr 280px; gap: 14px; align-items: start; }
+
+  .issue {
+    background: var(--paper);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    overflow: hidden;
+    box-shadow: 0 14px 36px -18px rgba(10,10,15,0.18);
+    position: relative;
   }
-  .mail-card {
+  .issue-banner {
+    background: linear-gradient(135deg, var(--orange) 0%, #f97316 100%);
+    color: white;
+    padding: 14px 24px;
+    display: flex; align-items: center; justify-content: space-between;
+    font-family: var(--mono); font-size: 11px;
+    text-transform: uppercase; letter-spacing: 0.08em;
+    font-weight: 700;
+  }
+  .issue-banner .when {
+    background: rgba(255,255,255,0.18);
+    padding: 3px 10px;
+    border-radius: 999px;
+    font-family: var(--mono); letter-spacing: 0.04em;
+  }
+  .issue-body { padding: 28px 32px 32px; }
+  .issue-sub {
+    font-family: var(--mono); font-size: 11px;
+    color: var(--ink-3); font-weight: 600;
+    text-transform: uppercase; letter-spacing: 0.08em;
+    margin-bottom: 10px;
+  }
+  .issue-headline {
+    font-family: var(--serif); font-weight: 400;
+    font-size: 44px; line-height: 1.05;
+    letter-spacing: -0.03em;
+    color: var(--ink); margin: 0 0 14px;
+  }
+  .issue-headline em { font-style: italic; color: var(--orange); }
+  .issue-lead {
+    font-family: var(--serif); font-style: italic;
+    font-size: 17px; line-height: 1.55;
+    color: var(--ink-2);
+    margin: 0 0 20px;
+    max-width: 640px;
+  }
+  .issue-divider {
+    height: 1px;
+    background: repeating-linear-gradient(90deg, var(--line) 0 6px, transparent 6px 10px);
+    margin: 20px 0;
+  }
+
+  /* The actual body of the digest — small content blocks like a real email */
+  .digest-section { margin-bottom: 20px; }
+  .digest-section h4 {
+    font-family: var(--mono); font-size: 11px; color: var(--ink-3);
+    text-transform: uppercase; letter-spacing: 0.08em; font-weight: 700;
+    margin: 0 0 10px;
+    padding-bottom: 6px;
+    border-bottom: 1px solid var(--line);
+  }
+  .num-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
+  .num-cell .nlab {
+    font-size: 11.5px; color: var(--ink-3); margin-bottom: 4px;
+  }
+  .num-cell .nv {
+    font-family: var(--serif); font-weight: 400;
+    font-size: 32px; line-height: 1; letter-spacing: -0.025em;
+    color: var(--ink);
+    font-variant-numeric: tabular-nums;
+  }
+  .num-cell .nv em { font-style: italic; color: var(--orange); }
+  .num-cell .nv.green { color: var(--green); }
+  .num-cell .nd {
+    font-family: var(--mono); font-size: 10.5px;
+    margin-top: 4px;
+    color: var(--green); font-weight: 600;
+  }
+
+  .h-list { list-style: none; padding: 0; margin: 0; }
+  .h-list li {
+    display: flex; align-items: flex-start; gap: 11px;
+    padding: 10px 0;
+    border-bottom: 1px solid var(--line);
+    font-size: 13.5px;
+  }
+  .h-list li:last-child { border-bottom: none; }
+  .h-list li .ix {
+    width: 22px; height: 22px;
+    border-radius: 50%;
+    background: var(--ink); color: white;
+    font-family: var(--mono); font-size: 10.5px; font-weight: 700;
+    display: grid; place-items: center;
+    flex-shrink: 0; margin-top: 1px;
+  }
+  .h-list li .ix.win { background: var(--green); }
+  .h-list li .ix.warn { background: var(--orange); }
+  .h-list li .ix.stall { background: var(--slate); }
+  .h-list li .ht b { font-weight: 700; }
+  .h-list li .ht .meta { display: block; font-size: 11.5px; color: var(--ink-3); margin-top: 2px; font-family: var(--mono); }
+
+  .ai-callout {
+    background: var(--ink); color: white;
+    border-radius: 10px;
+    padding: 14px 18px;
+    display: flex; gap: 12px;
+    align-items: flex-start;
+    margin-top: 16px;
+  }
+  .ai-callout .ai-ico {
+    width: 26px; height: 26px; border-radius: 7px;
+    background: var(--orange);
+    display: grid; place-items: center;
+    flex-shrink: 0;
+  }
+  .ai-callout .ai-body { font-size: 13px; line-height: 1.55; }
+  .ai-callout .ai-body b { font-weight: 700; }
+  .ai-callout .ai-body em { font-style: italic; color: #fbbf24; }
+
+  .issue-footer {
+    padding: 14px 32px 18px;
+    border-top: 1px solid var(--line);
+    background: var(--paper-2);
+    display: flex; align-items: center; gap: 12px;
+    flex-wrap: wrap;
+  }
+  .issue-footer .from {
+    font-family: var(--mono); font-size: 11px;
+    color: var(--ink-3);
+  }
+  .issue-footer .from b { color: var(--ink); font-weight: 700; }
+  .issue-footer .actions { margin-left: auto; display: flex; gap: 8px; }
+  .issue-btn {
+    padding: 7px 12px;
+    border-radius: 7px;
+    border: 1px solid var(--line-2);
+    background: var(--paper); color: var(--ink);
+    font-family: var(--sans); font-size: 12.5px; font-weight: 600;
+    cursor: pointer;
+    display: inline-flex; align-items: center; gap: 6px;
+    transition: background 120ms;
+  }
+  .issue-btn:hover { background: var(--paper-3); }
+  .issue-btn.primary { background: var(--orange); color: white; border-color: var(--orange); }
+  .issue-btn.primary:hover { background: var(--orange-deep); }
+
+  /* ===== Right sidebar — channels + archive ===== */
+  .side-card {
     background: var(--paper);
     border: 1px solid var(--line);
     border-radius: 12px;
-    padding: 0; overflow: hidden;
-    cursor: pointer;
-    transition: border-color 140ms, transform 140ms, box-shadow 140ms;
-    display: flex; flex-direction: column;
+    overflow: hidden;
+    margin-bottom: 12px;
   }
-  .mail-card:hover { transform: translateY(-2px); box-shadow: var(--shadow-md); border-color: var(--line-2); }
-  .mail-head {
-    display: flex; align-items: center; gap: 10px;
-    padding: 12px 14px;
+  .side-card .sc-head {
+    padding: 11px 14px;
     border-bottom: 1px solid var(--line);
+    background: var(--paper-2);
+    display: flex; align-items: center; justify-content: space-between;
   }
-  .mail-ico {
-    width: 32px; height: 32px; border-radius: 8px;
+  .side-card .sc-head h4 {
+    margin: 0; font-size: 13px; font-weight: 700; color: var(--ink);
+    letter-spacing: -0.01em;
+  }
+  .side-card .sc-head .sc-sub {
+    font-family: var(--mono); font-size: 10.5px; color: var(--ink-3); font-weight: 600;
+    margin-top: 2px;
+  }
+
+  /* Channel rows */
+  .channel {
+    padding: 11px 14px;
+    border-bottom: 1px solid var(--line);
+    display: flex; align-items: center; gap: 11px;
+    cursor: pointer;
+    transition: background 120ms;
+  }
+  .channel:hover { background: var(--paper-2); }
+  .channel:last-child { border-bottom: none; }
+  .channel.live { border-left: 3px solid var(--green); padding-left: 11px; }
+  .channel .ci {
+    width: 28px; height: 28px; border-radius: 7px;
     display: grid; place-items: center; color: white;
     flex-shrink: 0;
   }
-  .mail-ico.o { background: var(--grad-orange); }
-  .mail-ico.b { background: var(--grad-blue); }
-  .mail-ico.g { background: var(--grad-green); }
-  .mail-from { flex: 1; min-width: 0; }
-  .mail-from .name { font-weight: 700; font-size: 13px; }
-  .mail-from .when { font-family: var(--mono); font-size: 10.5px; color: var(--ink-3); margin-top: 1px; }
-  .mail-status {
-    display: inline-flex; align-items: center; gap: 4px;
-    padding: 1px 7px; border-radius: 4px;
-    font-size: 10.5px; font-weight: 700;
-    background: var(--green-soft); color: var(--green);
-    text-transform: uppercase; letter-spacing: 0.04em;
+  .channel .ci.daily   { background: var(--orange); }
+  .channel .ci.weekly  { background: var(--slate); }
+  .channel .ci.export  { background: var(--green); }
+  .channel .info { flex: 1; min-width: 0; }
+  .channel .info .n {
+    font-weight: 700; font-size: 13px; color: var(--ink);
+    display: flex; align-items: center; gap: 6px;
   }
-  .mail-status .dot { width: 5px; height: 5px; border-radius: 50%; background: currentColor; animation: pulse 2s ease-in-out infinite; }
-  @keyframes pulse { 0%,100%{opacity:1;} 50%{opacity:0.4;} }
+  .channel .info .n .live-dot {
+    width: 6px; height: 6px; border-radius: 50%;
+    background: var(--green);
+    box-shadow: 0 0 0 2px rgba(21,128,61,0.18);
+  }
+  .channel .info .c {
+    font-family: var(--mono); font-size: 10.5px; color: var(--ink-3);
+    margin-top: 2px;
+  }
+  .channel .toggle {
+    width: 32px; height: 18px; border-radius: 999px;
+    background: var(--green); position: relative;
+    cursor: pointer; flex-shrink: 0;
+  }
+  .channel .toggle::after {
+    content: ''; position: absolute;
+    top: 2px; right: 2px;
+    width: 14px; height: 14px; border-radius: 50%;
+    background: white;
+    box-shadow: 0 1px 2px rgba(10,10,15,0.15);
+  }
+  .channel .toggle.off { background: var(--paper-3); }
+  .channel .toggle.off::after { left: 2px; right: auto; }
 
-  .mail-body { padding: 14px; flex: 1; display: flex; flex-direction: column; }
-  .mail-subj { font-size: 14.5px; font-weight: 700; line-height: 1.25; letter-spacing: -0.015em; margin-bottom: 6px; }
-  .mail-prev { font-size: 12px; color: var(--ink-3); line-height: 1.5; flex: 1; }
-  .mail-prev strong { color: var(--ink); font-weight: 600; }
-  .mail-meta { display: flex; gap: 14px; margin-top: 12px; padding-top: 10px; border-top: 1px dashed var(--line-2); font-size: 11.5px; color: var(--ink-3); }
-  .mail-meta b { color: var(--ink); font-weight: 700; font-variant-numeric: tabular-nums; }
-
-  .mail-foot {
-    padding: 10px 14px;
-    background: var(--paper-2);
-    border-top: 1px solid var(--line);
-    display: flex; align-items: center; justify-content: space-between;
-  }
-  .mail-foot .recip { display: flex; align-items: center; gap: -6px; }
-  .mail-foot .recip .av {
-    width: 22px; height: 22px; border-radius: 50%;
-    color: white; font-weight: 700; font-size: 9.5px;
-    display: grid; place-items: center;
-    border: 2px solid var(--paper-2);
-    margin-left: -6px;
-  }
-  .mail-foot .recip .av:first-child { margin-left: 0; }
-  .mail-foot .recip .more {
-    width: 22px; height: 22px; border-radius: 50%;
-    background: var(--paper); color: var(--ink-3);
-    border: 2px solid var(--paper-2);
-    font-size: 10px; font-weight: 700;
-    display: grid; place-items: center;
-    margin-left: -6px;
-  }
-
-  /* Export card variant — different chrome */
-  .mail-card.export {
-    background: linear-gradient(135deg, #fafbff, #fff);
-  }
-
-  /* ===== Big snapshot section ===== */
-  .snap-card {
-    background: var(--paper); border: 1px solid var(--line);
-    border-radius: 14px; padding: 0;
-    margin-top: 14px; overflow: hidden;
-    box-shadow: var(--shadow-xs);
-  }
-  .snap-head {
-    padding: 14px 18px;
+  /* Archive rows */
+  .arch-row {
+    display: grid; grid-template-columns: 38px 1fr auto;
+    gap: 11px;
+    padding: 9px 14px;
     border-bottom: 1px solid var(--line);
-    background: var(--paper-2);
-    display: flex; align-items: center; justify-content: space-between;
-  }
-  .snap-head h3 { margin: 0; font-size: 15px; font-weight: 700; letter-spacing: -0.015em; }
-  .snap-head .sub { font-size: 12px; color: var(--ink-3); margin-top: 2px; }
-
-  /* Snapshot metric tiles — gradient backgrounds */
-  .snap-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0; }
-  .snap-tile {
-    padding: 18px 18px;
-    border-right: 1px solid var(--line);
-    position: relative;
-  }
-  .snap-tile:last-child { border-right: none; }
-  .snap-tile .lab { font-size: 10.5px; color: var(--ink-3); font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 8px; }
-  .snap-tile .num { font-size: 28px; font-weight: 800; letter-spacing: -0.03em; line-height: 1; font-variant-numeric: tabular-nums; }
-  .snap-tile .num .u { font-size: 14px; color: var(--ink-3); font-weight: 500; margin-left: 2px; }
-  .snap-tile .dlt { font-size: 11.5px; font-weight: 600; padding: 2px 7px; border-radius: 5px; background: var(--green-soft); color: var(--green); display: inline-flex; align-items: center; gap: 4px; margin-top: 8px; }
-  .snap-tile.x .lab { color: var(--orange-deep); }
-  .snap-tile.x { background: linear-gradient(135deg, var(--orange-soft), #fff8f1); }
-  .snap-tile.x .num { color: var(--orange-deep); }
-
-  .snap-chart-wrap { padding: 18px; border-top: 1px solid var(--line); }
-
-  /* ===== Past reports timeline ===== */
-  .past-card {
-    background: var(--paper); border: 1px solid var(--line);
-    border-radius: 14px; padding: 0; margin-top: 14px;
-    box-shadow: var(--shadow-xs); overflow: hidden;
-  }
-  .past-rail { padding: 0; }
-  .past-day {
-    padding: 12px 18px;
-    border-bottom: 1px solid var(--line);
-    display: grid; grid-template-columns: 80px 1fr auto; gap: 14px;
     align-items: center;
+    text-decoration: none; color: inherit;
     transition: background 120ms;
+    cursor: pointer;
   }
-  .past-day:last-child { border-bottom: none; }
-  .past-day:hover { background: var(--paper-2); }
-  .past-date {
+  .arch-row:hover { background: var(--paper-2); }
+  .arch-row:last-child { border-bottom: none; }
+  .arch-date {
     text-align: center;
-    padding: 6px 8px;
-    background: var(--paper-2); border: 1px solid var(--line);
-    border-radius: 8px;
+    background: var(--paper-2); border-radius: 6px;
+    padding: 4px 0;
   }
-  .past-date .m { font-size: 10px; font-family: var(--mono); color: var(--ink-3); font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; }
-  .past-date .d { font-size: 18px; font-weight: 800; letter-spacing: -0.02em; line-height: 1.1; font-variant-numeric: tabular-nums; }
-  .past-info .top { display: flex; align-items: center; gap: 8px; margin-bottom: 3px; }
-  .past-info .top .badge {
-    font-size: 11px; font-weight: 700; padding: 1px 8px; border-radius: 4px;
+  .arch-date .am { font-family: var(--mono); font-size: 9px; color: var(--ink-3); font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; }
+  .arch-date .ad { font-family: var(--serif); font-weight: 400; font-size: 16px; line-height: 1; letter-spacing: -0.02em; }
+  .arch-info { min-width: 0; }
+  .arch-info .at {
+    font-weight: 600; font-size: 12.5px;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .arch-info .ah {
+    font-family: var(--mono); font-size: 10.5px; color: var(--ink-3);
+    margin-top: 2px;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .arch-row .arch-badge {
+    padding: 1px 6px; border-radius: 4px;
+    font-family: var(--mono); font-size: 9.5px; font-weight: 700;
     text-transform: uppercase; letter-spacing: 0.04em;
   }
-  .past-info .top .badge.w { background: var(--orange-soft); color: var(--orange-deep); }
-  .past-info .top .badge.d { background: var(--blue-soft); color: var(--blue); }
-  .past-info .top .title { font-weight: 600; font-size: 13.5px; }
-  .past-info .bot { font-size: 12px; color: var(--ink-3); }
-  .past-info .bot b { color: var(--ink); font-weight: 700; }
-  .past-actions { display: flex; gap: 6px; flex-shrink: 0; }
+  .arch-row .arch-badge.w { background: var(--orange-soft); color: var(--orange-deep); }
+  .arch-row .arch-badge.d { background: var(--paper-2); color: var(--ink-2); }
+
+  /* ===== Subscribers footer card ===== */
+  .subs {
+    background: var(--paper);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: 14px 18px;
+    margin-top: 14px;
+    display: flex; align-items: center; gap: 14px;
+  }
+  .subs .label {
+    font-family: var(--mono); font-size: 11px; color: var(--ink-3);
+    text-transform: uppercase; letter-spacing: 0.06em; font-weight: 700;
+  }
+  .subs .stack { display: flex; align-items: center; }
+  .subs .stack .av {
+    width: 28px; height: 28px; border-radius: 50%;
+    color: white; font-weight: 700; font-size: 10px;
+    display: grid; place-items: center;
+    border: 2px solid var(--paper);
+    margin-left: -8px;
+  }
+  .subs .stack .av:first-child { margin-left: 0; }
+  .subs .stack .av.o { background: var(--orange); }
+  .subs .stack .av.t { background: var(--teal); }
+  .subs .stack .av.s { background: var(--slate); }
+  .subs .stack .av.g { background: var(--green); }
+  .subs .name { font-weight: 600; font-size: 13px; }
+  .subs .name b { color: var(--orange); font-weight: 700; }
+  .subs .invite {
+    margin-left: auto;
+    padding: 6px 12px;
+    border: 1px dashed var(--line-2);
+    border-radius: 7px;
+    font-family: var(--sans); font-size: 12px; font-weight: 600; color: var(--ink-2);
+    cursor: pointer;
+    background: transparent;
+  }
+  .subs .invite:hover { border-color: var(--orange); color: var(--orange); }
 </style>
 </head>
 <body data-page="reports">
@@ -194,210 +338,227 @@
     </div>
 
     <div class="page-head">
-      <h1 class="page-title">Reports</h1>
-      <p class="page-sub">Daily and weekly performance digests delivered to your inbox.</p>
+      <h1 class="page-title"><em>Reports</em> & deliveries</h1>
+      <p class="page-sub">Performance digests delivered straight to your inbox — daily before standup, weekly with the AI narrative.</p>
     </div>
 
-    <!-- Hero: next digest banner -->
-    <div class="rep-hero">
-      <div style="position:relative;">
-        <div class="lab">📬 Next delivery</div>
-        <h2>Daily digest · tomorrow 08:00 AM</h2>
-        <div class="sub">3 subscribers · 2 reports active · sent from <strong>nexus@neuzenai.com</strong></div>
-      </div>
-      <div class="countdown">
-        <div class="ts">13<span style="font-size:12px;color:var(--ink-3);">h</span> 42<span style="font-size:12px;color:var(--ink-3);">m</span></div>
-        <div class="tl">until next send</div>
-      </div>
-      <button class="btn btn-orange">Send now →</button>
+    <!-- Editorial dateline -->
+    <div class="dateline">
+      <span><span class="dot"></span>Next delivery in <b style="color:var(--orange);">13h 42m</b></span>
+      <span class="vol">Issue №&nbsp;187 · Vol. 4</span>
+      <span class="stat">
+        <span><b>14</b> delivered this month</span>
+        <span><b>92%</b> open rate</span>
+        <span><b>3</b> subscribers</span>
+      </span>
     </div>
 
-    <!-- Subscriptions as email cards -->
-    <div class="sub-grid">
+    <!-- ===== Hero: Issue preview + sidebar ===== -->
+    <div class="issue-grid">
 
-      <div class="mail-card">
-        <div class="mail-head">
-          <div class="mail-ico o"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2"><path d="M4 4h16v16H4zM4 8l8 5 8-5"/></svg></div>
-          <div class="mail-from">
-            <div class="name">Daily digest</div>
-            <div class="when">08:00 local · Mon–Fri</div>
-          </div>
-          <span class="mail-status"><span class="dot"></span> Live</span>
+      <!-- Issue preview -->
+      <article class="issue">
+        <div class="issue-banner">
+          <span>Daily digest · preview</span>
+          <span class="when">Tomorrow · 08:00 AM</span>
         </div>
-        <div class="mail-body">
-          <div class="mail-subj">Yesterday: 38 new leads, 2 demos booked</div>
-          <div class="mail-prev">Read in <strong>30 seconds</strong> before your morning standup. Includes opens, replies, demos, and any campaigns that stalled or surged overnight.</div>
-          <div class="mail-meta">
-            <span>Opens <b>92%</b></span>
-            <span>Sent <b>184</b></span>
-          </div>
-        </div>
-        <div class="mail-foot">
-          <div class="recip">
-            <span class="av" style="background:var(--grad-orange);">JS</span>
-            <span class="av" style="background:var(--grad-blue);">MR</span>
-            <span class="av" style="background:var(--grad-green);">SK</span>
-          </div>
-          <button class="btn btn-sm">Configure</button>
-        </div>
-      </div>
 
-      <div class="mail-card">
-        <div class="mail-head">
-          <div class="mail-ico b"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg></div>
-          <div class="mail-from">
-            <div class="name">Weekly summary</div>
-            <div class="when">Mondays · 09:00 local</div>
-          </div>
-          <span class="mail-status"><span class="dot"></span> Live</span>
-        </div>
-        <div class="mail-body">
-          <div class="mail-subj">Last week's wins, stalls & WoW trends</div>
-          <div class="mail-prev">Top performing campaigns, problem cadences, and an <strong>AI narrative</strong> explaining what moved the needle. Includes charts and recommendations.</div>
-          <div class="mail-meta">
-            <span>Opens <b>88%</b></span>
-            <span>Sent <b>16</b></span>
-          </div>
-        </div>
-        <div class="mail-foot">
-          <div class="recip">
-            <span class="av" style="background:var(--grad-orange);">JS</span>
-            <span class="av" style="background:var(--grad-purple);">CL</span>
-          </div>
-          <button class="btn btn-sm">Configure</button>
-        </div>
-      </div>
+        <div class="issue-body">
+          <div class="issue-sub">Issue №187 · Tuesday, May 26</div>
+          <h2 class="issue-headline">Yesterday: 38 new leads, <em>2 demos</em> booked.</h2>
+          <p class="issue-lead">Pipelyt's "30-day" subject line moved replies up 2.4×. Spenzo's Variant-A cooled overnight — opens down 6 points. Three threads need your attention this morning.</p>
 
-      <div class="mail-card export">
-        <div class="mail-head">
-          <div class="mail-ico g"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg></div>
-          <div class="mail-from">
-            <div class="name">Custom export</div>
-            <div class="when">On-demand · any range</div>
+          <div class="issue-divider"></div>
+
+          <!-- Numbers block -->
+          <div class="digest-section">
+            <h4>📊 The numbers · yesterday</h4>
+            <div class="num-grid">
+              <div class="num-cell">
+                <div class="nlab">Leads added</div>
+                <div class="nv"><em>+38</em></div>
+                <div class="nd">↑ 14% vs avg</div>
+              </div>
+              <div class="num-cell">
+                <div class="nlab">Emails sent</div>
+                <div class="nv">412</div>
+                <div class="nd">↑ 6%</div>
+              </div>
+              <div class="num-cell">
+                <div class="nlab">Reply rate</div>
+                <div class="nv green">9.4<span style="font-size:14px;color:var(--ink-3);">%</span></div>
+                <div class="nd">↑ 0.3 pts</div>
+              </div>
+              <div class="num-cell">
+                <div class="nlab">Demos booked</div>
+                <div class="nv">2</div>
+                <div class="nd">↑ 1</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Highlights -->
+          <div class="digest-section">
+            <h4>✨ What changed</h4>
+            <ul class="h-list">
+              <li>
+                <span class="ix win">1</span>
+                <div class="ht"><b>Rajesh A. (Team-X AI)</b> opened your follow-up twice in 6 hours — hot signal.<span class="meta">Last activity · 14h ago · Pipelyt cadence</span></div>
+              </li>
+              <li>
+                <span class="ix win">2</span>
+                <div class="ht"><b>Bobby Purnama</b> replied positively to the Suzuki × Spenzo thread.<span class="meta">"Looping in procurement" · 5h ago</span></div>
+              </li>
+              <li>
+                <span class="ix warn">3</span>
+                <div class="ht"><b>Variant-A subject lines</b> on Spenzo cadence dropped 6 points overnight.<span class="meta">Consider pausing or A/B testing alternates</span></div>
+              </li>
+              <li>
+                <span class="ix stall">4</span>
+                <div class="ht"><b>4 leads</b> went stale (≥3 attempts, no reply).<span class="meta">Auto-pause kicks in tomorrow morning</span></div>
+              </li>
+            </ul>
+          </div>
+
+          <!-- AI narrative -->
+          <div class="ai-callout">
+            <div class="ai-ico">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.4"><path d="M13 2L3 14h7l-1 8 10-12h-7l1-8z"/></svg>
+            </div>
+            <div class="ai-body">
+              <b>The narrative:</b> Pipelyt is outpacing Spenzo by 3.1× on reply rate this week. Subject lines mentioning <em>"30 days"</em> are the breakout pattern — they spike replies 2.4×. Consider scaling Variant-B across the Spenzo cadence too.
+            </div>
           </div>
         </div>
-        <div class="mail-body">
-          <div class="mail-subj">Build & download a one-off report</div>
-          <div class="mail-prev">Pick a date range, pick a slice (campaign, intent, lead source). Get <strong>per-lead detail</strong> as CSV or PDF — no scheduling needed.</div>
-          <div class="mail-meta">
-            <span>Last <b>2d ago</b></span>
-            <span>Format <b>CSV · PDF</b></span>
+
+        <div class="issue-footer">
+          <div class="from">
+            From <b>nexus@neuzenai.com</b> · for 3 subscribers
+          </div>
+          <div class="actions">
+            <button class="issue-btn">✎ Edit content</button>
+            <button class="issue-btn">👁 Full preview</button>
+            <button class="issue-btn primary">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M22 2 11 13M22 2l-7 20-4-9-9-4 20-7z"/></svg>
+              Send now
+            </button>
           </div>
         </div>
-        <div class="mail-foot">
-          <select class="btn btn-sm" style="cursor:pointer;background:white;"><option>CSV</option><option>PDF</option></select>
-          <button class="btn btn-orange btn-sm">↓ Export</button>
+      </article>
+
+      <!-- Right sidebar -->
+      <aside>
+
+        <!-- Channels -->
+        <div class="side-card">
+          <div class="sc-head">
+            <div>
+              <h4>Channels</h4>
+              <div class="sc-sub">2 live · 1 on-demand</div>
+            </div>
+            <button class="btn btn-icon btn-ghost btn-sm" style="width:26px;height:26px;"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>
+          </div>
+
+          <div class="channel live">
+            <div class="ci daily">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2"><path d="M4 4h16v16H4zM4 8l8 5 8-5"/></svg>
+            </div>
+            <div class="info">
+              <div class="n">Daily digest <span class="live-dot"></span></div>
+              <div class="c">08:00 LOCAL · MON–FRI</div>
+            </div>
+            <div class="toggle"></div>
+          </div>
+
+          <div class="channel live">
+            <div class="ci weekly">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+            </div>
+            <div class="info">
+              <div class="n">Weekly summary <span class="live-dot"></span></div>
+              <div class="c">MONDAYS · 09:00</div>
+            </div>
+            <div class="toggle"></div>
+          </div>
+
+          <div class="channel">
+            <div class="ci export">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg>
+            </div>
+            <div class="info">
+              <div class="n">Custom export</div>
+              <div class="c">ON-DEMAND · CSV · PDF</div>
+            </div>
+            <button class="btn btn-orange btn-sm" style="padding:3px 9px;font-size:11px;">↓ Export</button>
+          </div>
         </div>
-      </div>
+
+        <!-- Archive -->
+        <div class="side-card">
+          <div class="sc-head">
+            <div>
+              <h4>Archive</h4>
+              <div class="sc-sub">14 delivered · last 30 days</div>
+            </div>
+            <a style="font-family:var(--mono);font-size:10.5px;font-weight:700;color:var(--orange);text-decoration:none;text-transform:uppercase;letter-spacing:0.04em;">All →</a>
+          </div>
+
+          <a class="arch-row">
+            <div class="arch-date"><div class="am">May</div><div class="ad">19</div></div>
+            <div class="arch-info">
+              <div class="at">Last week's wins, stalls & WoW trends</div>
+              <div class="ah">+184 · 12 demos · 9.1%</div>
+            </div>
+            <span class="arch-badge w">Weekly</span>
+          </a>
+          <a class="arch-row">
+            <div class="arch-date"><div class="am">May</div><div class="ad">18</div></div>
+            <div class="arch-info">
+              <div class="at">38 new leads, 2 demos</div>
+              <div class="ah">↑ 14% vs avg</div>
+            </div>
+            <span class="arch-badge d">Daily</span>
+          </a>
+          <a class="arch-row">
+            <div class="arch-date"><div class="am">May</div><div class="ad">17</div></div>
+            <div class="arch-info">
+              <div class="at">42 new leads, 1 demo</div>
+              <div class="ah">Saturday · low send vol</div>
+            </div>
+            <span class="arch-badge d">Daily</span>
+          </a>
+          <a class="arch-row">
+            <div class="arch-date"><div class="am">May</div><div class="ad">16</div></div>
+            <div class="arch-info">
+              <div class="at">29 new leads, 0 demos</div>
+              <div class="ah">Quiet day</div>
+            </div>
+            <span class="arch-badge d">Daily</span>
+          </a>
+          <a class="arch-row">
+            <div class="arch-date"><div class="am">May</div><div class="ad">12</div></div>
+            <div class="arch-info">
+              <div class="at">Previous week recap</div>
+              <div class="ah">+201 · 14 demos · 8.7%</div>
+            </div>
+            <span class="arch-badge w">Weekly</span>
+          </a>
+        </div>
+
+      </aside>
     </div>
 
-    <!-- Snapshot -->
-    <div class="snap-card">
-      <div class="snap-head">
-        <div><h3>This week's snapshot</h3><div class="sub">A preview of what arrives Monday morning</div></div>
-        <button class="btn btn-sm">View full report →</button>
+    <!-- Subscribers row -->
+    <div class="subs">
+      <span class="label">Goes to</span>
+      <div class="stack">
+        <div class="av o">JS</div>
+        <div class="av s">MR</div>
+        <div class="av g">SK</div>
+        <div class="av t">CL</div>
       </div>
-
-      <div class="snap-grid">
-        <div class="snap-tile">
-          <div class="lab">Leads added</div>
-          <div class="num">+184</div>
-          <span class="dlt">↑ 22% vs last wk</span>
-        </div>
-        <div class="snap-tile">
-          <div class="lab">Emails sent</div>
-          <div class="num">2,406</div>
-          <span class="dlt">↑ 14%</span>
-        </div>
-        <div class="snap-tile">
-          <div class="lab">Reply rate</div>
-          <div class="num" style="color:var(--green);">9.1<span class="u">%</span></div>
-          <span class="dlt">↑ 0.4 pts</span>
-        </div>
-        <div class="snap-tile x">
-          <div class="lab">Demos booked</div>
-          <div class="num">12</div>
-          <span class="dlt" style="background:white;">↑ 3 vs last wk</span>
-        </div>
-      </div>
-
-      <div class="snap-chart-wrap">
-        <svg viewBox="0 0 800 160" preserveAspectRatio="none" style="width:100%;height:160px;">
-          <defs>
-            <linearGradient id="g1" x1="0" x2="0" y1="0" y2="1"><stop offset="0%" stop-color="#f97316" stop-opacity="0.22"/><stop offset="100%" stop-color="#f97316" stop-opacity="0"/></linearGradient>
-            <linearGradient id="g2" x1="0" x2="0" y1="0" y2="1"><stop offset="0%" stop-color="#10b981" stop-opacity="0.16"/><stop offset="100%" stop-color="#10b981" stop-opacity="0"/></linearGradient>
-          </defs>
-          <g stroke="#ececef" stroke-dasharray="3 4"><line x1="0" y1="40" x2="800" y2="40"/><line x1="0" y1="90" x2="800" y2="90"/><line x1="0" y1="140" x2="800" y2="140"/></g>
-          <path d="M0,140 C100,120 200,130 300,90 C400,55 500,70 600,40 C700,20 750,30 800,12 L800,160 L0,160 Z" fill="url(#g1)"/>
-          <path d="M0,140 C100,120 200,130 300,90 C400,55 500,70 600,40 C700,20 750,30 800,12" fill="none" stroke="#f97316" stroke-width="2"/>
-          <path d="M0,150 C100,145 200,140 300,128 C400,115 500,118 600,104 C700,95 750,98 800,88 L800,160 L0,160 Z" fill="url(#g2)"/>
-          <path d="M0,150 C100,145 200,140 300,128 C400,115 500,118 600,104 C700,95 750,98 800,88" fill="none" stroke="#10b981" stroke-width="2"/>
-          <circle cx="800" cy="12" r="4" fill="#f97316"/>
-          <circle cx="800" cy="88" r="4" fill="#10b981"/>
-        </svg>
-        <div class="row mt-4 gap-md" style="font-size:12px;">
-          <div class="row gap-sm"><span style="width:10px;height:10px;border-radius:2px;background:var(--orange);"></span><span class="mute2">Emails sent</span></div>
-          <div class="row gap-sm"><span style="width:10px;height:10px;border-radius:2px;background:var(--green);"></span><span class="mute2">Replies</span></div>
-        </div>
-      </div>
-    </div>
-
-    <!-- Past reports as date-grouped timeline -->
-    <div class="past-card">
-      <div class="snap-head">
-        <div><h3>Recent deliveries</h3><div class="sub">Last 30 days · sorted by most recent</div></div>
-        <div class="row gap-sm">
-          <select class="btn btn-sm" style="cursor:pointer;"><option>All types</option><option>Daily</option><option>Weekly</option></select>
-        </div>
-      </div>
-      <div class="past-rail">
-
-        <div class="past-day">
-          <div class="past-date"><div class="m">May</div><div class="d">19</div></div>
-          <div class="past-info">
-            <div class="top"><span class="badge w">Weekly</span><span class="title">Last week's wins, stalls & WoW trends</span></div>
-            <div class="bot"><b>+184</b> leads · <b>12</b> demos · <b>9.1%</b> reply rate · delivered 09:02</div>
-          </div>
-          <div class="past-actions"><button class="btn btn-sm">↓ PDF</button><button class="btn btn-orange btn-sm">Open</button></div>
-        </div>
-
-        <div class="past-day">
-          <div class="past-date"><div class="m">May</div><div class="d">18</div></div>
-          <div class="past-info">
-            <div class="top"><span class="badge d">Daily</span><span class="title">Yesterday: 38 new leads, 2 demos</span></div>
-            <div class="bot"><b>+38</b> leads · <b>2</b> demos · delivered 08:01</div>
-          </div>
-          <div class="past-actions"><button class="btn btn-sm">↓ PDF</button><button class="btn btn-sm">Open</button></div>
-        </div>
-
-        <div class="past-day">
-          <div class="past-date"><div class="m">May</div><div class="d">17</div></div>
-          <div class="past-info">
-            <div class="top"><span class="badge d">Daily</span><span class="title">Yesterday: 42 new leads, 1 demo</span></div>
-            <div class="bot"><b>+42</b> leads · <b>1</b> demo · delivered 08:00</div>
-          </div>
-          <div class="past-actions"><button class="btn btn-sm">↓ PDF</button><button class="btn btn-sm">Open</button></div>
-        </div>
-
-        <div class="past-day">
-          <div class="past-date"><div class="m">May</div><div class="d">16</div></div>
-          <div class="past-info">
-            <div class="top"><span class="badge d">Daily</span><span class="title">Yesterday: 29 new leads</span></div>
-            <div class="bot"><b>+29</b> leads · <b>0</b> demos · delivered 08:02</div>
-          </div>
-          <div class="past-actions"><button class="btn btn-sm">↓ PDF</button><button class="btn btn-sm">Open</button></div>
-        </div>
-
-        <div class="past-day">
-          <div class="past-date"><div class="m">May</div><div class="d">12</div></div>
-          <div class="past-info">
-            <div class="top"><span class="badge w">Weekly</span><span class="title">Previous week recap & playbook updates</span></div>
-            <div class="bot"><b>+201</b> leads · <b>14</b> demos · <b>8.7%</b> reply rate · delivered 09:00</div>
-          </div>
-          <div class="past-actions"><button class="btn btn-sm">↓ PDF</button><button class="btn btn-sm">Open</button></div>
-        </div>
-
-      </div>
+      <div class="name"><b>Jaswanth, Marcus, Sarah</b> &middot; +1 more</div>
+      <button class="invite">+ Invite teammate</button>
     </div>
 
   </main>

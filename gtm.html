@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Lead journey · Nexus</title>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;500;600;700;800&family=Geist+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="styles.css">
 <style>
   /* ===== Distribution bar — single horizontal hero ===== */
@@ -139,30 +139,122 @@
   .kcard-score.hot { color: var(--green); }
   .kcard-score.cold { color: var(--ink-4); }
 
-  /* ===== Detail drawer overlay ===== */
-  .drawer-back {
-    position: fixed; inset: 0;
-    background: rgba(14,14,26,0.45);
-    backdrop-filter: blur(4px);
-    -webkit-backdrop-filter: blur(4px);
-    z-index: 200;
-    opacity: 0; pointer-events: none;
-    transition: opacity 200ms ease;
+  /* ===== Detail mode: master-detail inline split ===== */
+  /* When detail view is active, hide board content, show the split layout */
+  body.detail-mode .dist,
+  body.detail-mode .gtm-filters,
+  body.detail-mode .stages,
+  body.detail-mode .kanban { display: none !important; }
+  body.detail-mode #view-board { display: block !important; }
+
+  .detail-view { display: none; }
+  body.detail-mode .detail-view {
+    display: grid;
+    grid-template-columns: 320px 1fr;
+    gap: 14px;
+    align-items: start;
+    min-height: calc(100vh - 200px);
   }
-  .drawer-back.open { opacity: 1; pointer-events: auto; }
-  .drawer {
-    position: fixed; top: 0; right: 0; bottom: 0;
-    width: min(1100px, 92vw);
+
+  /* Back-to-board strip */
+  .detail-topbar {
+    display: none;
+    align-items: center; justify-content: space-between;
+    margin-bottom: 14px;
+  }
+  body.detail-mode .detail-topbar { display: flex; }
+  .back-btn {
+    display: inline-flex; align-items: center; gap: 7px;
+    padding: 7px 12px;
     background: var(--paper);
-    border-left: 1px solid var(--line);
-    box-shadow: -20px 0 60px -10px rgba(14,14,26,0.25);
-    z-index: 201;
-    transform: translateX(100%);
-    transition: transform 240ms cubic-bezier(.4,0,.2,1);
-    overflow: hidden;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    font-size: 13px; font-weight: 500; color: var(--ink);
+    cursor: pointer;
+    transition: background 120ms, border-color 120ms;
+  }
+  .back-btn:hover { background: var(--paper-2); border-color: var(--ink-3); }
+
+  /* Left rail: all leads stacked in one scrollable column */
+  .leads-rail {
+    background: var(--paper); border: 1px solid var(--line);
+    border-radius: 12px; overflow: hidden;
+    position: sticky; top: 16px;
+    max-height: calc(100vh - 110px);
     display: flex; flex-direction: column;
   }
-  .drawer.open { transform: translateX(0); }
+  .leads-rail-head {
+    padding: 12px 14px;
+    border-bottom: 1px solid var(--line);
+    background: var(--paper-2);
+  }
+  .leads-rail-head h3 { margin: 0; font-size: 13.5px; font-weight: 600; }
+  .leads-rail-head .sub { font-size: 11.5px; color: var(--ink-3); margin-top: 2px; font-family: var(--mono); }
+  .leads-rail-list { overflow-y: auto; flex: 1; padding: 8px; }
+  .lead-row {
+    display: flex; align-items: center; gap: 10px;
+    padding: 9px 10px;
+    border-radius: 8px;
+    cursor: pointer;
+    border-left: 3px solid transparent;
+    transition: background 120ms, border-color 120ms;
+    margin-bottom: 4px;
+  }
+  .lead-row:hover { background: var(--paper-2); }
+  .lead-row.active { background: var(--orange-soft); border-left-color: var(--orange); }
+  .lead-row .av {
+    width: 30px; height: 30px; border-radius: 8px;
+    color: white; font-weight: 700; font-size: 10.5px;
+    display: grid; place-items: center; flex-shrink: 0;
+    background: var(--orange);
+  }
+  .lead-row .av.b { background: var(--slate); }
+  .lead-row .av.g { background: var(--green); }
+  .lead-row .av.p { background: var(--slate); }
+  .lead-row .av.y { background: var(--yellow); }
+  .lead-row .av.r { background: var(--red); }
+  .lead-row .av.k { background: var(--teal); }
+  .lead-row .av.m { background: var(--orange-deep); }
+  .lead-row .info { flex: 1; min-width: 0; }
+  .lead-row .name { font-weight: 600; font-size: 12.5px; color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .lead-row .role { font-size: 11px; color: var(--ink-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .lead-row .right { display: flex; flex-direction: column; align-items: flex-end; gap: 2px; flex-shrink: 0; }
+  .lead-row .stage-dot {
+    width: 8px; height: 8px; border-radius: 50%;
+    background: var(--ink-4);
+  }
+  .lead-row .stage-dot.s-new      { background: var(--slate); }
+  .lead-row .stage-dot.s-contact  { background: var(--orange); }
+  .lead-row .stage-dot.s-engaged  { background: var(--ink); }
+  .lead-row .stage-dot.s-replied  { background: var(--green); }
+  .lead-row .stage-dot.s-demo     { background: var(--teal); }
+  .lead-row .score { font-family: var(--mono); font-size: 10px; color: var(--ink-3); font-weight: 600; }
+
+  /* Right detail panel — inline version of drawer */
+  .detail-panel {
+    background: var(--paper);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    overflow: hidden;
+    display: flex; flex-direction: column;
+    min-height: calc(100vh - 110px);
+  }
+
+  /* ===== Drawer overlay (kept hidden in v4 — replaced by inline detail-view) ===== */
+  .drawer-back { display: none !important; }
+  .drawer { display: none; }
+  /* When detail-mode is active and the drawer is teleported into the slot, render inline */
+  body.detail-mode .detail-panel .drawer {
+    display: flex; flex-direction: column;
+    position: static !important;
+    transform: none !important;
+    width: 100% !important; height: 100% !important;
+    border: none !important; box-shadow: none !important;
+    border-radius: 0 !important;
+    z-index: auto !important;
+  }
+  body.detail-mode .detail-panel .drawer-head { background: var(--paper-2); border-bottom: 1px solid var(--line); }
+  body.detail-mode .detail-panel .drawer-close { display: none; }
   .drawer-head {
     display: flex; align-items: center; justify-content: space-between;
     padding: 14px 22px;
@@ -199,13 +291,133 @@
   }
   .drawer-close:hover { background: var(--paper-2); color: var(--ink); }
 
-  /* Conversation event blocks (sequential reveal) */
+  /* === Chat-bubble conversation layout === */
+  /* Lead pulse strip (engagement metrics) */
+  .pulse-strip {
+    display: grid; grid-template-columns: repeat(4, 1fr);
+    gap: 8px; margin-bottom: 18px;
+    padding: 10px 12px;
+    background: linear-gradient(180deg, var(--paper-2) 0%, transparent 100%);
+    border-radius: 10px;
+    border: 1px solid var(--line);
+  }
+  .pulse-cell { text-align: center; padding: 4px 0; border-right: 1px solid var(--line); }
+  .pulse-cell:last-child { border-right: none; }
+  .pulse-cell .pl-num { font-family: var(--serif); font-size: 22px; font-weight: 500; letter-spacing: -0.02em; line-height: 1; color: var(--ink); }
+  .pulse-cell .pl-num.hot { color: var(--orange); }
+  .pulse-cell .pl-num.cool { color: var(--ink-3); }
+  .pulse-cell .pl-lbl { font-family: var(--mono); font-size: 10px; color: var(--ink-3); text-transform: uppercase; letter-spacing: 0.06em; margin-top: 4px; font-weight: 600; }
+  .pulse-cell .pl-when { font-size: 10.5px; color: var(--ink-4); margin-top: 2px; }
+
+  /* Channel divider chip */
+  .ch-div {
+    display: flex; align-items: center; gap: 10px;
+    margin: 18px 0 12px;
+  }
+  .ch-div::before,
+  .ch-div::after { content: ''; flex: 1; height: 1px; background: var(--line); }
+  .ch-div .ch-chip {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 4px 10px;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    font-family: var(--mono);
+    font-size: 11px; font-weight: 600;
+    color: var(--ink-2);
+    background: var(--paper);
+  }
+
+  /* Chat bubble (outbound) */
   .ev {
-    margin-bottom: 16px;
+    display: grid;
+    grid-template-columns: 1fr 32px;
+    gap: 10px;
+    margin-bottom: 14px;
     opacity: 0; transform: translateY(12px);
     transition: opacity 320ms ease, transform 320ms ease;
   }
   .ev.show { opacity: 1; transform: translateY(0); }
+  .ev .bubble {
+    background: linear-gradient(180deg, #ffffff 0%, #fff8f1 100%);
+    border: 1px solid var(--orange-tint);
+    border-radius: 14px 14px 4px 14px;
+    padding: 14px 16px;
+    position: relative;
+    box-shadow: 0 2px 4px rgba(234,88,12,0.06);
+  }
+  .ev.linkedin .bubble {
+    background: linear-gradient(180deg, #ffffff 0%, #f3f6fc 100%);
+    border-color: #cdd8f8;
+    box-shadow: 0 2px 4px rgba(71,85,105,0.06);
+  }
+  .ev .bubble-head {
+    display: flex; align-items: center; gap: 8px;
+    margin-bottom: 8px;
+    font-family: var(--mono); font-size: 11px; color: var(--ink-3);
+    font-weight: 500;
+  }
+  .ev .bubble-head .label {
+    color: var(--ink); font-weight: 700;
+    font-family: var(--sans); font-size: 12.5px;
+  }
+  .ev .bubble-head .time {
+    margin-left: auto; color: var(--ink-3);
+  }
+  .ev .bubble-subj { font-weight: 700; font-size: 14px; margin-bottom: 6px; letter-spacing: -0.01em; color: var(--ink); }
+  .ev .bubble-body { font-size: 13px; line-height: 1.55; color: var(--ink-2); }
+  .ev .bubble-actions {
+    display: flex; align-items: center; gap: 6px;
+    margin-top: 10px;
+    padding-top: 8px;
+    border-top: 1px dashed var(--line);
+  }
+  .ev .bubble-actions a {
+    font-size: 11.5px; font-weight: 600; color: var(--orange);
+    text-decoration: none; cursor: pointer;
+  }
+  .ev .bubble-actions a:hover { color: var(--orange-deep); }
+  .ev .bubble-actions .react {
+    width: 22px; height: 22px; border-radius: 5px;
+    display: grid; place-items: center;
+    background: var(--paper-2); color: var(--ink-3);
+    cursor: pointer; font-size: 11px;
+    transition: background 120ms;
+  }
+  .ev .bubble-actions .react:hover { background: var(--paper-3); color: var(--ink); }
+  .ev .av-side {
+    width: 28px; height: 28px; border-radius: 50%;
+    background: var(--ink); color: white;
+    display: grid; place-items: center;
+    font-size: 10px; font-weight: 700;
+    align-self: flex-start;
+    margin-top: 4px;
+  }
+  .ev.linkedin .av-side { background: #0a66c2; }
+
+  /* Awaiting reply indicator */
+  .awaiting {
+    display: flex; align-items: center; gap: 8px;
+    margin: 16px 0;
+    padding: 10px 14px;
+    border: 1.5px dashed var(--line-2);
+    border-radius: 10px;
+    background: transparent;
+    font-size: 12px; color: var(--ink-3);
+  }
+  .awaiting .blink {
+    width: 8px; height: 8px; border-radius: 50%;
+    background: var(--orange);
+    animation: aw-blink 1.4s ease-in-out infinite;
+  }
+  @keyframes aw-blink {
+    0%,100% { opacity: 1; transform: scale(1); }
+    50%     { opacity: 0.4; transform: scale(0.85); }
+  }
+  .awaiting .next {
+    margin-left: auto;
+    font-family: var(--mono); font-size: 11px;
+    color: var(--ink-2); font-weight: 600;
+  }
   /* typing indicator */
   .typing {
     display: inline-flex; align-items: center; gap: 6px;
@@ -813,6 +1025,36 @@
       </div>
 
     </div>
+
+    <!-- ===== DETAIL MODE — master/detail inline split ===== -->
+    <div class="detail-topbar">
+      <button class="back-btn" onclick="closeDetail()">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="m15 18-6-6 6-6"/></svg>
+        Back to board
+      </button>
+      <div style="font-family:var(--mono);font-size:12px;color:var(--ink-3);">
+        Showing all <strong style="color:var(--ink);">112</strong> leads · scroll to switch
+      </div>
+    </div>
+
+    <div class="detail-view">
+      <!-- Left: all leads stacked -->
+      <aside class="leads-rail">
+        <div class="leads-rail-head">
+          <h3>All leads</h3>
+          <div class="sub">112 total · sorted by recent activity</div>
+        </div>
+        <div class="leads-rail-list" id="leads-rail-list">
+          <!-- populated by JS from .kcard data -->
+        </div>
+      </aside>
+
+      <!-- Right: conversation panel (cloned from drawer on open) -->
+      <div class="detail-panel" id="detail-panel-slot">
+        <!-- drawer content gets moved here in detail mode -->
+      </div>
+    </div>
+
     </div><!-- /view-board -->
 
     <!-- ===== LIST VIEW — prospect search ===== -->
@@ -1105,37 +1347,104 @@
     </div>
 
     <div class="drawer-body">
-      <!-- Conversation thread -->
+      <!-- Conversation thread (chat-bubble layout) -->
       <div class="drawer-conv">
-        <div class="typing" id="typing-1"><span class="dot"></span><span class="dot"></span><span class="dot"></span></div>
-        <div class="ev">
-          <div class="ev-head">
-            <div class="ev-ico email"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2"><path d="M4 4h16v16H4zM4 8l8 5 8-5"/></svg></div>
-            <strong style="color:var(--ink);font-size:13px;">Email sent</strong>
-            <span class="tag green">Sent</span>
-            <span class="tag orange">Pipelyt</span>
-            <span style="margin-left:auto;">Yesterday · 14:32</span>
+
+        <!-- Lead pulse: engagement snapshot -->
+        <div class="pulse-strip">
+          <div class="pulse-cell">
+            <div class="pl-num">2</div>
+            <div class="pl-lbl">Touches</div>
+            <div class="pl-when">last 24h</div>
           </div>
-          <div class="ev-body">
-            <div class="t">Automating growth for Team-X AI</div>
-            <p>As Co-Founder at Team-X AI, you're likely focused on scaling efficiently and driving growth without getting bogged down in manual processes. Many leaders find that creating consistent social content, discovering qualified leads, and crafting personalized outreach…</p>
-            <a class="ev-expand">Expand thread →</a>
+          <div class="pulse-cell">
+            <div class="pl-num hot">2×</div>
+            <div class="pl-lbl">Opened</div>
+            <div class="pl-when">14h ago</div>
+          </div>
+          <div class="pulse-cell">
+            <div class="pl-num cool">0</div>
+            <div class="pl-lbl">Replied</div>
+            <div class="pl-when">awaiting</div>
+          </div>
+          <div class="pulse-cell">
+            <div class="pl-num hot">68°</div>
+            <div class="pl-lbl">Score</div>
+            <div class="pl-when">warm</div>
           </div>
         </div>
 
-        <div class="typing" id="typing-2"><span class="dot"></span><span class="dot"></span><span class="dot"></span></div>
+        <!-- Channel divider -->
+        <div class="ch-div">
+          <span class="ch-chip">
+            <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16v16H4zM4 8l8 5 8-5"/></svg>
+            EMAIL · PIPELYT CADENCE
+          </span>
+        </div>
+
+        <div class="typing" id="typing-1"><span class="dot"></span><span class="dot"></span><span class="dot"></span></div>
+
+        <!-- Email bubble (outbound) -->
         <div class="ev">
-          <div class="ev-head">
-            <div class="ev-ico linked"><svg width="13" height="13" viewBox="0 0 24 24" fill="white"><path d="M19 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V5a2 2 0 0 0-2-2zM8.5 18H6V10h2.5v8zM7.25 9a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3zM18 18h-2.5v-4.5c0-1-.5-1.5-1.25-1.5s-1.25.5-1.25 1.5V18H10.5v-8H13v1c.5-.75 1.5-1.25 2.5-1.25 1.75 0 2.5 1.25 2.5 3V18z"/></svg></div>
-            <strong style="color:var(--ink);font-size:13px;">LinkedIn message</strong>
-            <span class="tag">Generated</span>
-            <span style="margin-left:auto;">19h ago</span>
+          <div class="bubble">
+            <div class="bubble-head">
+              <span class="label">You sent</span>
+              <span class="tag green" style="padding:1px 7px;">Delivered</span>
+              <span class="time">Yesterday · 14:32</span>
+            </div>
+            <div class="bubble-subj">Automating growth for Team-X AI</div>
+            <div class="bubble-body">As Co-Founder at Team-X AI, you're likely focused on scaling efficiently and driving growth without getting bogged down in manual processes. Many leaders find that creating consistent social content, discovering qualified leads, and crafting personalized outreach…</div>
+            <div class="bubble-actions">
+              <a>Expand thread →</a>
+              <div style="margin-left:auto;display:flex;gap:6px;">
+                <span class="react" title="Mark important">⭐</span>
+                <span class="react" title="Add note">💬</span>
+                <span class="react" title="Forward">↗</span>
+              </div>
+            </div>
           </div>
-          <div class="ev-body b">
-            <p>Rajesh, impressive growth at Team-X AI.</p>
-            <p>Curious how you're currently handling social content and lead outreach. Pipelyt helps automate that for AI startups.</p>
-            <p>Mind if I send over a quick 2-min demo video?</p>
+          <div class="av-side">JS</div>
+        </div>
+
+        <!-- Channel divider -->
+        <div class="ch-div">
+          <span class="ch-chip">
+            <svg width="11" height="11" viewBox="0 0 24 24" fill="currentColor"><path d="M19 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V5a2 2 0 0 0-2-2zM8.5 18H6V10h2.5v8zM7.25 9a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3zM18 18h-2.5v-4.5c0-1-.5-1.5-1.25-1.5s-1.25.5-1.25 1.5V18H10.5v-8H13v1c.5-.75 1.5-1.25 2.5-1.25 1.75 0 2.5 1.25 2.5 3V18z"/></svg>
+            LINKEDIN · AI GENERATED
+          </span>
+        </div>
+
+        <div class="typing" id="typing-2"><span class="dot"></span><span class="dot"></span><span class="dot"></span></div>
+
+        <!-- LinkedIn bubble (outbound) -->
+        <div class="ev linkedin">
+          <div class="bubble">
+            <div class="bubble-head">
+              <span class="label">You sent</span>
+              <span class="tag" style="padding:1px 7px;">Generated</span>
+              <span class="time">19h ago</span>
+            </div>
+            <div class="bubble-body">
+              <p style="margin:0 0 6px;">Rajesh, impressive growth at Team-X AI.</p>
+              <p style="margin:0 0 6px;">Curious how you're currently handling social content and lead outreach. Pipelyt helps automate that for AI startups.</p>
+              <p style="margin:0;">Mind if I send over a quick 2-min demo video?</p>
+            </div>
+            <div class="bubble-actions">
+              <div style="margin-left:auto;display:flex;gap:6px;">
+                <span class="react" title="Mark important">⭐</span>
+                <span class="react" title="Add note">💬</span>
+                <span class="react" title="Regenerate">↻</span>
+              </div>
+            </div>
           </div>
+          <div class="av-side">in</div>
+        </div>
+
+        <!-- Awaiting reply -->
+        <div class="awaiting">
+          <span class="blink"></span>
+          <span>Awaiting reply · last opened 14h ago</span>
+          <span class="next">Follow-up #1 fires in 2 days</span>
         </div>
 
         <!-- Reply composer -->
@@ -1221,37 +1530,101 @@
     const on = body.classList.toggle('with-flow');
     btn.classList.toggle('btn-orange', on);
   }
-  function openDrawer(card) {
-    const dwr = document.getElementById('dwr');
-    const bg  = document.getElementById('dbg');
-    // start with outreach flow hidden every time the drawer opens
-    document.querySelector('.drawer-body').classList.remove('with-flow');
-    document.getElementById('dwr-flow-btn').classList.remove('btn-orange');
-    if (card) {
+  // === Detail mode (inline split: leads rail + panel) ===
+  let drawerOriginalParent = null;
+  function updateDetailHeader(card) {
+    if (!card) return;
+    const name = card.querySelector('.kcard-name')?.textContent || 'Lead';
+    const role = card.querySelector('.kcard-role')?.textContent || '';
+    const av   = card.querySelector('.kav');
+    document.getElementById('dwr-name').textContent = name;
+    document.getElementById('dwr-role').textContent = role;
+    const target = document.getElementById('dwr-av');
+    target.textContent = av?.textContent.trim() || 'RA';
+    target.className = (av?.className || 'kav o') + ' ';
+    target.style.cssText = 'width:38px;height:38px;font-size:13px;border-radius:10px;';
+    const stage = card.closest('.kcol')?.querySelector('h4')?.textContent || 'Contacted';
+    const stageEl = document.getElementById('dwr-stage');
+    const stageClass = card.classList.contains('s-new') ? '' :
+                      card.classList.contains('s-engaged') ? 'purple' :
+                      card.classList.contains('s-replied') ? 'green' :
+                      card.classList.contains('s-demo') ? 'pink' : 'orange';
+    stageEl.className = 'tag ' + stageClass;
+    stageEl.innerHTML = '<span class="dot"></span> ' + stage;
+  }
+  function populateLeadsRail() {
+    const list = document.getElementById('leads-rail-list');
+    if (!list || list.children.length) return; // populate once
+    const cards = document.querySelectorAll('.kcard');
+    cards.forEach((card, idx) => {
       const name = card.querySelector('.kcard-name')?.textContent || 'Lead';
       const role = card.querySelector('.kcard-role')?.textContent || '';
       const av   = card.querySelector('.kav');
-      document.getElementById('dwr-name').textContent = name;
-      document.getElementById('dwr-role').textContent = role;
-      const target = document.getElementById('dwr-av');
-      target.textContent = av?.textContent.trim() || 'RA';
-      target.className = (av?.className || 'kav o') + ' ';
-      target.style.cssText = 'width:38px;height:38px;font-size:13px;border-radius:10px;';
-      // Stage tag
-      const stage = card.closest('.kcol')?.querySelector('h4')?.textContent || 'Contacted';
-      const stageEl = document.getElementById('dwr-stage');
-      const stageClass = card.classList.contains('s-new') ? '' :
-                        card.classList.contains('s-engaged') ? 'purple' :
-                        card.classList.contains('s-replied') ? 'green' :
-                        card.classList.contains('s-demo') ? 'pink' : 'orange';
-      stageEl.className = 'tag ' + stageClass;
-      stageEl.innerHTML = '<span class="dot"></span> ' + stage;
-    }
-    bg.classList.add('open');
-    dwr.classList.add('open');
-    document.body.style.overflow = 'hidden';
-    sequentialReveal();
+      const score = card.querySelector('.kcard-score')?.textContent?.trim() || '';
+      // detect stage
+      const stage = card.classList.contains('s-new') ? 's-new' :
+                    card.classList.contains('s-engaged') ? 's-engaged' :
+                    card.classList.contains('s-replied') ? 's-replied' :
+                    card.classList.contains('s-demo') ? 's-demo' : 's-contact';
+      const avClass = (av?.className.match(/\bkav\s+(\w)/)?.[1]) || 'o';
+      const row = document.createElement('div');
+      row.className = 'lead-row';
+      row.dataset.idx = idx;
+      row.innerHTML = `
+        <div class="av ${avClass}">${av?.textContent.trim() || '·'}</div>
+        <div class="info">
+          <div class="name">${name}</div>
+          <div class="role">${role}</div>
+        </div>
+        <div class="right">
+          <span class="stage-dot ${stage}"></span>
+          <span class="score">${score}</span>
+        </div>`;
+      row.addEventListener('click', () => {
+        document.querySelectorAll('.lead-row').forEach(r => r.classList.remove('active'));
+        row.classList.add('active');
+        updateDetailHeader(card);
+        document.querySelector('.drawer-body')?.classList.remove('with-flow');
+        document.getElementById('dwr-flow-btn')?.classList.remove('btn-orange');
+        sequentialReveal();
+      });
+      list.appendChild(row);
+    });
   }
+  function openDetail(card) {
+    populateLeadsRail();
+    // Move drawer into detail-panel slot
+    const dwr = document.getElementById('dwr');
+    const slot = document.getElementById('detail-panel-slot');
+    if (dwr && slot && !slot.contains(dwr)) {
+      drawerOriginalParent = dwr.parentElement;
+      slot.appendChild(dwr);
+    }
+    dwr.classList.add('open');
+    document.querySelector('.drawer-body')?.classList.remove('with-flow');
+    document.getElementById('dwr-flow-btn')?.classList.remove('btn-orange');
+    document.body.classList.add('detail-mode');
+    document.body.style.overflow = '';
+    updateDetailHeader(card);
+    // Mark the matching lead-row as active
+    document.querySelectorAll('.lead-row').forEach(r => r.classList.remove('active'));
+    const idx = Array.from(document.querySelectorAll('.kcard')).indexOf(card);
+    document.querySelectorAll('.lead-row')[idx]?.classList.add('active');
+    sequentialReveal();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+  function closeDetail() {
+    document.body.classList.remove('detail-mode');
+    const dwr = document.getElementById('dwr');
+    if (dwr && drawerOriginalParent) {
+      drawerOriginalParent.appendChild(dwr);
+      dwr.classList.remove('open');
+    }
+    document.body.style.overflow = '';
+  }
+  // Legacy alias (Esc handler still uses these names)
+  function openDrawer(card) { openDetail(card); }
+  function closeDrawer()    { closeDetail(); }
 
   let revealTimers = [];
   function sequentialReveal() {

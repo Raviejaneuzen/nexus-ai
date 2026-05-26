@@ -1,0 +1,6 @@
+# Office temp / lock files
+~$*
+
+# OS noise
+.DS_Store
+Thumbs.db
